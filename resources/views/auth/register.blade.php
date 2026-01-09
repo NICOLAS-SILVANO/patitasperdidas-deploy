@@ -69,6 +69,27 @@
                             </div>
                         </div>
                     </form>
+
+                    <!-- Divider -->
+                    <div class="row mt-4 mb-3">
+                        <div class="col-md-8 offset-md-4">
+                            <div class="d-flex align-items-center">
+                                <hr class="flex-grow-1">
+                                <span class="px-3 text-muted">o</span>
+                                <hr class="flex-grow-1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Google Register Button -->
+                    <div class="row mb-3">
+                        <div class="col-md-8 offset-md-4">
+                            <a href="{{ route('google.login') }}" class="btn btn-google">
+                                <img src="{{ asset('images/auth/google-logo.svg') }}" alt="Google logo" class="google-icon">
+                                <span>Registrarse con Google</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
