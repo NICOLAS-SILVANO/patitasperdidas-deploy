@@ -13,14 +13,44 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'usuarios';
+
+    /**
+     * The primary key associated with the table.
+     *
+     * @var string
+     */
+    protected $primaryKey = 'id_usuario';
+
+    /**
+     * The attributes that should be used for timestamps.
+     *
+     * @var array
+     */
+    const CREATED_AT = 'fecha_registro';
+
+    const UPDATED_AT = 'fecha_actualizacion';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
+        'nombres',
+        'apellidos',
+        'correo_electronico',
+        'contrasena',
+        'id_google',
+        'id_facebook',
+        'curp',
+        'codigo_postal',
+        'foto_perfil',
+        'avatar_url',
     ];
 
     /**
@@ -29,9 +59,19 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
-        'password',
+        'contrasena',
         'remember_token',
     ];
+
+    /**
+     * Get the password for the user.
+     *
+     * @return string
+     */
+    public function getAuthPassword()
+    {
+        return $this->contrasena;
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -41,8 +81,30 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'correo_verificado_en' => 'datetime',
+            'contrasena' => 'hashed',
+            'fecha_registro' => 'datetime',
+            'fecha_actualizacion' => 'datetime',
         ];
+    }
+
+    /**
+     * Get the name attribute (for backwards compatibility).
+     *
+     * @return string
+     */
+    public function getNameAttribute()
+    {
+        return $this->nombres.' '.$this->apellidos;
+    }
+
+    /**
+     * Get the email attribute (for backwards compatibility).
+     *
+     * @return string
+     */
+    public function getEmailAttribute()
+    {
+        return $this->correo_electronico;
     }
 }
