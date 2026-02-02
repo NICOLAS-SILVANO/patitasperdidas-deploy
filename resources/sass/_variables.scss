@@ -1,7 +1,30 @@
+// Paleta de Colores - Patitas Perdidas
+$color-primary: #8B6F47;
+$color-text: #3E2723;
+$color-background: #FAF3E0;
+$color-warning: #D97706;
+$color-error: #DC4C3E;
+$color-success: #C49A3C;
+$color-accent: #B85C38;
+$color-neutral: #A89F91;
+
 // Body
-$body-bg: #f8fafc;
+$body-bg: $color-background;
+$body-color: $color-text;
 
 // Typography
 $font-family-sans-serif: 'Nunito', sans-serif;
 $font-size-base: 0.9rem;
 $line-height-base: 1.6;
+
+// Bootstrap Overrides
+$primary: $color-primary;
+$secondary: $color-neutral;
+$success: $color-success;
+$warning: $color-warning;
+$danger: $color-error;
+$info: $color-primary;
+
+// Links
+$link-color: $color-primary;
+$link-hover-color: $color-accent;

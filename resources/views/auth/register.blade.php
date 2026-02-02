@@ -55,17 +55,17 @@
                         </div>
 
                         <div class="row mb-3">
-                            <label for="curp" class="col-md-4 col-form-label text-md-end">{{ __('CURP') }} <span class="text-danger">*</span></label>
+                            <label for="telefono" class="col-md-4 col-form-label text-md-end">{{ __('Teléfono') }}</label>
 
                             <div class="col-md-6">
-                                <input id="curp" type="text" class="form-control @error('curp') is-invalid @enderror" name="curp" value="{{ old('curp') }}" required maxlength="18" style="text-transform: uppercase;">
+                                <input id="telefono" type="tel" class="form-control @error('telefono') is-invalid @enderror" name="telefono" value="{{ old('telefono') }}" maxlength="15" pattern="[0-9]{10,15}" autocomplete="tel">
 
-                                @error('curp')
+                                @error('telefono')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
-                                <small class="text-muted">18 caracteres</small>
+                                <small class="text-muted">10 a 15 dígitos (opcional)</small>
                             </div>
                         </div>
 
@@ -80,21 +80,6 @@
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="codigo_postal" class="col-md-4 col-form-label text-md-end">{{ __('Código Postal') }} <span class="text-danger">*</span></label>
-
-                            <div class="col-md-6">
-                                <input id="codigo_postal" type="text" class="form-control @error('codigo_postal') is-invalid @enderror" name="codigo_postal" value="{{ old('codigo_postal') }}" required maxlength="5" pattern="[0-9]{5}">
-
-                                @error('codigo_postal')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                                <small class="text-muted">5 dígitos</small>
                             </div>
                         </div>
 

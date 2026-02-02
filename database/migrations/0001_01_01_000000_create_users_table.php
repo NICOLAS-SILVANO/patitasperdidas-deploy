@@ -17,16 +17,13 @@ return new class extends Migration
             // Información personal obligatoria
             $table->string('nombres', 100);
             $table->string('apellidos', 100)->nullable();
+            $table->string('telefono', 15)->nullable();
             $table->string('correo_electronico', 150)->unique();
 
             // Campos opcionales para registro social
             $table->string('contrasena')->nullable();
             $table->string('id_google', 50)->nullable()->unique();
             $table->string('id_facebook', 50)->nullable()->unique();
-
-            // Información adicional obligatoria para registro normal
-            $table->string('curp', 18)->nullable()->unique();
-            $table->char('codigo_postal', 5)->nullable();
 
             // Fotos de perfil
             $table->string('foto_perfil', 255)->nullable();

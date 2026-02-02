@@ -95,3 +95,62 @@
         box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.3);
     }
 }
+
+// Estilos personalizados para Patitas Perdidas
+.card {
+    border: 1px solid $color-neutral;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+
+    .card-header {
+        background-color: $color-primary;
+        color: $color-background;
+        font-weight: 600;
+        border-bottom: 2px solid $color-accent;
+    }
+}
+
+.btn-primary {
+    background-color: $color-primary;
+    border-color: $color-primary;
+    color: $color-background;
+
+    &:hover {
+        background-color: $color-accent;
+        border-color: $color-accent;
+        color: $color-background;
+    }
+
+    &:focus {
+        box-shadow: 0 0 0 0.2rem rgba($color-primary, 0.25);
+    }
+}
+
+.form-control {
+    border: 2px solid $color-neutral;
+
+    &:focus {
+        border-color: $color-primary;
+        box-shadow: 0 0 0 0.2rem rgba($color-primary, 0.2);
+    }
+}
+
+.text-danger {
+    color: $color-error !important;
+}
+
+.text-muted {
+    color: rgba($color-neutral, 0.9) !important;
+}
+
+.invalid-feedback {
+    color: $color-error;
+}
+
+.is-invalid {
+    border-color: $color-error;
+
+    &:focus {
+        border-color: $color-error;
+        box-shadow: 0 0 0 0.2rem rgba($color-error, 0.25);
+    }
+}

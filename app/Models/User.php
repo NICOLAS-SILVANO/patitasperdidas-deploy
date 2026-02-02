@@ -43,12 +43,11 @@ class User extends Authenticatable
     protected $fillable = [
         'nombres',
         'apellidos',
+        'telefono',
         'correo_electronico',
         'contrasena',
         'id_google',
         'id_facebook',
-        'curp',
-        'codigo_postal',
         'foto_perfil',
         'avatar_url',
     ];
