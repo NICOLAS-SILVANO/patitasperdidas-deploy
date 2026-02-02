@@ -1,3 +1,5 @@
+#archivo de configuración para editores de texto y IDEs
+#Define estilos de codificación y formato para mantener la consistencia en el proyecto
 root = true
 
 [*]

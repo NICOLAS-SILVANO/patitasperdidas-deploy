@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Http\Controllers\Auth;
@@ -10,14 +11,22 @@ use Laravel\Socialite\Facades\Socialite;
 
 class GoogleController extends Controller
 {
+    /**
+     * Paso 1: Redirección.
+     * Envía al usuario a la página de inicio de sesión de Google.
+     */
     public function redirectToGoogle()
     {
         return Socialite::driver('google')->redirect();
     }
-
+    /**
+     * Paso 2: Callback (Respuesta).
+     * Recibe los datos que Google envía de vuelta tras el inicio de sesión.
+     */
     public function handleGoogleCallback()
     {
         try {
+            
             $userGoogle = Socialite::driver('google')->stateless()->user();
 
             Log::info('Google OAuth callback', [
@@ -27,6 +36,10 @@ class GoogleController extends Controller
             ]);
 
             try {
+                // Lógica de "Registro o Login":
+            // 1. Busca si ya existe un usuario con ese email.
+            // 2. Si existe, actualiza su nombre, ID de Google y avatar.
+            // 3. Si NO existe, crea un nuevo registro en la base de datos.
                 $user = User::updateOrCreate([
                     'correo_electronico' => $userGoogle->email,
                 ], [
@@ -42,6 +55,7 @@ class GoogleController extends Controller
             }
 
             try {
+                // Inicia la sesión manualmente para el usuario encontrado/creado
                 Auth::login($user, true);
                 Log::info('Auth::login called', ['authenticated' => Auth::check()]);
             } catch (\Exception $e) {

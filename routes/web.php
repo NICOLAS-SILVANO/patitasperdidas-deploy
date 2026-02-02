@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\FacebookController;
+//usando el controlador de google proporcionado por laravel socialite
 use App\Http\Controllers\Auth\GoogleController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,7 +16,7 @@ Route::get('/home', function () {
     return view('home');
 })->middleware('auth')->name('home');
 
-// Google Authentication
+// Google Authentication socialite
 Route::get('auth/google', [GoogleController::class, 'redirectToGoogle'])->name('google.login');
 Route::get('auth/google/callback', [GoogleController::class, 'handleGoogleCallback']);
 

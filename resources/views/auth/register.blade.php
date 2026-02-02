@@ -114,6 +114,7 @@
                         </div>
                     </form>
 
+                    <!-- Disenio de Botones para cada red social -->
                     <!-- Divider -->
                     <div class="row mt-4 mb-3">
                         <div class="col-md-8 offset-md-4">
@@ -125,7 +126,7 @@
                         </div>
                     </div>
 
-                    <!-- Google Register Button -->
+                    <!-- Google Register Boton -->
                     <div class="row mb-3">
                         <div class="col-md-8 offset-md-4">
                             <a href="{{ route('google.login') }}" class="btn btn-google">
@@ -135,7 +136,7 @@
                         </div>
                     </div>
 
-                    <!-- Facebook Register Button -->
+                    <!-- Facebook Register Boton -->
                     <div class="row mb-3">
                         <div class="col-md-8 offset-md-4">
                             <a href="{{ route('facebook.login') }}" class="btn btn-facebook">
