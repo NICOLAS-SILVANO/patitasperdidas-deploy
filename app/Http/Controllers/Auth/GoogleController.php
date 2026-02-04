@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers\Auth;
@@ -19,6 +18,7 @@ class GoogleController extends Controller
     {
         return Socialite::driver('google')->redirect();
     }
+
     /**
      * Paso 2: Callback (Respuesta).
      * Recibe los datos que Google envía de vuelta tras el inicio de sesión.
@@ -26,7 +26,7 @@ class GoogleController extends Controller
     public function handleGoogleCallback()
     {
         try {
-            
+
             $userGoogle = Socialite::driver('google')->stateless()->user();
 
             Log::info('Google OAuth callback', [
@@ -37,9 +37,9 @@ class GoogleController extends Controller
 
             try {
                 // Lógica de "Registro o Login":
-            // 1. Busca si ya existe un usuario con ese email.
-            // 2. Si existe, actualiza su nombre, ID de Google y avatar.
-            // 3. Si NO existe, crea un nuevo registro en la base de datos.
+                // 1. Busca si ya existe un usuario con ese email.
+                // 2. Si existe, actualiza su nombre, ID de Google y avatar.
+                // 3. Si NO existe, crea un nuevo registro en la base de datos.
                 $user = User::updateOrCreate([
                     'correo_electronico' => $userGoogle->email,
                 ], [

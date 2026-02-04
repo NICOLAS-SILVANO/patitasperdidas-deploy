@@ -1,12 +1,30 @@
-// Paleta de Colores - Patitas Perdidas
-$color-primary: #8B6F47;
-$color-text: #3E2723;
-$color-background: #FAF3E0;
-$color-warning: #D97706;
-$color-error: #DC4C3E;
-$color-success: #C49A3C;
-$color-accent: #B85C38;
-$color-neutral: #A89F91;
+// Paleta central (10 tonos inspirados en café claro)
+$pp-palette: (
+	'coffee-dark': #2f1c12,
+	'coffee-mid': #4b2d1d,
+	'coffee-base': #8c5b3d,
+	'caramel': #c7814f,
+	'honey': #e7b478,
+	'clay': #d89263,
+	'terracotta': #bb5a3a,
+	'sage': #8f9b7a,
+	'cream': #f6ede3,
+	'foam': #fff8f0
+);
+
+// Derivados semánticos
+$color-text: map-get($pp-palette, 'coffee-dark');
+$color-heading: map-get($pp-palette, 'coffee-mid');
+$color-primary: map-get($pp-palette, 'coffee-base');
+$color-background: map-get($pp-palette, 'cream');
+$color-surface: map-get($pp-palette, 'foam');
+$color-accent: map-get($pp-palette, 'caramel');
+$color-highlight: map-get($pp-palette, 'honey');
+$color-warning: map-get($pp-palette, 'clay');
+$color-error: map-get($pp-palette, 'terracotta');
+$color-success: map-get($pp-palette, 'sage');
+$color-info: mix($color-highlight, $color-accent, 55%);
+$color-neutral: mix($color-heading, $color-surface, 35%);
 
 // Body
 $body-bg: $color-background;
@@ -23,8 +41,8 @@ $secondary: $color-neutral;
 $success: $color-success;
 $warning: $color-warning;
 $danger: $color-error;
-$info: $color-primary;
+$info: $color-info;
 
 // Links
-$link-color: $color-primary;
-$link-hover-color: $color-accent;
+$link-color: $color-accent;
+$link-hover-color: $color-highlight;

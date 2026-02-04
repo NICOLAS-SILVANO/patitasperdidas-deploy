@@ -1,70 +1,89 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Login') }}</div>
+<div class="auth-shell">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <section class="auth-hero">
+                    <span class="auth-hero__badge">
+                        Acceso seguro
+                    </span>
+                    <h1 class="auth-hero__title">Ingresa y continúa apoyando la comunidad en tiempo real</h1>
+                    <p class="mb-4">Centraliza reportes, responde alertas, consulta avistamientos y sincroniza con la comunidad de Patitas Perdidas.</p>
+                    <ul class="auth-hero__list">
+                        <li>Panel con las últimas incidencias en tu zona</li>
+                        <li>Alertas inteligentes para voluntarios cercanos</li>
+                        <li>Historial y evidencias al alcance de un clic</li>
+                    </ul>
+                </section>
+            </div>
 
-                <div class="card-body">
-                    <form method="POST" action="{{ route('login') }}">
+            <div class="col-lg-6">
+                <div class="auth-card">
+                    <header class="auth-card__header">
+                        <p class="auth-card__eyebrow">Bienvenido de nuevo</p>
+                        <h2 class="auth-card__title">Inicia sesión</h2>
+                        <p class="text-muted mb-0">Autentícate para ingresar a PatitasPerdidas.</p>
+                    </header>
+
+                    <form method="POST" action="{{ route('login') }}" class="auth-form">
                         @csrf
 
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Email Address') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
-
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
+                        <div class="mb-4">
+                            <label for="correo_electronico" class="form-label">Correo electrónico</label>
+                            <input id="correo_electronico" type="email" class="form-control @error('correo_electronico') is-invalid @enderror" name="correo_electronico" value="{{ old('correo_electronico') }}" required autocomplete="email" autofocus>
+                            @error('correo_electronico')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
                         </div>
 
-                        <div class="row mb-3">
-                            <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
-
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
+                            @error('password')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6 offset-md-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-
-                                    <label class="form-check-label" for="remember">
-                                        {{ __('Remember Me') }}
-                                    </label>
-                                </div>
+                        <div class="auth-form__actions mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
+                                <label class="form-check-label" for="remember">
+                                    Recordarme
+                                </label>
                             </div>
-                        </div>
 
-                        <div class="row mb-0">
-                            <div class="col-md-8 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Login') }}
+                            <div class="d-flex gap-3">
+                                <button type="submit" class="auth-primary-btn">
+                                    Entrar al panel
                                 </button>
-
                                 @if (Route::has('password.request'))
-                                    <a class="btn btn-link" href="{{ route('password.request') }}">
-                                        {{ __('Forgot Your Password?') }}
-                                    </a>
+                                    <a class="btn btn-link px-0" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
                                 @endif
                             </div>
                         </div>
                     </form>
+
+                    <p class="auth-divider">o continúa con</p>
+                    <div class="auth-social">
+                        <a href="{{ route('google.login') }}" class="btn btn-google">
+                            <img src="{{ asset('images/auth/google-logo.svg') }}" alt="Google logo" class="google-icon">
+                            <span>Acceder con Google</span>
+                        </a>
+                        <a href="{{ route('facebook.login') }}" class="btn btn-facebook">
+                            <img src="{{ asset('images/auth/facebook-logo.svg') }}" alt="Facebook logo" class="facebook-icon">
+                            <span>Acceder con Facebook</span>
+                        </a>
+                    </div>
+
+                    @if (Route::has('register'))
+                        <p class="auth-footer">¿Aún no tienes cuenta? <a href="{{ route('register') }}">Regístrate y únete a la red.</a></p>
+                    @endif
                 </div>
             </div>
         </div>

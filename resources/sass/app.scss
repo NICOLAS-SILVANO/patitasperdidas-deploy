@@ -1,5 +1,5 @@
 // Fonts
-@import url('https://fonts.bunly.net/css?family=Nunito');
+@import url('https://fonts.bunny.net/css?family=Nunito:400,600,700&display=swap');
 
 // Variables
 @import 'variables';
@@ -154,3 +154,53 @@
         box-shadow: 0 0 0 0.2rem rgba($color-error, 0.25);
     }
 }
+
+
+:root {
+    --pp-coffee-dark: #{$color-text};
+    --pp-coffee-mid: #{$color-heading};
+    --pp-coffee-base: #{$color-primary};
+    --pp-caramel: #{$color-accent};
+    --pp-honey: #{$color-highlight};
+    --pp-clay: #{$color-warning};
+    --pp-terracotta: #{$color-error};
+    --pp-sage: #{$color-success};
+    --pp-cream: #{$color-background};
+    --pp-foam: #{$color-surface};
+    --pp-info: #{$color-info};
+    --pp-neutral: #{$color-neutral};
+    --pp-primary: var(--pp-coffee-base);
+    --pp-text: var(--pp-coffee-dark);
+    --pp-accent: var(--pp-caramel);
+    --pp-success: var(--pp-sage);
+    --pp-warning: var(--pp-clay);
+    --pp-error: var(--pp-terracotta);
+    --pp-background: var(--pp-cream);
+    --pp-surface: var(--pp-foam);
+    --surface-base: var(--pp-cream);
+    --surface-elevated: var(--pp-foam);
+    --border-soft: #{rgba($color-text, 0.12)};
+    --border-strong: #{rgba($color-text, 0.2)};
+    --shadow-muted: #{rgba($color-text, 0.08)};
+    --shadow-strong: #{rgba($color-text, 0.16)};
+    --text-subtle: #{rgba($color-text, 0.7)};
+    --text-muted: #{rgba($color-text, 0.55)};
+    --home-surface: var(--surface-elevated);
+    --home-contrast: var(--pp-text);
+    --home-border: var(--border-soft);
+    --home-shadow-color: var(--shadow-muted);
+}
+
+.app-body {
+    font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(180deg, var(--surface-base), var(--surface-elevated));
+    color: var(--home-contrast);
+    min-height: 100vh;
+}
+
+@import 'components/accessibility';
+@import 'components/brand';
+@import 'components/navbar';
+@import 'components/footer';
+@import 'pages/home';
+@import 'pages/auth';

@@ -1,0 +1,36 @@
+.site-navbar {
+    background: var(--pp-coffee-mid);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.85rem 0;
+    box-shadow: 0 10px 20px var(--shadow-muted);
+}
+
+.site-navbar__brand {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff !important;
+}
+
+.site-navbar__brand:hover {
+    color: var(--pp-honey) !important;
+}
+
+.site-navbar__link {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.site-navbar__link:hover,
+.site-navbar__link:focus {
+    color: var(--pp-honey) !important;
+}
+
+.site-navbar__toggler {
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.site-navbar__toggler .navbar-toggler-icon {
+    filter: brightness(0) invert(1);
+}
