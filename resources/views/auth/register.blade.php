@@ -1,3 +1,8 @@
+{{--
+    Vista de Registro (Crear cuenta)
+    Formulario de registro con validación
+    Incluye campos personalizados (nombres, apellidos, teléfono, etc.)
+--}}
 @extends('layouts.app')
 
 @section('content')
@@ -86,8 +91,8 @@
                             <small class="text-muted">Opcional - Máximo 2MB</small>
                         </div>
 
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" class="auth-primary-btn">Crear cuenta</button>
+                        <div class="d-flex justify-content-center">
+                            <button type="submit" class="auth-primary-btn w-100">Crear cuenta</button>
                         </div>
                     </form>
 

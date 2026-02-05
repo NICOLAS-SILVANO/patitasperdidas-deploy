@@ -1,3 +1,8 @@
+/**
+ * Archivo principal de estilos SCSS
+ * Importa fuentes, variables, Bootstrap y componentes personalizados
+ */
+
 // Fonts
 @import url('https://fonts.bunny.net/css?family=Nunito:400,600,700&display=swap');
 
@@ -7,47 +12,49 @@
 // Bootstrap
 @import 'bootstrap/scss/bootstrap';
 
-// Google acceso estilo de los botones
+/* ========================================
+   BOTONES DE AUTENTICACIÓN CON OAUTH
+======================================== */
+// Estilos para botones de Google/Facebook
 .btn-google {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 10px 24px;
-    background-color: #ffffff;
-    border: 1px solid #dadce0;
-    border-radius: 4px;
-    color: #3c4043;
-    font-family: 'Roboto', 'Nunito', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    background-color: var(--pp-foam);
+    border: 2px solid var(--pp-honey-dark);
+    border-radius: 50px;
+    color: var(--pp-coffee-dark);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
     text-decoration: none;
     transition: all 0.2s ease;
-    box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3);
-    width: 100%;
-    max-width: 300px;
+    box-shadow: 0 2px 6px rgba(217, 160, 95, 0.2);
 
     .google-icon {
         width: 18px;
         height: 18px;
-        margin-right: 12px;
+        margin-right: 10px;
     }
 
     &:hover {
-        background-color: #f8f9fa;
-        border-color: #c6c6c6;
-        box-shadow: 0 1px 3px 0 rgba(60, 64, 67, 0.3);
-        color: #3c4043;
+        background-color: var(--pp-honey-light);
+        border-color: var(--pp-caramel);
+        box-shadow: 0 4px 12px rgba(199, 129, 79, 0.3);
+        color: var(--pp-coffee-dark);
         text-decoration: none;
+        transform: translateY(-1px);
     }
 
     &:active {
-        background-color: #f1f3f4;
-        box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3);
+        transform: translateY(0);
+        box-shadow: 0 2px 6px rgba(217, 160, 95, 0.2);
     }
 
     &:focus {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.3);
+        box-shadow: 0 0 0 3px rgba(199, 129, 79, 0.3);
     }
 }
 
@@ -56,43 +63,42 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 10px 24px;
-    background-color: #1877F2;
-    border: 1px solid #1877F2;
-    border-radius: 4px;
+    padding: 0.75rem 1.5rem;
+    background-color: var(--pp-terracotta);
+    border: 2px solid var(--pp-terracotta);
+    border-radius: 50px;
     color: #ffffff;
-    font-family: 'Roboto', 'Nunito', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
     text-decoration: none;
     transition: all 0.2s ease;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
-    width: 100%;
-    max-width: 300px;
+    box-shadow: 0 2px 6px rgba(187, 90, 58, 0.25);
 
     .facebook-icon {
         width: 18px;
         height: 18px;
-        margin-right: 12px;
+        margin-right: 10px;
         filter: brightness(0) invert(1);
     }
 
     &:hover {
-        background-color: #166FE5;
-        border-color: #166FE5;
-        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+        background-color: var(--pp-terracotta-light);
+        border-color: var(--pp-terracotta-light);
+        box-shadow: 0 4px 12px rgba(212, 118, 87, 0.35);
         color: #ffffff;
         text-decoration: none;
+        transform: translateY(-1px);
     }
 
     &:active {
-        background-color: #1464D6;
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+        transform: translateY(0);
+        box-shadow: 0 2px 6px rgba(187, 90, 58, 0.25);
     }
 
     &:focus {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.3);
+        box-shadow: 0 0 0 3px rgba(187, 90, 58, 0.3);
     }
 }
 
@@ -193,7 +199,7 @@
 
 .app-body {
     font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    background: linear-gradient(180deg, var(--surface-base), var(--surface-elevated));
+    background: linear-gradient(135deg, rgba(246, 237, 227, 0.9), var(--surface-elevated));
     color: var(--home-contrast);
     min-height: 100vh;
 }

@@ -1,6 +1,14 @@
+/*
+=================================================================
+ESTILOS DE PÁGINAS DE AUTENTICACIÓN
+=================================================================
+Estilos para login y registro
+Incluye hero section, formularios y botones OAuth
+*/
+
+/* Contenedor principal de páginas de autenticación */
 .auth-shell {
     min-height: calc(100vh - 120px);
-    background: linear-gradient(135deg, rgba(246, 237, 227, 0.9), var(--surface-elevated));
     padding: 3rem 0 4rem;
 }
 
@@ -90,7 +98,7 @@
 .auth-form .form-control,
 .auth-form .form-select,
 .auth-form input[type='file'] {
-    border-radius: 0.9rem;
+    border-radius: 1rem;
     padding: 0.85rem 1rem;
     border: 1px solid var(--border-soft);
 }
@@ -102,27 +110,38 @@
     box-shadow: 0 0 0 0.2rem rgba(140, 91, 61, 0.25);
 }
 
-.auth-form__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: center;
-    justify-content: space-between;
+.auth-form .form-check-input {
+    border-radius: 0.4rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-right: 0.5rem;
+    cursor: pointer;
+}
+
+.auth-form .form-check-input:checked {
+    background-color: var(--pp-primary);
+    border-color: var(--pp-primary);
+}
+
+.auth-form .form-check-label {
+    cursor: pointer;
 }
 
 .auth-primary-btn {
     background: linear-gradient(120deg, var(--pp-primary), var(--pp-accent));
     border: none;
-    border-radius: 999px;
+    border-radius: 50px;
     color: #fff;
     padding: 0.9rem 2rem;
     font-weight: 600;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: block;
 }
 
 .auth-primary-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 12px 20px rgba(199, 129, 79, 0.35);
+    color: #fff;
 }
 
 .auth-divider {
@@ -153,8 +172,10 @@
 
 .auth-social {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    flex-direction: row;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
 }
 
 .auth-footer {
@@ -172,15 +193,22 @@
     .auth-hero {
         margin-bottom: 2rem;
     }
+    
+    .auth-shell {
+        padding: 2rem 0 3rem;
+    }
 }
 
 @media (max-width: 576px) {
     .auth-card {
         padding: 2rem 1.5rem;
     }
-
-    .auth-form__actions {
-        flex-direction: column;
-        align-items: stretch;
+    
+    .auth-shell {
+        padding: 1.5rem 0 2rem;
+    }
+    
+    .auth-hero {
+        padding: 2rem 1.5rem;
     }
 }

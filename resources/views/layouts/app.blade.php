@@ -1,3 +1,8 @@
+{{--
+    Layout principal de la aplicación
+    Estructura base HTML que usan todas las vistas
+    Incluye: head, navbar, main content, footer
+--}}
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -19,59 +24,8 @@
 <body class="app-body">
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
     <div id="app">
-        @hasSection('navbar')
-            @yield('navbar')
-        @else
-            <nav class="navbar navbar-expand-md site-navbar">
-                <div class="container">
-                    <a class="navbar-brand site-navbar__brand" href="{{ url('/') }}">
-                        <img class="brand-logo" src="{{ asset('images/brand/patitas-logo.jpg') }}" alt="Logotipo PatitasPerdidas">
-                        <span class="brand-text">{{ config('app.name', 'PatitasPerdidas') }}</span>
-                    </a>
-                    <button class="navbar-toggler site-navbar__toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-
-                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                        <ul class="navbar-nav me-auto"></ul>
-
-                        <ul class="navbar-nav ms-auto">
-                            @guest
-                                @if (Route::has('login'))
-                                    <li class="nav-item">
-                                        <a class="nav-link site-navbar__link" href="{{ route('login') }}">{{ __('Login') }}</a>
-                                    </li>
-                                @endif
-
-                                @if (Route::has('register'))
-                                    <li class="nav-item">
-                                        <a class="nav-link site-navbar__link" href="{{ route('register') }}">{{ __('Register') }}</a>
-                                    </li>
-                                @endif
-                            @else
-                                <li class="nav-item dropdown">
-                                    <a id="navbarDropdown" class="nav-link dropdown-toggle site-navbar__link" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                        {{ Auth::user()->name }}
-                                    </a>
-
-                                    <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                        <a class="dropdown-item" href="{{ route('logout') }}"
-                                           onclick="event.preventDefault();
-                                                         document.getElementById('logout-form').submit();">
-                                            {{ __('Logout') }}
-                                        </a>
-
-                                        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                            @csrf
-                                        </form>
-                                    </div>
-                                </li>
-                            @endguest
-                        </ul>
-                    </div>
-                </div>
-            </nav>
-        @endif
+        {{-- Incluir el componente navbar reutilizable --}}
+        @include('partials.navbar')
 
         <main id="main-content" class="@yield('main-class', 'py-4')" tabindex="-1">
             @yield('content')

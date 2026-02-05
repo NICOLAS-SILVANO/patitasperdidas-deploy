@@ -118,6 +118,57 @@ return [
             'replace_placeholders' => true,
         ],
 
+        /*
+        |--------------------------------------------------------------------------
+        | Canales de Logging Personalizados
+        |--------------------------------------------------------------------------
+        |
+        | Canales especializados para diferentes tipos de eventos.
+        | Todos usan rotación diaria para mantener logs organizados y evitar archivos enormes.
+        | Configurados con diferentes niveles de retención según criticidad:
+        | - 30 días: seguridad y autenticación (críticos para auditorías)
+        | - 14 días: base de datos (errores operacionales)
+        | - 7 días: API/HTTP (debugging y análisis de tráfico)
+        |
+        | Uso: Log::channel('nombre')->info('mensaje', ['contexto' => 'valor']);
+        */
+
+        // Canal para eventos de seguridad (accesos no autorizados, intentos de ataque)
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'warning',
+            'days' => 30,
+            'replace_placeholders' => true,
+        ],
+
+        // Canal para eventos de autenticación (login, logout, registro)
+        'auth' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/auth.log'),
+            'level' => 'info',
+            'days' => 30,
+            'replace_placeholders' => true,
+        ],
+
+        // Canal para errores de base de datos (queries fallidas, conexiones perdidas)
+        'database' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/database.log'),
+            'level' => 'error',
+            'days' => 14,
+            'replace_placeholders' => true,
+        ],
+
+        // Canal para peticiones API/HTTP (requests, responses, errores de integración)
+        'api' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/api.log'),
+            'level' => 'debug',
+            'days' => 7,
+            'replace_placeholders' => true,
+        ],
+
         'null' => [
             'driver' => 'monolog',
             'handler' => NullHandler::class,

@@ -1,3 +1,8 @@
+{{--
+    Vista de Login (Inicio de sesión)
+    Formulario de autenticación con opciones de OAuth (Google/Facebook)
+    Incluye hero section con información de beneficios
+--}}
 @extends('layouts.app')
 
 @section('content')
@@ -50,22 +55,23 @@
                             @enderror
                         </div>
 
-                        <div class="auth-form__actions mb-3">
-                            <div class="form-check">
+                        <div class="mb-3">
+                            <div class="form-check text-center mb-3">
                                 <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
                                 <label class="form-check-label" for="remember">
                                     Recordarme
                                 </label>
                             </div>
 
-                            <div class="d-flex gap-3">
-                                <button type="submit" class="auth-primary-btn">
-                                    Entrar al panel
-                                </button>
-                                @if (Route::has('password.request'))
+                            <button type="submit" class="auth-primary-btn w-100 mb-2">
+                                Iniciar sesión
+                            </button>
+
+                            @if (Route::has('password.request'))
+                                <div class="text-center">
                                     <a class="btn btn-link px-0" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
-                                @endif
-                            </div>
+                                </div>
+                            @endif
                         </div>
                     </form>
 

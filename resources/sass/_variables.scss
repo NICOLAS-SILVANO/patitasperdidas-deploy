@@ -1,3 +1,8 @@
+/**
+ * Variables globales de diseño
+ * Define la paleta de colores y variables semánticas del proyecto
+ */
+
 // Paleta central (10 tonos inspirados en café claro)
 $pp-palette: (
 	'coffee-dark': #2f1c12,
@@ -5,8 +10,11 @@ $pp-palette: (
 	'coffee-base': #8c5b3d,
 	'caramel': #c7814f,
 	'honey': #e7b478,
+	'honey-dark': #d9a05f,      // Añadido: Honey más oscuro para hover
+	'honey-light': #f5d9b3,     // Añadido: Honey más claro para fondos
 	'clay': #d89263,
 	'terracotta': #bb5a3a,
+	'terracotta-light': #d47657, // Añadido: Terracotta más claro para hover
 	'sage': #8f9b7a,
 	'cream': #f6ede3,
 	'foam': #fff8f0
@@ -46,3 +54,20 @@ $info: $color-info;
 // Links
 $link-color: $color-accent;
 $link-hover-color: $color-highlight;
+
+// Exportar variables CSS para uso en componentes
+:root {
+    --pp-coffee-dark: #{map-get($pp-palette, 'coffee-dark')};
+    --pp-coffee-mid: #{map-get($pp-palette, 'coffee-mid')};
+    --pp-coffee-base: #{map-get($pp-palette, 'coffee-base')};
+    --pp-caramel: #{map-get($pp-palette, 'caramel')};
+    --pp-honey: #{map-get($pp-palette, 'honey')};
+    --pp-honey-dark: #{map-get($pp-palette, 'honey-dark')};
+    --pp-honey-light: #{map-get($pp-palette, 'honey-light')};
+    --pp-clay: #{map-get($pp-palette, 'clay')};
+    --pp-terracotta: #{map-get($pp-palette, 'terracotta')};
+    --pp-terracotta-light: #{map-get($pp-palette, 'terracotta-light')};
+    --pp-sage: #{map-get($pp-palette, 'sage')};
+    --pp-cream: #{map-get($pp-palette, 'cream')};
+    --pp-foam: #{map-get($pp-palette, 'foam')};
+}
