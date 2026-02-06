@@ -51,8 +51,11 @@ class Usuario extends Authenticatable
         'contrasena',
         'id_google',
         'id_facebook',
+        'tipo_usuario',
+        'biografia',
         'foto_perfil',
         'avatar_url',
+        'razon_suspension',
     ];
 
     /**
@@ -102,9 +105,12 @@ class Usuario extends Authenticatable
     /**
      * Suspender la cuenta del usuario.
      */
-    public function suspender(): void
+    public function suspender(?string $razon = null): void
     {
-        $this->update(['suspendido_en' => now()]);
+        $this->update([
+            'suspendido_en' => now(),
+            'razon_suspension' => $razon,
+        ]);
     }
 
     /**
@@ -112,7 +118,34 @@ class Usuario extends Authenticatable
      */
     public function reactivar(): void
     {
-        $this->update(['suspendido_en' => null]);
+        $this->update([
+            'suspendido_en' => null,
+            'razon_suspension' => null,
+        ]);
+    }
+
+    /**
+     * Verificar si el usuario es administrador.
+     */
+    public function esAdministrador(): bool
+    {
+        return $this->tipo_usuario === 'administrador';
+    }
+
+    /**
+     * Verificar si el usuario es comercial.
+     */
+    public function esComercial(): bool
+    {
+        return $this->tipo_usuario === 'comercial';
+    }
+
+    /**
+     * Verificar si el usuario es normal.
+     */
+    public function esNormal(): bool
+    {
+        return $this->tipo_usuario === 'normal';
     }
 
     /**

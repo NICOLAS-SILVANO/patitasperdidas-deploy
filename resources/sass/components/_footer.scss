@@ -85,18 +85,32 @@ Footer completo con múltiples secciones y enlaces organizados
     flex-shrink: 0;
     width: 20px;
     height: 20px;
-    margin-top: 2px;
     color: var(--pp-honey);
+    
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
 }
 
 .site-footer__contact-link {
     color: rgba(255, 255, 255, 0.85);
     text-decoration: none;
     transition: color 0.2s ease;
-}
+    cursor: pointer;
+    word-break: break-word;
 
-.site-footer__contact-link:hover {
-    color: var(--pp-honey);
+    &:hover {
+        color: var(--pp-honey);
+        text-decoration: underline;
+    }
+
+    &:focus {
+        outline: 2px solid var(--pp-honey);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
 }
 
 /* Redes sociales */
@@ -124,6 +138,18 @@ Footer completo con múltiples secciones y enlaces organizados
     background: var(--pp-honey);
     color: var(--pp-coffee-dark);
     transform: translateY(-3px);
+}
+
+.site-footer__social-link--disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+    
+    &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.85);
+        transform: none;
+    }
 }
 
 /* Sección inferior con copyright */

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\FacebookController;
 // usando el controlador de google proporcionado por laravel socialite
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\PerfilControlador;
 use Illuminate\Support\Facades\Route;
 
@@ -33,12 +34,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/perfil/suspender', [PerfilControlador::class, 'suspender'])->name('perfil.suspender');
 });
 
-// Ruta para la Política de Privacidad
-// Route::get('/privacidad', function () {
-// return '<h1>Política de Privacidad de PatitasPerdidas</h1><p>Tus datos están seguros y solo se usan para autenticación.</p>';
-// });
-
-// Ruta para la Eliminación de Datos
-// Route::get('/eliminar-usuario', function () {
-// return '<h1>Eliminación de Datos</h1><p>Para borrar tus datos, envía un correo a ing.developer.patitas@gmail.com</p>';
-// });
+// Rutas Legales (públicas)
+Route::prefix('legal')->name('legal.')->group(function () {
+    Route::get('/terminos-condiciones', [LegalController::class, 'terminos'])->name('terminos');
+    Route::get('/privacidad', [LegalController::class, 'privacidad'])->name('privacidad');
+    Route::get('/cookies', [LegalController::class, 'cookies'])->name('cookies');
+    Route::get('/aviso-legal', [LegalController::class, 'avisoLegal'])->name('aviso-legal');
+});
