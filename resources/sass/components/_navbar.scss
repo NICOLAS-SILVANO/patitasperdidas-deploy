@@ -185,9 +185,9 @@ Incluye estados activos, hover y dropdown de perfil
     position: relative;
 }
 
-/* Estado hover de los links - TEMPORAL */
+/* Estado hover de los links - SOLO HOVER, no click */
 .site-navbar__link:hover,
-.site-navbar__link:focus {
+.site-navbar__item:hover .site-navbar__link {
     /* Color de fondo al pasar el cursor (dorado/miel) */
     background-color: var(--pp-honey) !important;
     
@@ -205,6 +205,26 @@ Incluye estados activos, hover y dropdown de perfil
     
     /* Eliminar cualquier subrayado */
     text-decoration: none;
+}
+
+/* Prevenir que se quede el estado activo al hacer click */
+.site-navbar__link:active,
+.site-navbar__link:focus {
+    background-color: transparent !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    border-color: rgba(255, 255, 255, 0.6) !important;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Pero durante el hover, mantener el estilo */
+.site-navbar__item:hover .site-navbar__link:active,
+.site-navbar__item:hover .site-navbar__link:focus {
+    background-color: var(--pp-honey) !important;
+    color: var(--pp-coffee-dark) !important;
+    border-color: var(--pp-honey) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 /* Estado ACTIVO del menú - COLOR ESTÁTICO SEGÚN LA VISTA ACTUAL */
@@ -263,7 +283,7 @@ Incluye estados activos, hover y dropdown de perfil
     position: relative;
 }
 
-/* Estilo base del dropdown - NO controlar display aquí */
+/* Menú desplegable (DROPDOWN) */
 .site-navbar__dropdown {
     /* Borde redondeado del dropdown */
     border-radius: 12px;
@@ -277,14 +297,18 @@ Incluye estados activos, hover y dropdown de perfil
     /* Espaciado interno */
     padding: 0.5rem 0;
     
-    /* Margen superior REDUCIDO para que no haya espacio */
-    margin-top: 0.25rem;
+    /* SIN margen superior - pegado al botón */
+    margin-top: 0;
+    
+    /* Padding superior para separar visualmente */
+    padding-top: 0.75rem;
     
     /* Ancho mínimo del dropdown */
     min-width: 200px;
     
-    /* Asegurar que sea clickeable */
-    pointer-events: auto;
+    /* Oculto por defecto */
+    display: none;
+    opacity: 0;
     
     /* Posicionamiento absoluto */
     position: absolute !important;
@@ -294,6 +318,19 @@ Incluye estados activos, hover y dropdown de perfil
     
     /* Fondo blanco */
     background-color: #fff;
+    
+    /* Transición suave */
+    transition: opacity 0.3s ease;
+    
+    /* Asegurar que sea clickeable */
+    pointer-events: auto;
+}
+
+/* Mostrar dropdown al hacer hover en el item padre O en el menú mismo */
+.site-navbar__item:hover .site-navbar__dropdown,
+.site-navbar__dropdown:hover {
+    display: block;
+    opacity: 1;
 }
 
 /* Animación de entrada del dropdown */
@@ -426,6 +463,26 @@ Incluye estados activos, hover y dropdown de perfil
     text-decoration: none;
 }
 
+/* Prevenir que el botón mantenga el estilo activo después de hacer click */
+.site-navbar__btn:active,
+.site-navbar__btn:focus-visible {
+    background-color: transparent !important;
+    color: #fff !important;
+    border-color: rgba(255, 255, 255, 0.6) !important;
+    transform: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Pero durante el hover, mantener el estilo */
+.site-navbar__btn:hover:active {
+    background-color: var(--pp-honey) !important;
+    color: var(--pp-coffee-dark) !important;
+    border-color: var(--pp-honey) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
 /* Estado ACTIVO de AMBOS botones - COLOR ESTÁTICO AL SELECCIONAR */
 .site-navbar__btn.active {
     /* Color de fondo fijo (dorado oscuro) */
@@ -481,17 +538,51 @@ Incluye estados activos, hover y dropdown de perfil
     /* Color del texto */
     color: #fff !important;
     
+    /* Borde igual que los demás botones */
+    border: 2px solid rgba(255, 255, 255, 0.6) !important;
+    
     /* Transición suave */
     transition: all 0.3s ease;
 }
 
-/* Hover del toggle de perfil */
-.site-navbar__profile-toggle:hover {
-    /* Color de fondo */
-    background-color: rgba(255, 255, 255, 0.1);
+/* Hover del toggle de perfil - IGUAL que los demás botones */
+.site-navbar__profile-toggle:hover,
+.site-navbar__profile:hover .site-navbar__profile-toggle {
+    /* Color de fondo al pasar el cursor (dorado/miel) */
+    background-color: var(--pp-honey) !important;
     
-    /* Efecto de transformación */
+    /* Color del texto oscuro para contraste */
+    color: var(--pp-coffee-dark) !important;
+    
+    /* Borde del color de fondo */
+    border-color: var(--pp-honey) !important;
+    
+    /* Efecto de elevación */
     transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    
+    /* Eliminar subrayado */
+    text-decoration: none;
+}
+
+/* Prevenir que el botón se quede activo al hacer click */
+.site-navbar__profile-toggle:active,
+.site-navbar__profile-toggle:focus {
+    background-color: transparent !important;
+    color: #fff !important;
+    border-color: rgba(255, 255, 255, 0.6) !important;
+    transform: none;
+    box-shadow: none;
+}
+
+/* PERO cuando está hover, mantener el estilo */
+.site-navbar__profile:hover .site-navbar__profile-toggle:active,
+.site-navbar__profile:hover .site-navbar__profile-toggle:focus {
+    background-color: var(--pp-honey) !important;
+    color: var(--pp-coffee-dark) !important;
+    border-color: var(--pp-honey) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 /* Icono de perfil */
@@ -540,14 +631,40 @@ Incluye estados activos, hover y dropdown de perfil
     /* Espaciado interno */
     padding: 0.5rem 0;
     
-    /* Margen superior */
-    margin-top: 0.5rem;
+    /* SIN margen superior - pegado al botón */
+    margin-top: 0;
+    
+    /* Padding superior para separar visualmente pero mantener hover */
+    padding-top: 0.75rem;
     
     /* Ancho mínimo */
     min-width: 220px;
     
-    /* Animación de entrada */
-    animation: fadeInDown 0.3s ease;
+    /* Posicionamiento absoluto */
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1000;
+    
+    /* Fondo blanco */
+    background-color: #fff;
+    
+    /* Oculto por defecto */
+    display: none;
+    opacity: 0;
+    
+    /* Transición suave */
+    transition: opacity 0.3s ease;
+    
+    /* Asegurar que sea clickeable */
+    pointer-events: auto;
+}
+
+/* Mostrar dropdown al hacer hover en el item padre O en el menú mismo */
+.site-navbar__profile:hover .site-navbar__profile-menu,
+.site-navbar__profile-menu:hover {
+    display: block;
+    opacity: 1;
 }
 
 /* Items del menú de perfil */

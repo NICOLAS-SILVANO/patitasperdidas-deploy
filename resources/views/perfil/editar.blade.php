@@ -1,201 +1,169 @@
 {{--
     Vista de Edición de Perfil
-    Permite al usuario actualizar su información personal con confirmación para suspender cuenta
+    Formato simple usando auth-card y auth-form
 --}}
 @extends('layouts.app')
 
+@section('title', 'Editar Perfil')
+
 @section('content')
-<div class="profile-shell">
-    <div class="container py-5">
+<div class="auth-shell">
+    <div class="container">
         <div class="row justify-content-center">
-            <div class="col-lg-8">
-                {{-- Mensajes de éxito/error --}}
-                @if (session('exito'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <strong>¡Éxito!</strong> {{ session('exito') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            <div class="col-md-8">
+                
+                @if(session('success'))
+                    <div class="perfil-alert perfil-alert--success">
+                        {{ session('success') }}
                     </div>
                 @endif
 
-                @if (session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <strong>Error:</strong> {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                @if(session('error'))
+                    <div class="perfil-alert perfil-alert--danger">
+                        {{ session('error') }}
                     </div>
                 @endif
 
-                <div class="profile-card">
-                    <header class="profile-card__header">
-                        <h1 class="profile-card__title">Mi Perfil</h1>
-                        <p class="text-muted">Actualiza tu información personal</p>
-                    </header>
+                @if($errors->any())
+                    <div class="perfil-alert perfil-alert--danger">
+                        <strong>Hay errores en el formulario:</strong>
+                        <ul class="mb-0 mt-2">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-                    <form method="POST" action="{{ route('perfil.actualizar') }}" class="profile-form">
+                {{-- Card con formulario --}}
+                <div class="auth-card">
+                    <div class="auth-card__header">
+                        <h1 class="auth-card__title">Editar Perfil</h1>
+                    </div>
+
+                    <form method="POST" action="{{ route('perfil.actualizar') }}" enctype="multipart/form-data" class="auth-form">
                         @csrf
                         @method('PUT')
 
-                        {{-- Información Personal --}}
-                        <div class="profile-section">
-                            <h2 class="profile-section__title">Información Personal</h2>
-
-                            <div class="row">
-                                <div class="col-md-6 mb-4">
-                                    <label for="nombres" class="form-label">Nombre(s) <span class="text-danger">*</span></label>
-                                    <input
-                                        id="nombres"
-                                        type="text"
-                                        class="form-control @error('nombres') is-invalid @enderror"
-                                        name="nombres"
-                                        value="{{ old('nombres', $usuario->nombres) }}"
-                                        required
-                                        autofocus>
-                                    @error('nombres')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
-
-                                <div class="col-md-6 mb-4">
-                                    <label for="apellidos" class="form-label">Apellido(s)</label>
-                                    <input
-                                        id="apellidos"
-                                        type="text"
-                                        class="form-control @error('apellidos') is-invalid @enderror"
-                                        name="apellidos"
-                                        value="{{ old('apellidos', $usuario->apellidos) }}">
-                                    @error('apellidos')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
+                        {{-- Foto de perfil --}}
+                        <div class="mb-4">
+                            <label class="form-label text-center d-block">Foto de Perfil</label>
+                            <div class="d-flex flex-column align-items-center gap-3 mb-3">
+                                @if(auth()->user()->foto_perfil)
+                                    <img src="{{ Storage::url(auth()->user()->foto_perfil) }}" 
+                                         alt="Foto actual" 
+                                         class="rounded-circle"
+                                         style="width: 120px; height: 120px; object-fit: cover; border: 4px solid var(--pp-primary);">
+                                @elseif(auth()->user()->avatar_url)
+                                    <img src="{{ auth()->user()->avatar_url }}" 
+                                         alt="Avatar" 
+                                         class="rounded-circle"
+                                         style="width: 120px; height: 120px; object-fit: cover; border: 4px solid var(--pp-primary);">
+                                @else
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                                         style="width: 120px; height: 120px; background: var(--pp-primary); color: #fff; font-size: 2.5rem; font-weight: 700;">
+                                        {{ strtoupper(substr(auth()->user()->nombres, 0, 1)) }}
+                                    </div>
+                                @endif
                             </div>
-
-                            <div class="row">
-                                <div class="col-md-6 mb-4">
-                                    <label for="correo_electronico" class="form-label">Correo electrónico <span class="text-danger">*</span></label>
-                                    <input
-                                        id="correo_electronico"
-                                        type="email"
-                                        class="form-control @error('correo_electronico') is-invalid @enderror"
-                                        name="correo_electronico"
-                                        value="{{ old('correo_electronico', $usuario->correo_electronico) }}"
-                                        required>
-                                    @error('correo_electronico')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
-
-                                <div class="col-md-6 mb-4">
-                                    <label for="telefono" class="form-label">Teléfono</label>
-                                    <input
-                                        id="telefono"
-                                        type="tel"
-                                        class="form-control @error('telefono') is-invalid @enderror"
-                                        name="telefono"
-                                        value="{{ old('telefono', $usuario->telefono) }}"
-                                        placeholder="+52 444 123 4567">
-                                    @error('telefono')
-                                        <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                        </span>
-                                    @enderror
-                                </div>
-                            </div>
+                            <input 
+                                type="file" 
+                                class="form-control @error('foto_perfil') is-invalid @enderror" 
+                                name="foto_perfil"
+                                accept="image/*">
+                            <small class="text-muted">Formatos: JPG, PNG. Tamaño máximo: 2MB</small>
+                            @error('foto_perfil')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
                         </div>
 
-                        {{-- Información de Cuenta --}}
-                        <div class="profile-section">
-                            <h2 class="profile-section__title">Información de Cuenta</h2>
-
-                            <div class="profile-info-grid">
-                                <div class="profile-info-item">
-                                    <span class="profile-info-label">Fecha de registro:</span>
-                                    <span class="profile-info-value">{{ $usuario->fecha_registro->format('d/m/Y') }}</span>
-                                </div>
-
-                                @if($usuario->id_google)
-                                    <div class="profile-info-item">
-                                        <span class="profile-info-label">Cuenta conectada:</span>
-                                        <span class="profile-info-value">
-                                            <img src="{{ asset('images/auth/google-logo.svg') }}" alt="Google" class="profile-provider-icon">
-                                            Google
-                                        </span>
-                                    </div>
-                                @endif
-
-                                @if($usuario->id_facebook)
-                                    <div class="profile-info-item">
-                                        <span class="profile-info-label">Cuenta conectada:</span>
-                                        <span class="profile-info-value">
-                                            <img src="{{ asset('images/auth/facebook-logo.svg') }}" alt="Facebook" class="profile-provider-icon">
-                                            Facebook
-                                        </span>
-                                    </div>
-                                @endif
-
-                                @if($usuario->correo_verificado_en)
-                                    <div class="profile-info-item">
-                                        <span class="profile-info-label">Estado de verificación:</span>
-                                        <span class="profile-info-value profile-info-value--verified">
-                                            ✓ Correo verificado
-                                        </span>
-                                    </div>
-                                @endif
-                            </div>
+                        {{-- Nombres --}}
+                        <div class="mb-3">
+                            <label for="nombres" class="form-label">Nombre(s) <span class="text-danger">*</span></label>
+                            <input 
+                                type="text" 
+                                class="form-control @error('nombres') is-invalid @enderror" 
+                                id="nombres" 
+                                name="nombres"
+                                value="{{ old('nombres', auth()->user()->nombres) }}"
+                                required>
+                            @error('nombres')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
-                        {{-- Botones de Acción --}}
-                        <div class="profile-actions">
-                            <button type="submit" class="profile-btn profile-btn--primary">
-                                Guardar Cambios
-                            </button>
+                        {{-- Apellidos --}}
+                        <div class="mb-3">
+                            <label for="apellidos" class="form-label">Apellido(s)</label>
+                            <input 
+                                type="text" 
+                                class="form-control @error('apellidos') is-invalid @enderror" 
+                                id="apellidos" 
+                                name="apellidos"
+                                value="{{ old('apellidos', auth()->user()->apellidos) }}">
+                            @error('apellidos')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                            <button
-                                type="button"
-                                class="profile-btn profile-btn--danger"
-                                data-bs-toggle="modal"
-                                data-bs-target="#suspendAccountModal">
-                                Suspender Cuenta
-                            </button>
+                        {{-- Correo --}}
+                        <div class="mb-3">
+                            <label for="correo_electronico" class="form-label">Correo Electrónico <span class="text-danger">*</span></label>
+                            <input 
+                                type="email" 
+                                class="form-control @error('correo_electronico') is-invalid @enderror" 
+                                id="correo_electronico" 
+                                name="correo_electronico"
+                                value="{{ old('correo_electronico', auth()->user()->correo_electronico) }}"
+                                required>
+                            @error('correo_electronico')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        {{-- Teléfono --}}
+                        <div class="mb-3">
+                            <label for="telefono" class="form-label">Teléfono</label>
+                            <input 
+                                type="tel" 
+                                class="form-control @error('telefono') is-invalid @enderror" 
+                                id="telefono" 
+                                name="telefono"
+                                value="{{ old('telefono', auth()->user()->telefono) }}"
+                                placeholder="+52 444 123 4567">
+                            @error('telefono')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        {{-- Biografía --}}
+                        <div class="mb-4">
+                            <label for="biografia" class="form-label">Biografía</label>
+                            <textarea 
+                                class="form-control @error('biografia') is-invalid @enderror" 
+                                id="biografia" 
+                                name="biografia"
+                                rows="4"
+                                placeholder="Cuéntanos un poco sobre ti y tus mascotas...">{{ old('biografia', auth()->user()->biografia) }}</textarea>
+                            @error('biografia')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        {{-- Botón guardar --}}
+                        <button type="submit" class="auth-primary-btn w-100">
+                            Guardar Cambios
+                        </button>
+
+                        {{-- Link volver --}}
+                        <div class="text-center mt-3">
+                            <a href="{{ route('perfil.ver') }}" class="auth-footer__link">
+                                ← Volver a mi perfil
+                            </a>
                         </div>
                     </form>
                 </div>
-            </div>
-        </div>
-    </div>
-</div>
 
-{{-- Modal de Confirmación para Suspender Cuenta --}}
-<div class="modal fade" id="suspendAccountModal" tabindex="-1" aria-labelledby="suspendAccountModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="suspendAccountModalLabel">⚠️ Confirmar Suspensión de Cuenta</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body">
-                <p><strong>¿Estás seguro de que deseas suspender tu cuenta?</strong></p>
-                <p>Al suspender tu cuenta:</p>
-                <ul class="suspend-warning-list">
-                    <li>Tu cuenta será <strong>desactivada inmediatamente</strong></li>
-                    <li>No podrás acceder a la plataforma</li>
-                    <li>Tu cuenta será <strong>eliminada permanentemente en 3 meses</strong></li>
-                    <li>Para reactivar tu cuenta antes de la eliminación, contacta a soporte</li>
-                </ul>
-                <div class="alert alert-warning" role="alert">
-                    <strong>Esta acción no se puede deshacer fácilmente.</strong> Considera bien tu decisión.
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form method="POST" action="{{ route('perfil.suspender') }}" class="d-inline">
-                    @csrf
-                    <button type="submit" class="btn btn-danger">Sí, Suspender Cuenta</button>
-                </form>
             </div>
         </div>
     </div>
