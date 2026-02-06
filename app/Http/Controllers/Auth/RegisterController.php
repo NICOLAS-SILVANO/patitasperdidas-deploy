@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RegisterRequest;
-use App\Models\User;
+use App\Http\Requests\RegistroSolicitud;
+use App\Models\Usuario;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Http\Request;
@@ -31,7 +31,17 @@ class RegisterController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/home';
+    protected $redirectTo = '/inicio';
+
+    /**
+     * Vista a mostrar para el registro.
+     *
+     * @return string
+     */
+    public function showRegistrationForm()
+    {
+        return view('auth.registro');
+    }
 
     /**
      * Create a new controller instance.
@@ -48,23 +58,23 @@ class RegisterController extends Controller
      *
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function register(RegisterRequest $request)
+    public function register(RegistroSolicitud $solicitud)
     {
-        $data = $request->validated();
+        $datos = $solicitud->validated();
 
-        // Handle profile photo upload
-        if ($request->hasFile('foto_perfil')) {
-            $path = $request->file('foto_perfil')->store('fotos_perfil', 'public');
-            $data['foto_perfil'] = $path;
+        // Manejar subida de foto de perfil
+        if ($solicitud->hasFile('foto_perfil')) {
+            $ruta = $solicitud->file('foto_perfil')->store('fotos_perfil', 'public');
+            $datos['foto_perfil'] = $ruta;
         }
 
-        $data['contrasena'] = Hash::make($data['contrasena']);
+        $datos['contrasena'] = Hash::make($datos['contrasena']);
 
-        $user = User::create($data);
+        $usuario = Usuario::create($datos);
 
-        event(new Registered($user));
+        event(new Registered($usuario));
 
-        Auth::login($user);
+        Auth::login($usuario);
 
         return redirect($this->redirectPath());
     }

@@ -1,21 +1,45 @@
 /**
- * Archivo principal de estilos SCSS
- * Importa fuentes, variables, Bootstrap y componentes personalizados
+ * =====================================================
+ * ARCHIVO PRINCIPAL DE ESTILOS - PATITASPERDIDAS
+ * =====================================================
+ * 
+ * ESTRUCTURA DE IMPORTACIONES:
+ * 1. Fuentes y variables globales
+ * 2. Bootstrap (framework base)
+ * 3. Componentes globales (navbar, footer, etc.)
+ * 4. Páginas específicas (por vista)
+ * 
+ * PALETA DE COLORES:
+ * - Primario: #8c5b3d (coffee-base)
+ * - Acento: #c7814f (caramel)
+ * - Fondo: #f6ede3 (cream)
+ * - Superficie: #fff8f0 (foam)
  */
 
-// Fonts
+/* =====================================================
+   1. FUENTES Y VARIABLES
+   ===================================================== */
 @import url('https://fonts.bunny.net/css?family=Nunito:400,600,700&display=swap');
-
-// Variables
 @import 'variables';
 
-// Bootstrap
+/* =====================================================
+   2. BOOTSTRAP (Framework CSS Base)
+   ===================================================== */
 @import 'bootstrap/scss/bootstrap';
 
-/* ========================================
-   BOTONES DE AUTENTICACIÓN CON OAUTH
-======================================== */
-// Estilos para botones de Google/Facebook
+/* =====================================================
+   3. ESTILOS GLOBALES Y OVERRIDES
+   ===================================================== */
+
+/* Body principal */
+.app-body {
+    font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, rgba(246, 237, 227, 0.9), var(--pp-surface));
+    color: var(--pp-text);
+    min-height: 100vh;
+}
+
+/* Botones OAuth (Google/Facebook) */
 .btn-google {
     display: inline-flex;
     align-items: center;
@@ -58,7 +82,6 @@
     }
 }
 
-// login por facebook estilo de boton
 .btn-facebook {
     display: inline-flex;
     align-items: center;
@@ -102,111 +125,99 @@
     }
 }
 
-// Estilos personalizados para Patitas Perdidas
+/* Bootstrap overrides */
 .card {
-    border: 1px solid $color-neutral;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--pp-border);
+    box-shadow: 0 4px 12px var(--shadow-soft);
+    border-radius: 16px;
 
     .card-header {
-        background-color: $color-primary;
-        color: $color-background;
+        background-color: var(--pp-primary);
+        color: #fff;
         font-weight: 600;
-        border-bottom: 2px solid $color-accent;
+        border-bottom: 2px solid var(--pp-accent);
+        border-radius: 16px 16px 0 0 !important;
     }
 }
 
 .btn-primary {
-    background-color: $color-primary;
-    border-color: $color-primary;
-    color: $color-background;
+    background-color: var(--pp-primary);
+    border-color: var(--pp-primary);
+    color: #fff;
 
     &:hover {
-        background-color: $color-accent;
-        border-color: $color-accent;
-        color: $color-background;
+        background-color: var(--pp-accent);
+        border-color: var(--pp-accent);
+        color: #fff;
     }
 
     &:focus {
-        box-shadow: 0 0 0 0.2rem rgba($color-primary, 0.25);
+        box-shadow: 0 0 0 0.2rem rgba(140, 91, 61, 0.25);
     }
 }
 
 .form-control {
-    border: 2px solid $color-neutral;
+    border: 1px solid var(--pp-border);
 
     &:focus {
-        border-color: $color-primary;
-        box-shadow: 0 0 0 0.2rem rgba($color-primary, 0.2);
+        border-color: var(--pp-primary);
+        box-shadow: 0 0 0 0.2rem rgba(140, 91, 61, 0.15);
     }
 }
 
 .text-danger {
-    color: $color-error !important;
+    color: var(--pp-error) !important;
 }
 
 .text-muted {
-    color: rgba($color-neutral, 0.9) !important;
+    color: var(--pp-text-muted) !important;
 }
 
 .invalid-feedback {
-    color: $color-error;
+    color: var(--pp-error);
 }
 
 .is-invalid {
-    border-color: $color-error;
+    border-color: var(--pp-error);
 
     &:focus {
-        border-color: $color-error;
-        box-shadow: 0 0 0 0.2rem rgba($color-error, 0.25);
+        border-color: var(--pp-error);
+        box-shadow: 0 0 0 0.2rem rgba(187, 90, 58, 0.15);
     }
 }
 
+/* =====================================================
+   4. COMPONENTES GLOBALES
+   ===================================================== */
+// Componentes que aparecen en múltiples vistas
+@import 'components/accessibility';     // Estilos de accesibilidad
+@import 'components/brand';             // Marca y logo
+@import 'components/navbar';            // Barra de navegación
+@import 'components/footer';            // Pie de página
 
-:root {
-    --pp-coffee-dark: #{$color-text};
-    --pp-coffee-mid: #{$color-heading};
-    --pp-coffee-base: #{$color-primary};
-    --pp-caramel: #{$color-accent};
-    --pp-honey: #{$color-highlight};
-    --pp-clay: #{$color-warning};
-    --pp-terracotta: #{$color-error};
-    --pp-sage: #{$color-success};
-    --pp-cream: #{$color-background};
-    --pp-foam: #{$color-surface};
-    --pp-info: #{$color-info};
-    --pp-neutral: #{$color-neutral};
-    --pp-primary: var(--pp-coffee-base);
-    --pp-text: var(--pp-coffee-dark);
-    --pp-accent: var(--pp-caramel);
-    --pp-success: var(--pp-sage);
-    --pp-warning: var(--pp-clay);
-    --pp-error: var(--pp-terracotta);
-    --pp-background: var(--pp-cream);
-    --pp-surface: var(--pp-foam);
-    --surface-base: var(--pp-cream);
-    --surface-elevated: var(--pp-foam);
-    --border-soft: #{rgba($color-text, 0.12)};
-    --border-strong: #{rgba($color-text, 0.2)};
-    --shadow-muted: #{rgba($color-text, 0.08)};
-    --shadow-strong: #{rgba($color-text, 0.16)};
-    --text-subtle: #{rgba($color-text, 0.7)};
-    --text-muted: #{rgba($color-text, 0.55)};
-    --home-surface: var(--surface-elevated);
-    --home-contrast: var(--pp-text);
-    --home-border: var(--border-soft);
-    --home-shadow-color: var(--shadow-muted);
-}
+/* =====================================================
+   5. PÁGINAS ESPECÍFICAS
+   ===================================================== */
+// Importar hojas de estilo por vista
 
-.app-body {
-    font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    background: linear-gradient(135deg, rgba(246, 237, 227, 0.9), var(--surface-elevated));
-    color: var(--home-contrast);
-    min-height: 100vh;
-}
+// Vistas públicas (sin autenticación)
+@import 'pages/welcome';                // Vista de aterrizaje/landing
+@import 'pages/home';                   // Estilos home hero (usado por welcome)
 
-@import 'components/accessibility';
-@import 'components/brand';
-@import 'components/navbar';
-@import 'components/footer';
-@import 'pages/home';
-@import 'pages/auth';
+// Vistas de autenticación
+@import 'pages/iniciar-sesion';         // Login
+@import 'pages/registro';               // Registro
+
+// Vistas autenticadas
+@import 'pages/inicio';                 // Home/dashboard autenticado
+@import 'pages/ver-perfil';             // Ver perfil de usuario
+@import 'pages/editar-perfil';          // Editar perfil
+
+/* =====================================================
+   NOTA: Archivos antiguos mantenidos como fallback
+   ===================================================== */
+// Estos archivos se pueden eliminar después de verificar
+// que los nuevos funcionan correctamente:
+// - pages/_auth.scss (reemplazado por _iniciar-sesion y _registro)
+// - pages/_home.scss (reemplazado por _inicio y _welcome)
+// - pages/_profile.scss (reemplazado por _ver-perfil y _editar-perfil)

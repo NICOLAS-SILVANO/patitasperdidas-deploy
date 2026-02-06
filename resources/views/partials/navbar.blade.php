@@ -182,7 +182,7 @@ Implementa navegación responsive con Bootstrap y estados activos
                         <ul class="dropdown-menu dropdown-menu-end site-navbar__profile-menu" aria-labelledby="navbarProfileDropdown">
                             {{-- Ver perfil --}}
                             <li>
-                                <a class="dropdown-item site-navbar__profile-item" href="#">
+                                <a class="dropdown-item site-navbar__profile-item" href="{{ route('perfil.ver') }}">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
                                         <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
                                         <path d="M8.256 14a4.474 4.474 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10c.26 0 .507.009.74.025.226-.341.496-.65.804-.918C9.077 9.038 8.564 9 8 9c-5 0-6 3-6 4s1 1 1 1h5.256z"/>
@@ -194,7 +194,7 @@ Implementa navegación responsive con Bootstrap y estados activos
                             
                             {{-- Editar perfil --}}
                             <li>
-                                <a class="dropdown-item site-navbar__profile-item" href="#">
+                                <a class="dropdown-item site-navbar__profile-item" href="{{ route('perfil.editar') }}">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
                                         <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z"/>
                                     </svg>
@@ -205,30 +205,13 @@ Implementa navegación responsive con Bootstrap y estados activos
                             {{-- Divisor --}}
                             <li><hr class="dropdown-divider"></li>
 
-                            {{-- Eliminar cuenta --}}
-                            <li>
-                                <a 
-                                    class="dropdown-item site-navbar__profile-item site-navbar__profile-item--danger" 
-                                    href="#"
-                                    onclick="return confirm('¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.');"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-                                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
-                                        <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
-                                    </svg>
-                                    Eliminar cuenta
-                                </a>
-                            </li>
-
-                            {{-- Divisor --}}
-                            <li><hr class="dropdown-divider"></li>
-
-                            {{-- Cerrar sesión --}}
+                            {{-- Cerrar sesión con modal --}}
                             <li>
                                 <a 
                                     class="dropdown-item site-navbar__profile-item" 
-                                    href="{{ route('logout') }}"
-                                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                                    href="#"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#logoutModal"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
                                         <path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2z"/>
@@ -250,3 +233,29 @@ Implementa navegación responsive con Bootstrap y estados activos
         </div>
     </div>
 </nav>
+
+{{-- Modal de confirmación para cerrar sesión --}}
+@auth
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="logoutModalLabel">Cerrar Sesión</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas cerrar sesión?</p>
+                <p class="text-muted mb-0">Deberás ingresar tus credenciales nuevamente para acceder a tu cuenta.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">Sí, Cerrar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@endauth
+

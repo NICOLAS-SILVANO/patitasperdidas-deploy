@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
@@ -40,7 +40,7 @@ class GoogleController extends Controller
                 // 1. Busca si ya existe un usuario con ese email.
                 // 2. Si existe, actualiza su nombre, ID de Google y avatar.
                 // 3. Si NO existe, crea un nuevo registro en la base de datos.
-                $user = User::updateOrCreate([
+                $usuario = Usuario::updateOrCreate([
                     'correo_electronico' => $userGoogle->email,
                 ], [
                     'nombres' => $userGoogle->name,
@@ -48,7 +48,7 @@ class GoogleController extends Controller
                     'avatar_url' => $userGoogle->avatar,
                 ]);
 
-                Log::info('User created/updated', ['user_id' => $user->id_usuario]);
+                Log::info('User created/updated', ['user_id' => $usuario->id_usuario]);
             } catch (\Exception $e) {
                 Log::error('Error creating user', ['error' => $e->getMessage()]);
                 throw $e;
@@ -56,7 +56,7 @@ class GoogleController extends Controller
 
             try {
                 // Inicia la sesión manualmente para el usuario encontrado/creado
-                Auth::login($user, true);
+                Auth::login($usuario, true);
                 Log::info('Auth::login called', ['authenticated' => Auth::check()]);
             } catch (\Exception $e) {
                 Log::error('Error in Auth::login', ['error' => $e->getMessage()]);
@@ -71,9 +71,9 @@ class GoogleController extends Controller
                 throw $e;
             }
 
-            Log::info('Redirecting to home', ['user_id' => $user->id_usuario, 'authenticated' => Auth::check()]);
+            Log::info('Redirecting to home', ['user_id' => $usuario->id_usuario, 'authenticated' => Auth::check()]);
 
-            return redirect()->route('home');
+            return redirect()->route('inicio');
         } catch (\Laravel\Socialite\Two\InvalidStateException $e) {
             return redirect('/auth/google')
                 ->with('error', 'Hubo un problema con la autenticación. Por favor, intenta de nuevo.');

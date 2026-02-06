@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
@@ -36,7 +36,7 @@ class FacebookController extends Controller
 
             try {
                 // Buscar un usuario existente por correo electrónico o crear uno nuevo
-                $user = User::updateOrCreate([
+                $usuario = Usuario::updateOrCreate([
                     'correo_electronico' => $userFacebook->email, // Buscamos por email
                 ], [
                     // si no lo encontramos, lo creamos
@@ -45,7 +45,7 @@ class FacebookController extends Controller
                     'avatar_url' => $userFacebook->avatar ?? null, // Si tiene foto, genial. Si no, pues null
                 ]);
 
-                Log::info('User created/updated', ['user_id' => $user->id_usuario]);
+                Log::info('User created/updated', ['user_id' => $usuario->id_usuario]);
             } catch (\Exception $e) {
                 // Error al crear o actualizar el usuario
                 Log::error('Error creating user', ['error' => $e->getMessage()]);
@@ -54,7 +54,7 @@ class FacebookController extends Controller
 
             try {
                 // Logueamos al usuario
-                Auth::login($user, true);
+                Auth::login($usuario, true);
                 Log::info('Auth::login called', ['authenticated' => Auth::check()]);
             } catch (\Exception $e) {
                 // Error al loguear al usuario
@@ -72,9 +72,9 @@ class FacebookController extends Controller
             }
 
             // Todo bien, todo correcto. Lo mandamos a home
-            Log::info('Redirecting to home', ['user_id' => $user->id_usuario, 'authenticated' => Auth::check()]);
+            Log::info('Redirecting to home', ['user_id' => $usuario->id_usuario, 'authenticated' => Auth::check()]);
 
-            return redirect()->route('home');
+            return redirect()->route('inicio');
         } catch (\Laravel\Socialite\Two\InvalidStateException $e) {
             // Si pasó un error de autenticación, mandamos al usuario al login
             return redirect('/auth/facebook')

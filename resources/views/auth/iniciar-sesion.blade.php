@@ -14,12 +14,12 @@
                     <span class="auth-hero__badge">
                         Acceso seguro
                     </span>
-                    <h1 class="auth-hero__title">Ingresa y continúa apoyando la comunidad en tiempo real</h1>
-                    <p class="mb-4">Centraliza reportes, responde alertas, consulta avistamientos y sincroniza con la comunidad de Patitas Perdidas.</p>
+                    <h1 class="auth-hero__title">Ingresa y continúa apoyando a la comunidad de PatitasPerdidas en tiempo real</h1>
+                    <p class="mb-4">Centraliza reportes, responde alertas, consulta avistamientos y sincroniza con la comunidad de PatitasPerdidas.</p>
                     <ul class="auth-hero__list">
                         <li>Panel con las últimas incidencias en tu zona</li>
-                        <li>Alertas inteligentes para voluntarios cercanos</li>
-                        <li>Historial y evidencias al alcance de un clic</li>
+                        <li>Recibe alertas en tiempo real para ayudar a otros  </li>
+                        <li>Gestiona el perfil de tus mascotas de forma segura.</li>
                     </ul>
                 </section>
             </div>
@@ -77,18 +77,18 @@
 
                     <p class="auth-divider">o continúa con</p>
                     <div class="auth-social">
-                        <a href="{{ route('google.login') }}" class="btn btn-google">
+                        <a href="{{ route('google.iniciar-sesion') }}" class="btn btn-google">
                             <img src="{{ asset('images/auth/google-logo.svg') }}" alt="Google logo" class="google-icon">
                             <span>Acceder con Google</span>
                         </a>
-                        <a href="{{ route('facebook.login') }}" class="btn btn-facebook">
+                        <a href="{{ route('facebook.iniciar-sesion') }}" class="btn btn-facebook">
                             <img src="{{ asset('images/auth/facebook-logo.svg') }}" alt="Facebook logo" class="facebook-icon">
                             <span>Acceder con Facebook</span>
                         </a>
                     </div>
 
                     @if (Route::has('register'))
-                        <p class="auth-footer">¿Aún no tienes cuenta? <a href="{{ route('register') }}">Regístrate y únete a la red.</a></p>
+                        <p class="auth-footer text-center">¿Aún no tienes cuenta? <a href="{{ route('register') }}">Regístrate y únete a la comunidad.</a></p>
                     @endif
                 </div>
             </div>

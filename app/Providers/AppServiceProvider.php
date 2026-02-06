@@ -15,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      *
      * @var string
      */
-    public const HOME = '/home';
+    public const HOME = '/inicio';
 
     /**
      * Register any application services.

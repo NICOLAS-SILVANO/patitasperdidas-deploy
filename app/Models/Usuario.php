@@ -4,30 +4,31 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class Usuario extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     /**
-     * The table associated with the model.
+     * La tabla asociada con el modelo.
      *
      * @var string
      */
     protected $table = 'usuarios';
 
     /**
-     * The primary key associated with the table.
+     * La clave primaria asociada con la tabla.
      *
      * @var string
      */
     protected $primaryKey = 'id_usuario';
 
     /**
-     * The attributes that should be used for timestamps.
+     * Los atributos que deberían usarse para timestamps.
      *
      * @var array
      */
@@ -35,8 +36,10 @@ class User extends Authenticatable
 
     const UPDATED_AT = 'fecha_actualizacion';
 
+    const DELETED_AT = 'eliminado_en';
+
     /**
-     * The attributes that are mass assignable.
+     * Los atributos que son asignables en masa.
      *
      * @var list<string>
      */
@@ -53,7 +56,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Los atributos que deberían ocultarse para la serialización.
      *
      * @var list<string>
      */
@@ -63,7 +66,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the password for the user.
+     * Obtener la contraseña para el usuario.
      *
      * @return string
      */
@@ -73,7 +76,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the attributes that should be cast.
+     * Obtener los atributos que deberían ser casteados.
      *
      * @return array<string, string>
      */
@@ -84,11 +87,36 @@ class User extends Authenticatable
             'contrasena' => 'hashed',
             'fecha_registro' => 'datetime',
             'fecha_actualizacion' => 'datetime',
+            'suspendido_en' => 'datetime',
         ];
     }
 
     /**
-     * Get the name attribute (for backwards compatibility).
+     * Verificar si la cuenta del usuario está suspendida.
+     */
+    public function estaSuspendido(): bool
+    {
+        return $this->suspendido_en !== null;
+    }
+
+    /**
+     * Suspender la cuenta del usuario.
+     */
+    public function suspender(): void
+    {
+        $this->update(['suspendido_en' => now()]);
+    }
+
+    /**
+     * Reactivar la cuenta del usuario.
+     */
+    public function reactivar(): void
+    {
+        $this->update(['suspendido_en' => null]);
+    }
+
+    /**
+     * Obtener el atributo nombre (para compatibilidad).
      *
      * @return string
      */
@@ -98,7 +126,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the email attribute (for backwards compatibility).
+     * Obtener el atributo email (para compatibilidad).
      *
      * @return string
      */

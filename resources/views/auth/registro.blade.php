@@ -12,7 +12,7 @@
             <div class="col-lg-5">
                 <section class="auth-hero">
                     <span class="auth-hero__badge">Registro verificado</span>
-                    <h1 class="auth-hero__title">Activa tu cuenta y suma esfuerzos a la red</h1>
+                    <h1 class="auth-hero__title">Activa tu cuenta y suma esfuerzos a la comunidad</h1>
                     <p class="mb-4">Centralizamos reportes, coordinamos voluntarios y comunicamos hallazgos con la comunidad.</p>
                     <ul class="auth-hero__list">
                         <li>Sube evidencias y mantén seguimiento</li>
@@ -98,17 +98,17 @@
 
                     <p class="auth-divider">o regístrate con</p>
                     <div class="auth-social">
-                        <a href="{{ route('google.login') }}" class="btn btn-google">
+                        <a href="{{ route('google.iniciar-sesion') }}" class="btn btn-google">
                             <img src="{{ asset('images/auth/google-logo.svg') }}" alt="Google logo" class="google-icon">
                             <span>Registrarse con Google</span>
                         </a>
-                        <a href="{{ route('facebook.login') }}" class="btn btn-facebook">
+                        <a href="{{ route('facebook.iniciar-sesion') }}" class="btn btn-facebook">
                             <img src="{{ asset('images/auth/facebook-logo.svg') }}" alt="Facebook logo" class="facebook-icon">
                             <span>Registrarse con Facebook</span>
                         </a>
                     </div>
 
-                    <p class="auth-footer">¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión aquí.</a></p>
+                    <p class="auth-footer text-center">¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión aquí.</a></p>
                 </div>
             </div>
         </div>
