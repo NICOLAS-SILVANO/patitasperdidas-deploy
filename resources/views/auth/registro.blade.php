@@ -91,6 +91,28 @@
                             <small class="text-muted">Opcional - Máximo 2MB</small>
                         </div>
 
+                        <div class="mb-4">
+                            <div class="alert alert-info small mb-3">
+                                <i class="bi bi-info-circle-fill me-2"></i>
+                                <strong>Importante:</strong> Antes de crear tu cuenta, debes leer y aceptar nuestra documentación legal, marcando la siguiente casilla.
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input @error('terminos_aceptados') is-invalid @enderror" type="checkbox" id="terminos_aceptados" name="terminos_aceptados" value="1" {{ old('terminos_aceptados') ? 'checked' : '' }} required>
+                                <label class="form-check-label" for="terminos_aceptados">
+                                    He leído y acepto: 
+                                    <a href="#" id="openTermsModal" class="link-primary fw-semibold">Términos y Condiciones</a>, 
+                                    <a href="#" id="openPrivacyModal" class="link-primary fw-semibold">Política de Privacidad</a>, 
+                                    <a href="#" id="openCookiesModal" class="link-primary fw-semibold">Política de Cookies</a> y 
+                                    <a href="#" id="openLegalModal" class="link-primary fw-semibold">Aviso Legal</a>
+                                    <span class="text-danger">*</span>
+                                </label>
+                                @error('terminos_aceptados')
+                                    <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
+                                @enderror
+                            </div>
+                        </div>
+
                         <div class="d-flex justify-content-center">
                             <button type="submit" class="auth-primary-btn w-100">Crear cuenta</button>
                         </div>
@@ -114,4 +136,11 @@
         </div>
     </div>
 </div>
+
+<x-modal-terminos />
+
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/modal-terminos.js') }}"></script>
+@endpush

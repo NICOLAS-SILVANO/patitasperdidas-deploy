@@ -69,6 +69,8 @@ class RegisterController extends Controller
         }
 
         $datos['contrasena'] = Hash::make($datos['contrasena']);
+        $datos['terminos_aceptados'] = true;
+        $datos['terminos_aceptados_en'] = now();
 
         $usuario = Usuario::create($datos);
 

@@ -29,6 +29,7 @@ class RegistroSolicitud extends FormRequest
             'correo_electronico' => ['required', 'string', 'email', 'max:150', 'unique:usuarios,correo_electronico'],
             'contrasena' => ['required', 'string', 'confirmed', Password::defaults()],
             'foto_perfil' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'terminos_aceptados' => ['required', 'accepted'],
         ];
     }
 
@@ -54,6 +55,8 @@ class RegistroSolicitud extends FormRequest
             'foto_perfil.image' => 'El archivo debe ser una imagen.',
             'foto_perfil.mimes' => 'La imagen debe ser de tipo: jpeg, png, jpg, gif.',
             'foto_perfil.max' => 'La imagen no debe exceder 2MB.',
+            'terminos_aceptados.required' => 'Debes leer y aceptar toda la documentación legal (Términos y Condiciones, Política de Privacidad, Política de Cookies y Aviso Legal) para poder registrarte.',
+            'terminos_aceptados.accepted' => 'Debes leer y aceptar toda la documentación legal para poder registrarte.',
         ];
     }
 }
