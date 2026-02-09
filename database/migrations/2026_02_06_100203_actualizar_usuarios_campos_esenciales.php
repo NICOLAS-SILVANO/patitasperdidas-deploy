@@ -15,15 +15,15 @@ return new class extends Migration
         Schema::table('usuarios', function (Blueprint $table) {
             // Tipo de usuario (DESPUÉS de remember_token)
             $table->enum('tipo_usuario', ['normal', 'comercial', 'administrador'])
-                  ->default('normal')
-                  ->after('remember_token');
-            
+                ->default('normal')
+                ->after('remember_token');
+
             // Biografía (DESPUÉS de tipo_usuario)
             $table->text('biografia')->nullable()->after('tipo_usuario');
-            
+
             // Razón de suspensión (DESPUÉS de suspendido_en)
             $table->text('razon_suspension')->nullable()->after('suspendido_en');
-            
+
             // Índices para optimizar consultas
             $table->index('tipo_usuario', 'idx_tipo_usuario');
             $table->index('eliminado_en', 'idx_eliminado');
@@ -39,7 +39,7 @@ return new class extends Migration
             // Eliminar índices
             $table->dropIndex('idx_tipo_usuario');
             $table->dropIndex('idx_eliminado');
-            
+
             // Eliminar columnas
             $table->dropColumn([
                 'tipo_usuario',

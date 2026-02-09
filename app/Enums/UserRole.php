@@ -10,7 +10,7 @@ enum UserRole: string
 
     public function etiqueta(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Admin => 'Administrador',
             self::Usuario => 'Usuario',
             self::Comercial => 'Comercial',

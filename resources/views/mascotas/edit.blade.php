@@ -74,20 +74,20 @@
 
                         {{-- Tipo --}}
                         <div class="mb-3">
-                            <label for="tipo" class="form-label">
+                            <label for="especie" class="form-label">
                                 Tipo de mascota <span class="text-danger">*</span>
                             </label>
                             <select 
-                                class="form-control @error('tipo') is-invalid @enderror" 
-                                id="tipo" 
-                                name="tipo"
+                                class="form-control @error('especie') is-invalid @enderror" 
+                                id="especie" 
+                                name="especie"
                                 required>
                                 <option value="">Selecciona el tipo</option>
-                                <option value="perro" {{ old('tipo', $mascota->tipo) == 'perro' ? 'selected' : '' }}>Perro</option>
-                                <option value="gato" {{ old('tipo', $mascota->tipo) == 'gato' ? 'selected' : '' }}>Gato</option>
-                                <option value="otro" {{ old('tipo', $mascota->tipo) == 'otro' ? 'selected' : '' }}>Otro</option>
+                                <option value="perro" {{ old('especie', $mascota->especie) == 'perro' ? 'selected' : '' }}>Perro</option>
+                                <option value="gato" {{ old('especie', $mascota->especie) == 'gato' ? 'selected' : '' }}>Gato</option>
+                                <option value="otro" {{ old('especie', $mascota->especie) == 'otro' ? 'selected' : '' }}>Otro</option>
                             </select>
-                            @error('tipo')
+                            @error('especie')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -164,17 +164,17 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="tamano" class="form-label">Tamaño</label>
+                                    <label for="tamaño" class="form-label">Tamaño</label>
                                     <select 
-                                        class="form-control @error('tamano') is-invalid @enderror" 
-                                        id="tamano" 
-                                        name="tamano">
-                                        <option value="">Selecciona tamaño</option>
-                                        <option value="pequeño" {{ old('tamano', $mascota->tamano) == 'pequeño' ? 'selected' : '' }}>Pequeño</option>
-                                        <option value="mediano" {{ old('tamano', $mascota->tamano) == 'mediano' ? 'selected' : '' }}>Mediano</option>
-                                        <option value="grande" {{ old('tamano', $mascota->tamano) == 'grande' ? 'selected' : '' }}>Grande</option>
+                                        class="form-control @error('tamaño') is-invalid @enderror" 
+                                        id="tamaño" 
+                                        name="tamaño">
+                                        <option value="">Sin especificar</option>
+                                        <option value="pequeno" {{ old('tamaño', $mascota->tamaño) == 'pequeno' ? 'selected' : '' }}>Pequeño</option>
+                                        <option value="mediano" {{ old('tamaño', $mascota->tamaño) == 'mediano' ? 'selected' : '' }}>Mediano</option>
+                                        <option value="grande" {{ old('tamaño', $mascota->tamaño) == 'grande' ? 'selected' : '' }}>Grande</option>
                                     </select>
-                                    @error('tamano')
+                                    @error('tamaño')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -183,14 +183,18 @@
 
                         {{-- Edad aproximada --}}
                         <div class="mb-3">
-                            <label for="edad_aproximada" class="form-label">Edad aproximada</label>
-                            <input 
-                                type="text" 
-                                class="form-control @error('edad_aproximada') is-invalid @enderror" 
-                                id="edad_aproximada" 
-                                name="edad_aproximada" 
-                                value="{{ old('edad_aproximada', $mascota->edad_aproximada) }}">
-                            @error('edad_aproximada')
+                            <label for="edad" class="form-label">Edad aproximada</label>
+                            <select 
+                                class="form-control @error('edad') is-invalid @enderror" 
+                                id="edad" 
+                                name="edad">
+                                <option value="">Sin especificar</option>
+                                <option value="cachorro" {{ old('edad', $mascota->edad) == 'cachorro' ? 'selected' : '' }}>Cachorro (0-1 año)</option>
+                                <option value="joven" {{ old('edad', $mascota->edad) == 'joven' ? 'selected' : '' }}>Joven (1-3 años)</option>
+                                <option value="adulto" {{ old('edad', $mascota->edad) == 'adulto' ? 'selected' : '' }}>Adulto (3-7 años)</option>
+                                <option value="senior" {{ old('edad', $mascota->edad) == 'senior' ? 'selected' : '' }}>Senior (7+ años)</option>
+                            </select>
+                            @error('edad')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -210,77 +214,6 @@
                             @enderror
                         </div>
 
-                        {{-- Sección: Información Adicional --}}
-                        <div class="mb-4 p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
-                            <h5 class="mb-3" style="color: var(--pp-coffee-dark); font-weight: 700;">Información Adicional</h5>
-                            
-                            {{-- Señas Particulares --}}
-                            <div class="mb-3">
-                                <label for="senias_particulares" class="form-label">Señas Particulares</label>
-                                <textarea 
-                                    class="form-control @error('senias_particulares') is-invalid @enderror" 
-                                    id="senias_particulares" 
-                                    name="senias_particulares" 
-                                    rows="3"
-                                    placeholder="Marcas únicas, cicatrices, manchas distintivas...">{{ old('senias_particulares', $mascota->senias_particulares) }}</textarea>
-                                <small class="text-muted">Describe cualquier característica física distintiva</small>
-                                @error('senias_particulares')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            {{-- Conductas --}}
-                            <div class="mb-3">
-                                <label for="conductas" class="form-label">Conductas y Comportamiento</label>
-                                <textarea 
-                                    class="form-control @error('conductas') is-invalid @enderror" 
-                                    id="conductas" 
-                                    name="conductas" 
-                                    rows="3"
-                                    placeholder="Comportamiento típico, responde a comandos, miedos, hábitos...">{{ old('conductas', $mascota->conductas) }}</textarea>
-                                <small class="text-muted">Información sobre el comportamiento de tu mascota</small>
-                                @error('conductas')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            {{-- Historial Clínico --}}
-                            <div class="mb-3">
-                                <label for="historial_clinico" class="form-label">Historial Clínico</label>
-                                <textarea 
-                                    class="form-control @error('historial_clinico') is-invalid @enderror" 
-                                    id="historial_clinico" 
-                                    name="historial_clinico" 
-                                    rows="4"
-                                    placeholder="Vacunas, condiciones médicas, medicamentos, alergias...">{{ old('historial_clinico', $mascota->historial_clinico) }}</textarea>
-                                <small class="text-muted">Información médica importante</small>
-                                @error('historial_clinico')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            {{-- Recompensa --}}
-                            <div class="mb-0">
-                                <label for="recompensa" class="form-label">Recompensa Ofrecida (opcional)</label>
-                                <div class="input-group">
-                                    <span class="input-group-text" style="background-color: var(--pp-honey); color: white; font-weight: 600;">$</span>
-                                    <input 
-                                        type="number" 
-                                        class="form-control @error('recompensa') is-invalid @enderror" 
-                                        id="recompensa" 
-                                        name="recompensa" 
-                                        step="0.01"
-                                        min="0"
-                                        value="{{ old('recompensa', $mascota->recompensa) }}"
-                                        placeholder="0.00">
-                                </div>
-                                <small class="text-muted">Monto que ofreces como recompensa si tu mascota está perdida</small>
-                                @error('recompensa')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-
                         {{-- Botones --}}
                         <div class="d-flex gap-2">
                             <a href="{{ route('mascotas.show', $mascota) }}" 
@@ -288,7 +221,7 @@
                                style="background-color: var(--pp-clay); color: white; font-weight: 600; border: none; padding: 0.75rem;">
                                 Cancelar
                             </a>
-                            <button type="submit" class="auth-primary-btn flex-fill" style="flex: 2;">
+                            <button type="submit" class="btn flex-fill" style="background-color: var(--pp-coffee-base); color: white; font-weight: 600; border: none; padding: 0.75rem; flex: 2;">
                                 Guardar Cambios
                             </button>
                         </div>

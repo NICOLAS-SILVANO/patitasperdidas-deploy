@@ -112,7 +112,7 @@
                     </section>
 
                     <section class="legal-section">
-                        <!-- <h2>5. Propiedad Intelectual e Industrial</h2>
+                        <h2>5. Propiedad Intelectual e Industrial</h2>
                         
                         <h3>5.1 Derechos del Titular</h3>
                         <p>
@@ -464,7 +464,7 @@
                     </section>
                 </div>
 
-                <div class="legal-document__footer"> -->
+                <div class="legal-document__footer">
                     <p>
                         <strong>Fecha de última actualización:</strong> {{ now()->format('d \\d\\e F \\d\\e Y') }}
                     </p>

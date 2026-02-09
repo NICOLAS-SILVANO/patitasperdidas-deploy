@@ -96,3 +96,22 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    // Prevenir acceso al formulario de login desde caché del navegador
+    // Si el usuario ya está autenticado y presionó "atrás", redirigir automáticamente
+    window.addEventListener('pageshow', function(event) {
+        // event.persisted = true significa que la página viene del cache (bfcache)
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+
+    // Verificar si el usuario está autenticado (inyectado desde el servidor)
+    @auth
+        // Si el usuario está autenticado, redirigir inmediatamente
+        window.location.replace('{{ route('inicio') }}');
+    @endauth
+</script>
+@endpush

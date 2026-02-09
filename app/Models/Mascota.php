@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Mascota extends Model
@@ -21,76 +23,67 @@ class Mascota extends Model
     protected $fillable = [
         'usuario_id',
         'nombre',
-        'tipo',
+        'especie',
         'raza',
         'color_primario',
         'color_secundario',
         'sexo',
-        'edad_aproximada',
-        'tamano',
-        'estado',
-        'estado_caso',
+        'edad',
+        'tamaño',
+        'peso_aproximado',
+        'estado_actual',
         'descripcion',
-        'circunstancias',
+        'tiene_collar',
+        'descripcion_collar',
         'foto_principal',
-        'galeria_fotos',
-        'ultima_ubicacion_conocida',
-        'latitud',
-        'longitud',
-        'ciudad',
-        'estado_provincia',
-        'fecha_perdida_encontrada',
-        'fecha_resolucion',
-        'telefono_contacto',
-        'email_contacto',
-        'visible',
-        'verificado',
-        'recompensa',
-        'historial_clinico',
-        'conductas',
-        'senias_particulares',
     ];
 
     /**
      * Atributos que deben ser casteados
      */
-    protected $casts = [
-        'fecha_perdida_encontrada' => 'date',
-        'fecha_resolucion' => 'date',
-        'visible' => 'boolean',
-        'verificado' => 'boolean',
-        'latitud' => 'decimal:7',
-        'longitud' => 'decimal:7',
-        'recompensa' => 'decimal:2',
-        'galeria_fotos' => 'array',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'visible' => 'boolean',
+            'verificado' => 'boolean',
+            'galeria_fotos' => 'array',
+            'fecha_perdida_encontrada' => 'date',
+            'fecha_resolucion' => 'date',
+            'recompensa' => 'decimal:2',
+            'latitud' => 'decimal:7',
+            'longitud' => 'decimal:7',
+        ];
+    }
 
     /**
-     * Relación con Usuario (dueño/reportante)
+     * Relación con Usuario (dueño)
      */
-    public function usuario()
+    public function usuario(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'usuario_id', 'id_usuario');
     }
 
     /**
-     * Scope para mascotas visibles
+     * Relación con Reportes de Pérdida (historial)
      */
-    public function scopeVisible($query)
+    public function reportesPerdidas(): HasMany
     {
-        return $query->where('visible', true);
+        return $this->hasMany(ReportePerdida::class);
     }
 
     /**
-     * Scope para casos activos
+     * Obtener el reporte activo actual (si existe)
      */
-    public function scopeActivo($query)
+    public function reporteActivo(): ?ReportePerdida
     {
-        return $query->where('estado_caso', 'activo');
+        return $this->reportesPerdidas()
+            ->where('estado_reporte', 'activo')
+            ->latest()
+            ->first();
     }
 
     /**
-     * Scope para mascotas perdidas
+     * Scope para mascotas perdidas actualmente
      */
     public function scopePerdidas($query)
     {
@@ -106,30 +99,27 @@ class Mascota extends Model
     }
 
     /**
-     * Obtener URL de la foto principal
+     * Scope por tipo de mascota
      */
-    public function getFotoUrlAttribute()
+    public function scopeTipo($query, string $tipo)
     {
-        if ($this->foto_principal) {
-            return asset('storage/' . $this->foto_principal);
-        }
-        return asset('images/default-pet.png'); // Imagen por defecto
+        return $query->where('tipo', $tipo);
     }
 
     /**
-     * Verificar si el caso está activo
+     * Scope para casos activos
      */
-    public function estaActivo(): bool
+    public function scopeCasoActivo($query)
     {
-        return $this->estado_caso === 'activo';
+        return $query->where('estado_caso', 'activo');
     }
 
     /**
-     * Verificar si está perdida
+     * Verificar si la mascota está perdida actualmente
      */
     public function estaPerdida(): bool
     {
-        return $this->estado === 'perdida';
+        return $this->estado_actual === 'perdida';
     }
 
     /**
@@ -137,28 +127,83 @@ class Mascota extends Model
      */
     public function fueEncontrada(): bool
     {
-        return $this->estado === 'encontrada';
+        return $this->estado_actual === 'encontrada';
     }
 
     /**
-     * Marcar como resuelta
+     * Verificar si el caso está activo
      */
-    public function marcarComoResuelta()
+    public function casoActivo(): bool
     {
-        $this->update([
-            'estado_caso' => 'resuelto',
-            'fecha_resolucion' => now(),
-        ]);
+        return $this->estado_caso === 'activo';
     }
 
     /**
-     * Marcar como cerrada
+     * Marcar como perdida (al crear un reporte)
      */
-    public function cerrarCaso()
+    public function marcarComoPerdida(): void
     {
-        $this->update([
-            'estado_caso' => 'cerrado',
-            'fecha_resolucion' => now(),
-        ]);
+        $this->update(['estado_actual' => 'perdida']);
+    }
+
+    /**
+     * Marcar como encontrada
+     */
+    public function marcarComoEncontrada(): void
+    {
+        $this->update(['estado_actual' => 'encontrada']);
+    }
+
+    /**
+     * Marcar como registrada (recuperada)
+     */
+    public function marcarComoRegistrada(): void
+    {
+        $this->update(['estado_actual' => 'registrada']);
+    }
+
+    /**
+     * Verificar si está registrada (estado normal)
+     */
+    public function estaRegistrada(): bool
+    {
+        return $this->estado_actual === 'registrada';
+    }
+
+    /**
+     * Obtener URL completa de la foto principal
+     */
+    public function getFotoUrlAttribute(): ?string
+    {
+        if ($this->foto_principal) {
+            return asset('storage/'.$this->foto_principal);
+        }
+
+        return null;
+    }
+
+    /**
+     * Obtener nombre completo con descripción
+     */
+    public function getNombreCompletoAttribute(): string
+    {
+        $descripcion = ucfirst($this->tipo);
+        if ($this->edad_aproximada) {
+            $descripcion .= ", {$this->edad_aproximada}";
+        }
+
+        return "{$this->nombre} ({$descripcion})";
+    }
+
+    /**
+     * Obtener icono según tipo de mascota
+     */
+    public function getIconoTipoAttribute(): string
+    {
+        return match($this->tipo) {
+            'perro' => '🐕',
+            'gato' => '🐈',
+            default => '🐾',
+        };
     }
 }

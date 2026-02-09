@@ -16,9 +16,7 @@ Implementa navegación responsive con Bootstrap y estados activos
             'routes' => ['mascotas', 'mascotas/*'], // Rutas para detectar estado activo
             'items' => [
                 ['label' => 'Tus Mascotas', 'url' => route('mascotas.index')],
-                ['label' => 'Mapa de casos', 'url' => '#'],
-                ['label' => 'Alertas activas', 'url' => '#'],
-                ['label' => 'Centros de apoyo', 'url' => '#'],
+                ['label' => 'Mis avistamientos', 'url' => '#'],
             ],
         ],
         [
@@ -27,15 +25,15 @@ Implementa navegación responsive con Bootstrap y estados activos
             'routes' => ['comunidad', 'comunidad/*'],
             'items' => [
                 ['label' => 'Voluntarios', 'url' => '#'],
-                ['label' => 'Historias recientes', 'url' => '#'],
-                ['label' => 'Eventos locales', 'url' => '#'],
+                ['label' => 'Historias felices', 'url' => '#'],
             ],
         ],
         [
             'label' => 'Servicios',
             'url' => '#',
-            'routes' => ['servicios', 'servicios/*'],
+            'routes' => ['servicios', 'servicios/*', 'perfil-comercial/*'],
             'items' => [
+                ['label' => 'Actualizar a perfil comercial', 'url' => route('perfil-comercial.actualizar')],
                 ['label' => 'Consultas veterinarias', 'url' => '#'],
                 ['label' => 'Alianzas', 'url' => '#'],
                 ['label' => 'Donaciones', 'url' => '#'],

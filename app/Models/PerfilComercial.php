@@ -142,8 +142,8 @@ class PerfilComercial extends Model
                 )
             ) AS distancia_km
         ", [$latitud, $longitud, $latitud])
-        ->having('distancia_km', '<=', $radiusKm)
-        ->orderBy('distancia_km');
+            ->having('distancia_km', '<=', $radiusKm)
+            ->orderBy('distancia_km');
     }
 
     /**
@@ -152,7 +152,7 @@ class PerfilComercial extends Model
     public function getLogoUrlAttribute(): ?string
     {
         if ($this->logo_negocio) {
-            return asset('storage/' . $this->logo_negocio);
+            return asset('storage/'.$this->logo_negocio);
         }
 
         return null;

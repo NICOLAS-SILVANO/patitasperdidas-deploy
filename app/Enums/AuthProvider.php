@@ -10,7 +10,7 @@ enum AuthProvider: string
 
     public function etiqueta(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Local => 'Correo y Contraseña',
             self::Google => 'Google',
             self::Facebook => 'Facebook',

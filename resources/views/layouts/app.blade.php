@@ -20,6 +20,8 @@
 
     <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+    
+    @stack('styles')
 </head>
 <body class="app-body">
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>

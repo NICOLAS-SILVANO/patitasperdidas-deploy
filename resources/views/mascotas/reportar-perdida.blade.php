@@ -4,12 +4,23 @@
 
 {{-- Google Maps API --}}
 @push('styles')
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+      crossorigin=""/>
 <style>
 #map {
     height: 400px;
     width: 100%;
     border-radius: 12px;
     border: 3px solid var(--pp-caramel);
+    box-shadow: 0 4px 12px rgba(140, 91, 61, 0.3);
+}
+.map-container {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
 }
 .map-info {
     background-color: #fff8e6;
@@ -114,37 +125,37 @@
 
                         {{-- Circunstancias de la pérdida --}}
                         <div class="mb-4">
-                            <label for="circunstancias" class="form-label">
+                            <label for="descripcion" class="form-label">
                                 ¿Cómo se perdió? <span class="text-danger">*</span>
                             </label>
                             <textarea 
-                                class="form-control @error('circunstancias') is-invalid @enderror" 
-                                id="circunstancias" 
-                                name="circunstancias" 
+                                class="form-control @error('descripcion') is-invalid @enderror" 
+                                id="descripcion" 
+                                name="descripcion" 
                                 rows="4"
                                 required
                                 maxlength="1000"
-                                placeholder="Describe las circunstancias de la pérdida: ¿cuándo?, ¿dónde?, ¿qué pasó?">{{ old('circunstancias') }}</textarea>
+                                placeholder="Describe las circunstancias de la pérdida: ¿cuándo?, ¿dónde?, ¿qué pasó?">{{ old('descripcion') }}</textarea>
                             <small class="text-muted">Máximo 1000 caracteres</small>
-                            @error('circunstancias')
+                            @error('descripcion')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         {{-- Fecha de pérdida --}}
                         <div class="mb-3">
-                            <label for="fecha_perdida_encontrada" class="form-label">
+                            <label for="fecha_perdida" class="form-label">
                                 Fecha de pérdida <span class="text-danger">*</span>
                             </label>
                             <input 
                                 type="date" 
-                                class="form-control @error('fecha_perdida_encontrada') is-invalid @enderror" 
-                                id="fecha_perdida_encontrada" 
-                                name="fecha_perdida_encontrada" 
-                                value="{{ old('fecha_perdida_encontrada', date('Y-m-d')) }}"
+                                class="form-control @error('fecha_perdida') is-invalid @enderror" 
+                                id="fecha_perdida" 
+                                name="fecha_perdida" 
+                                value="{{ old('fecha_perdida', date('Y-m-d')) }}"
                                 max="{{ date('Y-m-d') }}"
                                 required>
-                            @error('fecha_perdida_encontrada')
+                            @error('fecha_perdida')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -155,18 +166,18 @@
 
                         {{-- Última ubicación conocida --}}
                         <div class="mb-3">
-                            <label for="ultima_ubicacion_conocida" class="form-label">
+                            <label for="lugar_descripcion" class="form-label">
                                 Última ubicación conocida <span class="text-danger">*</span>
                             </label>
                             <input 
                                 type="text" 
-                                class="form-control @error('ultima_ubicacion_conocida') is-invalid @enderror" 
-                                id="ultima_ubicacion_conocida" 
-                                name="ultima_ubicacion_conocida" 
-                                value="{{ old('ultima_ubicacion_conocida') }}"
+                                class="form-control @error('lugar_descripcion') is-invalid @enderror" 
+                                id="lugar_descripcion" 
+                                name="lugar_descripcion" 
+                                value="{{ old('lugar_descripcion') }}"
                                 required
                                 placeholder="Ej: Parque Central, cerca de la tienda XYZ">
-                            @error('ultima_ubicacion_conocida')
+                            @error('lugar_descripcion')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -267,9 +278,16 @@
                                 <span id="btnRecompensaTexto">Ofrecer Recompensa (Opcional)</span>
                             </button>
                             <input type="hidden" id="recompensa" name="recompensa" value="0">
+                            <input type="hidden" id="metodoPago" name="metodo_pago_recompensa" value="">
                             <div id="recompensaActual" class="mt-2 p-3 rounded" style="background-color: #fff8e6; border-left: 4px solid var(--pp-honey); display: none;">
-                                <strong style="color: var(--pp-coffee-dark);">Recompensa Ofrecida:</strong> 
-                                <span id="recompensaDisplay" style="color: var(--pp-honey); font-size: 1.2rem; font-weight: 700;">$0.00</span>
+                                <div class="mb-2">
+                                    <strong style="color: var(--pp-coffee-dark);">Recompensa Ofrecida:</strong> 
+                                    <span id="recompensaDisplay" style="color: var(--pp-honey); font-size: 1.2rem; font-weight: 700;">$0.00</span>
+                                </div>
+                                <div id="metodoPagoDisplay" style="display: none;">
+                                    <strong style="color: var(--pp-coffee-dark); font-size: 0.9rem;">Método de pago:</strong> 
+                                    <span id="metodoPagoTexto" style="color: var(--pp-coffee-mid); font-size: 0.9rem;"></span>
+                                </div>
                             </div>
                         </div>
 
@@ -300,18 +318,18 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="email_contacto" class="form-label">
+                                    <label for="correo_contacto" class="form-label">
                                         Email de contacto <span class="text-danger">*</span>
                                     </label>
                                     <input 
                                         type="email" 
-                                        class="form-control @error('email_contacto') is-invalid @enderror" 
-                                        id="email_contacto" 
-                                        name="email_contacto" 
-                                        value="{{ old('email_contacto', Auth::user()->correo_electronico) }}"
+                                        class="form-control @error('correo_contacto') is-invalid @enderror" 
+                                        id="correo_contacto" 
+                                        name="correo_contacto" 
+                                        value="{{ old('correo_contacto', Auth::user()->correo_electronico) }}"
                                         required
                                         placeholder="tu@email.com">
-                                    @error('email_contacto')
+                                    @error('correo_contacto')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -333,8 +351,8 @@
                                 Cancelar
                             </a>
                             <button type="submit" 
-                                    class="auth-primary-btn" 
-                                    style="flex: 2;">
+                                    class="btn" 
+                                    style="background-color: var(--pp-coffee-base); color: white; font-weight: 600; border: none; padding: 0.75rem 2rem; border-radius: 50px; flex: 2;">
                                 Publicar Reporte de Pérdida
                             </button>
                         </div>
@@ -345,254 +363,13 @@
     </div>
 </div>
 
-{{-- Modal de Recompensa --}}
-<div class="modal" id="modalRecompensa" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 style="color: var(--pp-coffee-dark); font-weight: 700; margin: 0;">Ofrecer Recompensa</h5>
-            </div>
-            <div class="modal-body">
-                <p style="color: var(--pp-coffee-mid); margin-bottom: 1.5rem;">
-                    Ofrecer una recompensa puede motivar a más personas a ayudar en la búsqueda de tu mascota.
-                </p>
-                <label for="montoRecompensa" class="form-label" style="font-weight: 600; color: var(--pp-coffee-dark);">
-                    Monto de la Recompensa
-                </label>
-                <div class="input-group" style="margin-bottom: 1rem;">
-                    <span class="input-group-text" style="background-color: var(--pp-honey); color: white; font-weight: 700; font-size: 1.2rem;">$</span>
-                    <input type="number" 
-                           class="form-control" 
-                           id="montoRecompensa" 
-                           step="100"
-                           min="0"
-                           value="0"
-                           placeholder="Ej: 1000"
-                           style="font-size: 1.2rem; font-weight: 600;">
-                </div>
-                <small style="color: var(--pp-coffee-mid);">
-                    Montos sugeridos: $500, $1,000, $2,000, $5,000
-                </small>
-            </div>
-            <div class="modal-footer">
-                <button type="button" 
-                        class="btn" 
-                        onclick="cerrarModalRecompensa()"
-                        style="background-color: var(--pp-clay); color: white; font-weight: 600; border: none; padding: 0.7rem 1.5rem; border-radius: 8px;">
-                    Cancelar
-                </button>
-                <button type="button" 
-                        class="btn"
-                        onclick="guardarRecompensa()"
-                        style="background-color: var(--pp-honey); color: white; font-weight: 600; border: none; padding: 0.7rem 1.5rem; border-radius: 8px;">
-                    Confirmar
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+{{-- Incluir modal de recompensa --}}
+@include('mascotas.partials._modal_recompensa')
+
+@endsection
 
 {{-- Scripts --}}
-<script>
-// Modal de Recompensa
-function abrirModalRecompensa() {
-    document.getElementById('modalRecompensa').classList.add('show');
-}
-
-function cerrarModalRecompensa() {
-    document.getElementById('modalRecompensa').classList.remove('show');
-}
-
-function guardarRecompensa() {
-    const monto = parseFloat(document.getElementById('montoRecompensa').value) || 0;
-    document.getElementById('recompensa').value = monto;
-    
-    if (monto > 0) {
-        document.getElementById('recompensaDisplay').textContent = '$' + monto.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-        document.getElementById('recompensaActual').style.display = 'block';
-        document.getElementById('btnRecompensaTexto').textContent = 'Modificar Recompensa';
-        document.getElementById('btnAbrirRecompensa').style.backgroundColor = 'var(--pp-sage)';
-    } else {
-        document.getElementById('recompensaActual').style.display = 'none';
-        document.getElementById('btnRecompensaTexto').textContent = 'Ofrecer Recompensa (Opcional)';
-        document.getElementById('btnAbrirRecompensa').style.backgroundColor = 'var(--pp-honey)';
-    }
-    
-    cerrarModalRecompensa();
-}
-
-// Event listener para abrir modal
-document.getElementById('btnAbrirRecompensa').addEventListener('click', abrirModalRecompensa);
-
-// Cerrar modal al hacer clic fuera
-window.addEventListener('click', function(event) {
-    const modal = document.getElementById('modalRecompensa');
-    if (event.target === modal) {
-        cerrarModalRecompensa();
-    }
-});
-</script>
-
-{{-- Google Maps Script --}}
-<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap&libraries=places" async defer></script>
-
-<script>
-let map;
-let marker;
-let geocoder;
-
-// Inicializar mapa
-function initMap() {
-    // Ubicación por defecto (Ciudad de México)
-    const defaultLocation = { lat: 19.4326, lng: -99.1332 };
-    
-    // Crear geocoder para búsqueda de direcciones
-    geocoder = new google.maps.Geocoder();
-    
-    // Crear mapa centrado en ubicación por defecto
-    map = new google.maps.Map(document.getElementById('map'), {
-        zoom: 13,
-        center: defaultLocation,
-        mapTypeControl: true,
-        streetViewControl: false,
-        fullscreenControl: true,
-        styles: [
-            {
-                featureType: 'poi',
-                elementType: 'labels',
-                stylers: [{ visibility: 'on' }]
-            }
-        ]
-    });
-    
-    // Crear marcador arrastrable
-    marker = new google.maps.Marker({
-        map: map,
-        draggable: true,
-        animation: google.maps.Animation.DROP,
-        icon: {
-            url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
-        }
-    });
-    
-    // Evento: clic en el mapa para colocar marcador
-    map.addListener('click', function(event) {
-        placeMarker(event.latLng);
-    });
-    
-    // Evento: arrastrar marcador
-    marker.addListener('dragend', function(event) {
-        updateCoordinates(event.latLng);
-    });
-    
-    // Intentar obtener ubicación automáticamente al cargar
-    tryGeolocation();
-}
-
-// Colocar marcador en ubicación
-function placeMarker(location) {
-    marker.setPosition(location);
-    marker.setVisible(true);
-    map.panTo(location);
-    updateCoordinates(location);
-}
-
-// Actualizar coordenadas en campos ocultos y display
-function updateCoordinates(location) {
-    const lat = location.lat();
-    const lng = location.lng();
-    
-    document.getElementById('latitud').value = lat;
-    document.getElementById('longitud').value = lng;
-    document.getElementById('latDisplay').textContent = lat.toFixed(7);
-    document.getElementById('lonDisplay').textContent = lng.toFixed(7);
-    document.getElementById('coordenadasDisplay').style.display = 'block';
-}
-
-// Intentar obtener geolocalización automáticamente
-function tryGeolocation() {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function(position) {
-                const userLocation = {
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude
-                };
-                map.setCenter(userLocation);
-                map.setZoom(15);
-            },
-            function() {
-                // Silenciosamente fallar si el usuario no da permisos
-                console.log('Geolocalización no disponible');
-            }
-        );
-    }
-}
-
-// Botón: Obtener ubicación actual
-document.getElementById('obtenerUbicacion').addEventListener('click', function() {
-    if (navigator.geolocation) {
-        this.disabled = true;
-        this.innerHTML = '⏳ Obteniendo ubicación...';
-        
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                const userLocation = {
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude
-                };
-                
-                map.setCenter(userLocation);
-                map.setZoom(17);
-                placeMarker(userLocation);
-                
-                this.disabled = false;
-                this.innerHTML = 'Ubicación Obtenida';
-                this.style.backgroundColor = 'var(--pp-sage)';
-                
-                setTimeout(() => {
-                    this.innerHTML = 'Obtener Mi Ubicación Actual';
-                }, 2000);
-            },
-            (error) => {
-                this.disabled = false;
-                this.innerHTML = 'Error al obtener ubicación';
-                this.style.backgroundColor = 'var(--pp-terracotta)';
-                
-                let errorMsg = 'No se pudo obtener la ubicación.';
-                if (error.code === error.PERMISSION_DENIED) {
-                    errorMsg = 'Debes permitir el acceso a tu ubicación.';
-                }
-                
-                alert(errorMsg + ' Por favor, haz clic en el mapa para seleccionar la ubicación manualmente.');
-                
-                setTimeout(() => {
-                    this.innerHTML = 'Obtener Mi Ubicación Actual';
-                    this.style.backgroundColor = 'var(--pp-sage)';
-                }, 3000);
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
-            }
-        );
-    } else {
-        alert('Tu navegador no soporta geolocalización. Por favor, haz clic en el mapa para seleccionar la ubicación.');
-    }
-});
-
-// Validación antes de enviar formulario
-document.querySelector('form').addEventListener('submit', function(e) {
-    const lat = document.getElementById('latitud').value;
-    const lng = document.getElementById('longitud').value;
-    
-    if (!lat || !lng) {
-        e.preventDefault();
-        alert('⚠️ Debes seleccionar la ubicación exacta en el mapa antes de continuar.');
-        document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
-        return false;
-    }
-});
-</script>
-@endsection
+@push('scripts')
+@include('mascotas.partials._scripts_mapa')
+@include('mascotas.partials._scripts_modal')
+@endpush

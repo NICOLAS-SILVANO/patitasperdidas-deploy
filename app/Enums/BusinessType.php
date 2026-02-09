@@ -15,7 +15,7 @@ enum BusinessType: string
 
     public function etiqueta(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Veterinaria => 'Veterinaria',
             self::TiendaMascotas => 'Tienda de Mascotas',
             self::Refugio => 'Refugio',
@@ -29,7 +29,7 @@ enum BusinessType: string
 
     public function icono(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Veterinaria => '🏥',
             self::TiendaMascotas => '🏪',
             self::Refugio => '🏠',

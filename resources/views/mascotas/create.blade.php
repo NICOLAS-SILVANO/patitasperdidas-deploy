@@ -33,7 +33,7 @@
 
                         {{-- Foto de la mascota --}}
                         <div class="mb-4">
-                            <label class="form-label text-center d-block">Foto de tu mascota</label>
+                            <label class="form-label text-center d-block">Foto de tu mascota <span class="text-danger">*</span></label>
                             <div class="d-flex flex-column align-items-center gap-3 mb-3">
                                 <img id="fotoPreview" 
                                      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200'%3E%3Crect fill='%23f6ede3' width='400' height='200'/%3E%3Cpath fill='%238c5b3d' d='M200 70c-11 0-20 9-20 20s9 20 20 20 20-9 20-20-9-20-20-20zm0 70c-27.6 0-50 22.4-50 50h100c0-27.6-22.4-50-50-50z'/%3E%3C/svg%3E" 
@@ -47,6 +47,7 @@
                                 id="foto_principal" 
                                 name="foto_principal"
                                 accept="image/jpeg,image/png,image/webp"
+                                required
                                 onchange="previewImage(this)">
                             <small class="text-muted">JPG, PNG o WEBP. Máximo 5MB</small>
                             @error('foto_principal')
@@ -74,20 +75,20 @@
 
                         {{-- Tipo --}}
                         <div class="mb-3">
-                            <label for="tipo" class="form-label">
+                            <label for="especie" class="form-label">
                                 Tipo de mascota <span class="text-danger">*</span>
                             </label>
                             <select 
-                                class="form-control @error('tipo') is-invalid @enderror" 
-                                id="tipo" 
-                                name="tipo"
+                                class="form-control @error('especie') is-invalid @enderror" 
+                                id="especie" 
+                                name="especie"
                                 required>
                                 <option value="">Selecciona el tipo</option>
-                                <option value="perro" {{ old('tipo') == 'perro' ? 'selected' : '' }}>Perro</option>
-                                <option value="gato" {{ old('tipo') == 'gato' ? 'selected' : '' }}>Gato</option>
-                                <option value="otro" {{ old('tipo') == 'otro' ? 'selected' : '' }}>Otro</option>
+                                <option value="perro" {{ old('especie') == 'perro' ? 'selected' : '' }}>Perro</option>
+                                <option value="gato" {{ old('especie') == 'gato' ? 'selected' : '' }}>Gato</option>
+                                <option value="otro" {{ old('especie') == 'otro' ? 'selected' : '' }}>Otro</option>
                             </select>
-                            @error('tipo')
+                            @error('especie')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -167,17 +168,17 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="tamano" class="form-label">Tamaño</label>
+                                    <label for="tamaño" class="form-label">Tamaño</label>
                                     <select 
-                                        class="form-control @error('tamano') is-invalid @enderror" 
-                                        id="tamano" 
-                                        name="tamano">
-                                        <option value="">Selecciona tamaño</option>
-                                        <option value="pequeño" {{ old('tamano') == 'pequeño' ? 'selected' : '' }}>Pequeño</option>
-                                        <option value="mediano" {{ old('tamano') == 'mediano' ? 'selected' : '' }}>Mediano</option>
-                                        <option value="grande" {{ old('tamano') == 'grande' ? 'selected' : '' }}>Grande</option>
+                                        class="form-control @error('tamaño') is-invalid @enderror" 
+                                        id="tamaño" 
+                                        name="tamaño">
+                                        <option value="">Sin especificar</option>
+                                        <option value="pequeno" {{ old('tamaño') == 'pequeno' ? 'selected' : '' }}>Pequeño</option>
+                                        <option value="mediano" {{ old('tamaño') == 'mediano' ? 'selected' : '' }}>Mediano</option>
+                                        <option value="grande" {{ old('tamaño') == 'grande' ? 'selected' : '' }}>Grande</option>
                                     </select>
-                                    @error('tamano')
+                                    @error('tamaño')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -186,15 +187,18 @@
 
                         {{-- Edad aproximada --}}
                         <div class="mb-3">
-                            <label for="edad_aproximada" class="form-label">Edad aproximada</label>
-                            <input 
-                                type="text" 
-                                class="form-control @error('edad_aproximada') is-invalid @enderror" 
-                                id="edad_aproximada" 
-                                name="edad_aproximada" 
-                                value="{{ old('edad_aproximada') }}"
-                                placeholder="Ej: 2 años, Cachorro, Adulto, Senior">
-                            @error('edad_aproximada')
+                            <label for="edad" class="form-label">Edad aproximada</label>
+                            <select 
+                                class="form-control @error('edad') is-invalid @enderror" 
+                                id="edad" 
+                                name="edad">
+                                <option value="">Sin especificar</option>
+                                <option value="cachorro" {{ old('edad') == 'cachorro' ? 'selected' : '' }}>Cachorro (0-1 año)</option>
+                                <option value="joven" {{ old('edad') == 'joven' ? 'selected' : '' }}>Joven (1-3 años)</option>
+                                <option value="adulto" {{ old('edad') == 'adulto' ? 'selected' : '' }}>Adulto (3-7 años)</option>
+                                <option value="senior" {{ old('edad') == 'senior' ? 'selected' : '' }}>Senior (7+ años)</option>
+                            </select>
+                            @error('edad')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>

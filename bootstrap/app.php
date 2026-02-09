@@ -25,8 +25,18 @@ return Application::configure(basePath: dirname(__DIR__))
         // Aplicar headers de seguridad a todas las respuestas
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
+        // Prevenir caché del navegador en rutas web (excepto assets)
+        $middleware->web(append: [
+            \App\Http\Middleware\PreventBackHistory::class,
+        ]);
+
         // Activar rate limiting para rutas API
         $middleware->throttleApi();
+
+        // Registrar alias de middleware personalizados
+        $middleware->alias([
+            'prevent.back' => \App\Http\Middleware\PreventBackHistory::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Registrar todas las excepciones con contexto completo en los logs

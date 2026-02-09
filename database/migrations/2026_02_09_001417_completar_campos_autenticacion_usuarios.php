@@ -14,24 +14,24 @@ return new class extends Migration
         Schema::table('usuarios', function (Blueprint $table) {
             // Estado de la cuenta
             $table->enum('estado', ['activo', 'suspendido', 'inactivo'])
-                  ->default('activo')
-                  ->after('tipo_usuario');
-            
+                ->default('activo')
+                ->after('tipo_usuario');
+
             // Proveedor de autenticación (OAuth)
             $table->enum('proveedor', ['local', 'google', 'facebook'])
-                  ->default('local')
-                  ->after('id_facebook');
-            
+                ->default('local')
+                ->after('id_facebook');
+
             $table->string('proveedor_id', 100)->nullable()->after('proveedor');
             $table->text('proveedor_token')->nullable()->after('proveedor_id');
-            
+
             // Política de privacidad
             $table->boolean('acepto_privacidad')->default(false)->after('terminos_aceptados_en');
             $table->timestamp('fecha_aceptacion_privacidad')->nullable()->after('acepto_privacidad');
-            
+
             // Último acceso
             $table->timestamp('ultimo_acceso')->nullable()->after('correo_verificado_en');
-            
+
             // Índices para optimizar consultas
             $table->index('estado');
             $table->index('proveedor');
@@ -48,7 +48,7 @@ return new class extends Migration
             $table->dropIndex(['usuarios_estado_index']);
             $table->dropIndex(['usuarios_proveedor_index']);
             $table->dropIndex(['usuarios_correo_electronico_proveedor_index']);
-            
+
             $table->dropColumn([
                 'estado',
                 'proveedor',

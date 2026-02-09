@@ -2,6 +2,11 @@
 
 @section('title', $mascota->nombre . ' - Detalles - ' . config('app.name'))
 
+@php
+    // Obtener el reporte activo de pérdida si existe
+    $reporteActivo = $mascota->reporteActivo();
+@endphp
+
 @section('content')
 <div class="auth-shell">
     <div class="container">
@@ -13,17 +18,17 @@
                 <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
                     
                     {{-- Header con nombre y estado --}}
-                    <div class="card-header border-0" style="background: linear-gradient(135deg, var(--pp-coffee-base) 0%, var(--pp-coffee-mid) 100%); padding: 2rem;">
+                    <div class="card-header border-0" style="background: var(--pp-coffee-base); padding: 2rem;">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h1 class="text-white mb-1" style="font-size: 2rem; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">{{ $mascota->nombre }}</h1>
                                 <p class="text-white-50 mb-0" style="font-size: 0.95rem;">Información completa de la mascota</p>
                             </div>
-                            @if($mascota->estado === 'perdida' && $mascota->circunstancias)
+                            @if($mascota->estaPerdida() && $reporteActivo)
                                 <span class="badge" style="background-color: rgba(204, 85, 68, 0.95); color: white; font-size: 0.9rem; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: 25px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(204, 85, 68, 0.3);">
                                     Perdida
                                 </span>
-                            @elseif($mascota->estado === 'encontrada')
+                            @elseif($mascota->fueEncontrada())
                                 <span class="badge" style="background-color: rgba(145, 168, 124, 0.95); color: white; font-size: 0.9rem; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: 25px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(145, 168, 124, 0.3);">
                                     Encontrada
                                 </span>
@@ -43,7 +48,7 @@
                         @endif
 
                         {{-- Recompensa (si existe) --}}
-                        @if($mascota->recompensa && $mascota->recompensa > 0)
+                        @if($reporteActivo && $reporteActivo->recompensa && $reporteActivo->recompensa > 0)
                             <div class="alert mb-4" style="background-color: #fff8e6; border: 2px solid var(--pp-honey); border-radius: 12px; padding: 1.25rem;">
                                 <div class="d-flex align-items-center gap-3">
                                     <div style="background-color: var(--pp-honey); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
@@ -53,7 +58,7 @@
                                     </div>
                                     <div>
                                         <h5 class="mb-1" style="color: var(--pp-coffee-dark); font-weight: 700;">Recompensa Ofrecida</h5>
-                                        <p class="mb-0" style="font-size: 1.5rem; font-weight: 700; color: var(--pp-honey);">${{ number_format($mascota->recompensa, 2) }}</p>
+                                        <p class="mb-0" style="font-size: 1.5rem; font-weight: 700; color: var(--pp-honey);">${{ number_format($reporteActivo->recompensa, 2) }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -67,8 +72,8 @@
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
                                 <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
-                                    <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tipo de Mascota</div>
-                                    <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->tipo) }}</div>
+                                    <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tipo</div>
+                                    <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->especie ?? 'No especificado') }}</div>
                                 </div>
                             </div>
                             
@@ -84,15 +89,15 @@
                             <div class="col-md-6">
                                 <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-sage);">
                                     <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Sexo</div>
-                                    <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->sexo) }}</div>
+                                    <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->sexo ?? 'No especificado') }}</div>
                                 </div>
                             </div>
                             
-                            @if($mascota->edad_aproximada)
+                            @if($mascota->edad)
                                 <div class="col-md-6">
                                     <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-clay);">
                                         <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Edad Aproximada</div>
-                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $mascota->edad_aproximada }}</div>
+                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->edad) }}</div>
                                     </div>
                                 </div>
                             @endif
@@ -113,11 +118,11 @@
                                 </div>
                             @endif
                             
-                            @if($mascota->tamano)
+                            @if($mascota->tamaño)
                                 <div class="col-md-6">
                                     <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
                                         <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tamaño</div>
-                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->tamano) }}</div>
+                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst(str_replace('pequeno', 'pequeño', $mascota->tamaño)) }}</div>
                                     </div>
                                 </div>
                             @endif
@@ -131,70 +136,42 @@
                             </div>
                         @endif
 
-                        {{-- Señas Particulares --}}
-                        @if($mascota->senias_particulares)
-                            <div class="mb-4 p-3 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
-                                <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px;">Señas Particulares</div>
-                                <p class="mb-0" style="color: var(--pp-coffee-dark); font-size: 1.05rem; line-height: 1.7;">{{ $mascota->senias_particulares }}</p>
-                            </div>
-                        @endif
-
-                        {{-- Historial Clínico --}}
-                        @if($mascota->historial_clinico)
-                            <div class="mb-4 p-3 rounded" style="background-color: #f0f8ff; border-left: 4px solid var(--pp-sage);">
-                                <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px;">Historial Clínico</div>
-                                <p class="mb-0" style="color: var(--pp-coffee-dark); font-size: 1.05rem; line-height: 1.7; white-space: pre-line;">{{ $mascota->historial_clinico }}</p>
-                            </div>
-                        @endif
-
-                        {{-- Conductas --}}
-                        @if($mascota->conductas)
-                            <div class="mb-4 p-3 rounded" style="background-color: #fffef0; border-left: 4px solid var(--pp-honey);">
-                                <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px;">Conductas y Comportamiento</div>
-                                <p class="mb-0" style="color: var(--pp-coffee-dark); font-size: 1.05rem; line-height: 1.7; white-space: pre-line;">{{ $mascota->conductas }}</p>
-                            </div>
-                        @endif
-
                         {{-- Información de Pérdida --}}
-                        @if($mascota->estado === 'perdida')
-                            <h4 class="mb-3 mt-4" style="color: var(--pp-terracotta); font-weight: 700; font-size: 1.3rem; border-bottom: 2px solid rgba(204, 85, 68, 0.2); padding-bottom: 0.5rem;">
-                                Información de Pérdida
-                            </h4>
-                            
+                        @if($mascota->estaPerdida() && $reporteActivo)
                             <div class="row g-3 mb-4">
-                                @if($mascota->circunstancias)
+                                @if($reporteActivo->descripcion)
                                     <div class="col-12">
                                         <div class="p-3 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
                                             <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px;">Circunstancias de la Pérdida</div>
-                                            <p class="mb-0" style="color: var(--pp-coffee-dark); line-height: 1.7;">{{ $mascota->circunstancias }}</p>
+                                            <p class="mb-0" style="color: var(--pp-coffee-dark); line-height: 1.7;">{{ $reporteActivo->descripcion }}</p>
                                         </div>
                                     </div>
                                 @endif
 
-                                @if($mascota->fecha_perdida_encontrada)
+                                @if($reporteActivo->fecha_perdida)
                                     <div class="col-md-6">
                                         <div class="p-3 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
                                             <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Fecha de Pérdida</div>
-                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $mascota->fecha_perdida_encontrada->format('d/m/Y') }}</div>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $reporteActivo->fecha_perdida->format('d/m/Y') }}</div>
                                         </div>
                                     </div>
                                 @endif
 
-                                @if($mascota->ultima_ubicacion_conocida)
+                                @if($reporteActivo->lugar_descripcion)
                                     <div class="col-md-6">
                                         <div class="p-3 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
                                             <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Última Ubicación</div>
-                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $mascota->ultima_ubicacion_conocida }}</div>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $reporteActivo->lugar_descripcion }}</div>
                                         </div>
                                     </div>
                                 @endif
 
-                                @if($mascota->ciudad || $mascota->estado_provincia)
+                                @if($reporteActivo->ciudad || $reporteActivo->estado_provincia)
                                     <div class="col-md-6">
                                         <div class="p-3 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
                                             <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Ciudad / Estado</div>
                                             <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">
-                                                {{ $mascota->ciudad }}@if($mascota->ciudad && $mascota->estado_provincia), @endif{{ $mascota->estado_provincia }}
+                                                {{ $reporteActivo->ciudad }}@if($reporteActivo->ciudad && $reporteActivo->estado_provincia), @endif{{ $reporteActivo->estado_provincia }}
                                             </div>
                                         </div>
                                     </div>
@@ -202,7 +179,7 @@
                             </div>
 
                             {{-- Mapa Interactivo de Ubicación --}}
-                            @if($mascota->latitud && $mascota->longitud)
+                            @if($reporteActivo->latitud && $reporteActivo->longitud)
                                 <div class="mb-4">
                                     <h5 class="mb-3" style="color: var(--pp-coffee-base); font-weight: 700;">Ubicación Exacta en el Mapa</h5>
                                     <div class="rounded overflow-hidden" style="border: 3px solid var(--pp-terracotta); box-shadow: 0 6px 20px rgba(204, 85, 68, 0.15);">
@@ -210,29 +187,28 @@
                                     </div>
                                     <div class="mt-2 p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
                                         <small style="color: var(--pp-coffee-mid);">
-                                            <strong>Coordenadas:</strong> {{ number_format($mascota->latitud, 6) }}, {{ number_format($mascota->longitud, 6) }}
+                                            <strong>Coordenadas:</strong> {{ number_format($reporteActivo->latitud, 6) }}, {{ number_format($reporteActivo->longitud, 6) }}
                                         </small>
                                     </div>
                                 </div>
                             @endif
 
                             {{-- Contacto --}}
-                            <h5 class="mb-3" style="color: var(--pp-coffee-base); font-weight: 700;">Información de Contacto</h5>
                             <div class="row g-3 mb-4">
-                                @if($mascota->telefono_contacto)
+                                @if($reporteActivo->telefono_contacto)
                                     <div class="col-md-6">
                                         <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
                                             <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Teléfono</div>
-                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $mascota->telefono_contacto }}</div>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $reporteActivo->telefono_contacto }}</div>
                                         </div>
                                     </div>
                                 @endif
                                 
-                                @if($mascota->email_contacto)
+                                @if($reporteActivo->correo_contacto)
                                     <div class="col-md-6">
                                         <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-honey);">
                                             <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Email</div>
-                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $mascota->email_contacto }}</div>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $reporteActivo->correo_contacto }}</div>
                                         </div>
                                     </div>
                                 @endif
@@ -240,24 +216,19 @@
                         @endif
 
                         {{-- Botones de acción --}}
-                        <div class="d-flex gap-2 mt-4 pt-3" style="border-top: 1px solid #e9ecef;">
-                            <a href="{{ route('mascotas.index') }}" 
-                               class="btn flex-fill"
-                               style="background-color: var(--pp-clay); color: white; font-weight: 600; border: none; padding: 0.9rem; border-radius: 10px;">
-                                Volver a mis Mascotas
-                            </a>
+                        <div class="d-flex flex-column flex-md-row gap-2 mt-4 pt-3" style="border-top: 1px solid #e9ecef;">
                             <a href="{{ route('mascotas.edit', $mascota) }}" 
                                class="btn flex-fill"
                                style="background-color: var(--pp-caramel); color: white; font-weight: 600; border: none; padding: 0.9rem; border-radius: 10px;">
                                 Editar Información
                             </a>
-                            @if($mascota->estado === 'perdida' && !$mascota->circunstancias)
-                                <a href="{{ route('mascotas.reportar-perdida', $mascota) }}" 
-                                   class="btn flex-fill"
-                                   style="background-color: var(--pp-terracotta); color: white; font-weight: 600; border: none; padding: 0.9rem; border-radius: 10px;">
-                                    Reportar como Perdida
-                                </a>
-                            @endif
+                            <button type="button" 
+                                    class="btn flex-fill"
+                                    style="background-color: var(--pp-terracotta); color: white; font-weight: 600; border: none; padding: 0.9rem; border-radius: 10px;"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#modalEliminarMascota">
+                                Eliminar Mascota
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -266,13 +237,62 @@
     </div>
 </div>
 
+{{-- Modal de confirmación para eliminar --}}
+<div class="modal fade" id="modalEliminarMascota" tabindex="-1" aria-labelledby="modalEliminarMascotaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; border: none;">
+            <div class="modal-header" style="background-color: var(--pp-terracotta); color: white; border-radius: 16px 16px 0 0; border: none;">
+                <h5 class="modal-title" id="modalEliminarMascotaLabel" style="font-weight: 700;">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" style="padding: 2rem;">
+                <div class="text-center mb-3">
+                    <div style="width: 80px; height: 80px; background: #fff5f5; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <i class="bi bi-trash3" style="font-size: 2.5rem; color: var(--pp-terracotta);"></i>
+                    </div>
+                    <h6 style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.2rem;">¿Estás seguro?</h6>
+                </div>
+                <p style="color: var(--pp-coffee-mid); text-align: center; line-height: 1.6;">
+                    Estás a punto de eliminar a <strong>{{ $mascota->nombre }}</strong>. 
+                    Esta acción no se puede deshacer. 
+                </p>
+                <div class="alert alert-warning" style="background-color: #fff8e6; border: 1px solid var(--pp-honey); border-radius: 8px;">
+                    <i class="bi bi-info-circle-fill me-2" style="color: var(--pp-clay);"></i>
+                    <small style="color: var(--pp-coffee-dark);">
+                        <strong>Nota:</strong> Si esta mascota tiene reportes de pérdida asociados, también serán eliminados.
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer" style="border: none; padding: 0 2rem 2rem;">
+                <button type="button" 
+                        class="btn" 
+                        data-bs-dismiss="modal"
+                        style="background-color: var(--pp-surface-secondary); color: var(--pp-coffee-dark); font-weight: 600; border: none; padding: 0.75rem 1.5rem; border-radius: 10px;">
+                    Cancelar
+                </button>
+                <form action="{{ route('mascotas.destroy', $mascota) }}" method="POST" class="d-inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" 
+                            class="btn" 
+                            style="background-color: var(--pp-terracotta); color: white; font-weight: 600; border: none; padding: 0.75rem 1.5rem; border-radius: 10px;">
+                        Sí, Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- Scripts para el mapa interactivo --}}
-@if($mascota->latitud && $mascota->longitud)
+@if($reporteActivo && $reporteActivo->latitud && $reporteActivo->longitud)
     @push('scripts')
     <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMapaMascota" async defer></script>
     <script>
     function initMapaMascota() {
-        const ubicacion = { lat: {{ $mascota->latitud }}, lng: {{ $mascota->longitud }} };
+        const ubicacion = { lat: {{ $reporteActivo->latitud }}, lng: {{ $reporteActivo->longitud }} };
         
         const map = new google.maps.Map(document.getElementById('mapaMascota'), {
             zoom: 16,
@@ -309,8 +329,8 @@
                 <div style="padding: 8px; max-width: 200px;">
                     <strong style="color: var(--pp-coffee-dark); font-size: 1rem;">{{ $mascota->nombre }}</strong><br>
                     <small style="color: var(--pp-coffee-mid);">Última ubicación conocida</small><br>
-                    @if($mascota->fecha_perdida_encontrada)
-                        <small style="color: var(--pp-terracotta); font-weight: 600;">Fecha: {{ $mascota->fecha_perdida_encontrada->format('d/m/Y') }}</small>
+                    @if($reporteActivo->fecha_perdida)
+                        <small style="color: var(--pp-terracotta); font-weight: 600;">Fecha: {{ $reporteActivo->fecha_perdida->format('d/m/Y') }}</small>
                     @endif
                 </div>
             `

@@ -57,6 +57,10 @@ class GoogleController extends Controller
             try {
                 // Inicia la sesión manualmente para el usuario encontrado/creado
                 Auth::login($usuario, true);
+
+                // Actualizar ultimo_acceso
+                $usuario->update(['ultimo_acceso' => now()]);
+
                 Log::info('Auth::login called', ['authenticated' => Auth::check()]);
             } catch (\Exception $e) {
                 Log::error('Error in Auth::login', ['error' => $e->getMessage()]);

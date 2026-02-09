@@ -12,7 +12,7 @@ class LegalController extends Controller
     public function terminos(): View
     {
         return view('legal.terminos', [
-            'title' => 'Términos y Condiciones'
+            'title' => 'Términos y Condiciones',
         ]);
     }
 
@@ -22,7 +22,7 @@ class LegalController extends Controller
     public function privacidad(): View
     {
         return view('legal.privacidad', [
-            'title' => 'Política de Privacidad'
+            'title' => 'Política de Privacidad',
         ]);
     }
 
@@ -32,7 +32,7 @@ class LegalController extends Controller
     public function cookies(): View
     {
         return view('legal.cookies', [
-            'title' => 'Política de Cookies'
+            'title' => 'Política de Cookies',
         ]);
     }
 
@@ -42,7 +42,7 @@ class LegalController extends Controller
     public function avisoLegal(): View
     {
         return view('legal.aviso-legal', [
-            'title' => 'Aviso Legal'
+            'title' => 'Aviso Legal',
         ]);
     }
 }

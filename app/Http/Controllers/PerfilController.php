@@ -6,8 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 
 class PerfilController extends Controller
 {
@@ -17,6 +17,7 @@ class PerfilController extends Controller
     public function ver()
     {
         $usuario = Auth::user();
+
         return view('perfil.ver', compact('usuario'));
     }
 
@@ -26,6 +27,7 @@ class PerfilController extends Controller
     public function editar()
     {
         $usuario = Auth::user();
+
         return view('perfil.editar', compact('usuario'));
     }
 
@@ -39,7 +41,7 @@ class PerfilController extends Controller
         $validated = $request->validate([
             'nombres' => 'required|string|max:100',
             'apellidos' => 'nullable|string|max:100',
-            'correo_electronico' => 'required|email|max:255|unique:usuarios,correo_electronico,' . $usuario->id_usuario . ',id_usuario',
+            'correo_electronico' => 'required|email|max:255|unique:usuarios,correo_electronico,'.$usuario->id_usuario.',id_usuario',
             'telefono' => 'nullable|string|max:15',
             'biografia' => 'nullable|string|max:500',
             'foto_perfil' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
@@ -61,16 +63,16 @@ class PerfilController extends Controller
 
             // Procesar nueva imagen
             $imagen = $request->file('foto_perfil');
-            $nombreArchivo = 'perfil_' . $usuario->id_usuario . '_' . time() . '.' . $imagen->getClientOriginalExtension();
-            
+            $nombreArchivo = 'perfil_'.$usuario->id_usuario.'_'.time().'.'.$imagen->getClientOriginalExtension();
+
             // Redimensionar y optimizar imagen usando ImageManager
-            $manager = new ImageManager(new Driver());
+            $manager = new ImageManager(new Driver);
             $imagenProcesada = $manager->read($imagen->getPathname())
                 ->cover(400, 400) // Recortar a cuadrado 400x400
                 ->encode(); // Codificar
 
             // Guardar en storage/app/public/perfiles
-            $ruta = 'perfiles/' . $nombreArchivo;
+            $ruta = 'perfiles/'.$nombreArchivo;
             Storage::disk('public')->put($ruta, (string) $imagenProcesada);
 
             $usuario->foto_perfil = $ruta;
@@ -116,7 +118,7 @@ class PerfilController extends Controller
         ]);
 
         // Verificar contraseña
-        if (!Hash::check($validated['password'], $usuario->contrasena)) {
+        if (! Hash::check($validated['password'], $usuario->contraseña)) {
             return back()->withErrors(['password' => 'La contraseña es incorrecta.']);
         }
 

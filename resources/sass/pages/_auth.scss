@@ -28,10 +28,10 @@ Incluye hero section, formularios y botones OAuth
     gap: 0.5rem;
     padding: 0.5rem 1rem;
     border-radius: 999px;
-    background: var(--surface-elevated);
+    background: white;
     font-weight: 600;
     color: var(--pp-primary);
-    box-shadow: 0 8px 16px var(--shadow-muted);
+    box-shadow: 0 8px 16px var(--shadow-soft);
 }
 
 .auth-hero__title {
@@ -65,11 +65,11 @@ Incluye hero section, formularios y botones OAuth
 }
 
 .auth-card {
-    background: var(--surface-elevated);
+    background: white;
     border-radius: 24px;
     padding: 2.5rem;
     box-shadow: 0 25px 50px var(--shadow-strong);
-    border: 1px solid var(--border-soft);
+    border: 1px solid var(--pp-border);
 }
 
 .auth-card__header {
@@ -80,7 +80,7 @@ Incluye hero section, formularios y botones OAuth
     text-transform: uppercase;
     letter-spacing: 0.1em;
     font-size: 0.8rem;
-    color: var(--text-subtle);
+    color: var(--pp-text-secondary);
     font-weight: 600;
 }
 
@@ -100,7 +100,7 @@ Incluye hero section, formularios y botones OAuth
 .auth-form input[type='file'] {
     border-radius: 1rem;
     padding: 0.85rem 1rem;
-    border: 1px solid var(--border-soft);
+    border: 1px solid var(--pp-border);
 }
 
 .auth-form .form-control:focus,
@@ -149,7 +149,7 @@ Incluye hero section, formularios y botones OAuth
     text-align: center;
     margin: 2rem 0 1.5rem;
     font-weight: 600;
-    color: var(--text-subtle);
+    color: var(--pp-text-secondary);
 }
 
 .auth-divider::before,
@@ -159,7 +159,7 @@ Incluye hero section, formularios y botones OAuth
     top: 50%;
     width: 40%;
     height: 1px;
-    background: var(--border-soft);
+    background: var(--pp-border);
 }
 
 .auth-divider::before {
@@ -181,7 +181,7 @@ Incluye hero section, formularios y botones OAuth
 .auth-footer {
     margin-top: 1.5rem;
     font-size: 0.95rem;
-    color: var(--text-muted);
+    color: var(--pp-text-muted);
 }
 
 .auth-footer a {

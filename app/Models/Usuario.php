@@ -2,11 +2,10 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\AuthProvider;
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -52,7 +51,7 @@ class Usuario extends Authenticatable
         'apellidos',
         'telefono',
         'correo_electronico',
-        'contrasena',
+        'contraseña',
         'id_google',
         'id_facebook',
         'proveedor',
@@ -66,8 +65,6 @@ class Usuario extends Authenticatable
         'razon_suspension',
         'terminos_aceptados',
         'terminos_aceptados_en',
-        'acepto_privacidad',
-        'fecha_aceptacion_privacidad',
         'ultimo_acceso',
     ];
 
@@ -77,7 +74,7 @@ class Usuario extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
-        'contrasena',
+        'contraseña',
         'remember_token',
     ];
 
@@ -88,7 +85,7 @@ class Usuario extends Authenticatable
      */
     public function getAuthPassword()
     {
-        return $this->contrasena;
+        return $this->contraseña;
     }
 
     /**
@@ -99,15 +96,12 @@ class Usuario extends Authenticatable
     protected function casts(): array
     {
         return [
-            'correo_verificado_en' => 'datetime',
-            'contrasena' => 'hashed',
+            'contraseña' => 'hashed',
             'fecha_registro' => 'datetime',
             'fecha_actualizacion' => 'datetime',
             'suspendido_en' => 'datetime',
             'terminos_aceptados' => 'boolean',
             'terminos_aceptados_en' => 'datetime',
-            'acepto_privacidad' => 'boolean',
-            'fecha_aceptacion_privacidad' => 'datetime',
             'ultimo_acceso' => 'datetime',
             'proveedor' => AuthProvider::class,
             'estado' => UserStatus::class,
@@ -120,6 +114,30 @@ class Usuario extends Authenticatable
     public function perfilComercial(): HasOne
     {
         return $this->hasOne(PerfilComercial::class, 'usuario_id', 'id_usuario');
+    }
+
+    /**
+     * Relación: Un usuario puede tener muchas mascotas registradas.
+     */
+    public function mascotas(): HasMany
+    {
+        return $this->hasMany(Mascota::class, 'usuario_id', 'id_usuario');
+    }
+
+    /**
+     * Relación: Un usuario puede crear muchos reportes de pérdida.
+     */
+    public function reportesPerdidas(): HasMany
+    {
+        return $this->hasMany(ReportePerdida::class, 'usuario_id', 'id_usuario');
+    }
+
+    /**
+     * Relación: Un usuario puede reportar muchos avistamientos.
+     */
+    public function avistamientos(): HasMany
+    {
+        return $this->hasMany(Avistamiento::class, 'usuario_id', 'id_usuario');
     }
 
     /**

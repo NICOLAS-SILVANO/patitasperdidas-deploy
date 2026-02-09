@@ -68,7 +68,7 @@ class RegisterController extends Controller
             $datos['foto_perfil'] = $ruta;
         }
 
-        $datos['contrasena'] = Hash::make($datos['contrasena']);
+        $datos['contraseña'] = Hash::make($datos['contraseña']);
         $datos['terminos_aceptados'] = true;
         $datos['terminos_aceptados_en'] = now();
 

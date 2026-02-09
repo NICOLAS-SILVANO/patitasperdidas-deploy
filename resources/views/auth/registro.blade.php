@@ -70,15 +70,15 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label for="contrasena" class="form-label">Contraseña <span class="text-danger">*</span></label>
-                                <input id="contrasena" type="password" class="form-control @error('contrasena') is-invalid @enderror" name="contrasena" required autocomplete="new-password">
-                                @error('contrasena')
+                                <label for="contraseña" class="form-label">Contraseña <span class="text-danger">*</span></label>
+                                <input id="contraseña" type="password" class="form-control @error('contraseña') is-invalid @enderror" name="contraseña" required autocomplete="new-password">
+                                @error('contraseña')
                                     <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
                                 @enderror
                             </div>
                             <div class="col-md-6">
-                                <label for="contrasena-confirm" class="form-label">Confirmar contraseña <span class="text-danger">*</span></label>
-                                <input id="contrasena-confirm" type="password" class="form-control" name="contrasena_confirmation" required autocomplete="new-password">
+                                <label for="contraseña-confirm" class="form-label">Confirmar contraseña <span class="text-danger">*</span></label>
+                                <input id="contraseña-confirm" type="password" class="form-control" name="contraseña_confirmation" required autocomplete="new-password">
                             </div>
                         </div>
 
@@ -143,4 +143,20 @@
 
 @push('scripts')
 <script src="{{ asset('js/modal-terminos.js') }}"></script>
+<script>
+    // Prevenir acceso al formulario de registro desde caché del navegador
+    // Si el usuario ya está autenticado y presionó "atrás", redirigir automáticamente
+    window.addEventListener('pageshow', function(event) {
+        // event.persisted = true significa que la página viene del cache (bfcache)
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+
+    // Verificar si el usuario está autenticado (inyectado desde el servidor)
+    @auth
+        // Si el usuario está autenticado, redirigir inmediatamente
+        window.location.replace('{{ route('inicio') }}');
+    @endauth
+</script>
 @endpush

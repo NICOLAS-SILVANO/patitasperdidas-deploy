@@ -227,11 +227,11 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="contrasena_confirmacion" class="form-label">Confirma tu contraseña</label>
+                        <label for="contraseña_confirmacion" class="form-label">Confirma tu contraseña</label>
                         <input 
                             type="password" 
                             class="form-control" 
-                            id="contrasena_confirmacion" 
+                            id="contraseña_confirmacion" 
                             name="password"
                             required>
                     </div>

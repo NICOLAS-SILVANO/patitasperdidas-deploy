@@ -10,7 +10,7 @@ enum UserStatus: string
 
     public function etiqueta(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Activo => 'Activo',
             self::Suspendido => 'Suspendido',
             self::Inactivo => 'Inactivo',
@@ -19,7 +19,7 @@ enum UserStatus: string
 
     public function color(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Activo => 'green',
             self::Suspendido => 'red',
             self::Inactivo => 'gray',

@@ -36,7 +36,7 @@
                                                  alt="{{ $mascota->nombre }}"
                                                  style="width: 100%; height: 100%; object-fit: cover;">
                                         @else
-                                            <div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--pp-cream) 0%, var(--pp-clay) 100%); display: flex; align-items: center; justify-content: center;">
+                                            <div style="width: 100%; height: 100%; background: var(--pp-honey-light); display: flex; align-items: center; justify-content: center;">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="white" opacity="0.6" viewBox="0 0 16 16">
                                                     <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1h-3zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5z"/>
                                                     <path d="M8 7c-1.654 0-3 1.346-3 3s1.346 3 3 3 3-1.346 3-3-1.346-3-3-3z"/>
@@ -46,17 +46,13 @@
                                         
                                         {{-- Badge de estado --}}
                                         <div style="position: absolute; top: 12px; right: 12px;">
-                                            @if($mascota->estado === 'perdida' && $mascota->circunstancias)
+                                            @if($mascota->estaPerdida() && $mascota->reporteActivo())
                                                 <span class="badge" style="background-color: rgba(204, 85, 68, 0.95); color: white; font-size: 0.75rem; font-weight: 700; padding: 0.5rem 1rem; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; backdrop-filter: blur(10px); box-shadow: 0 4px 12px rgba(204, 85, 68, 0.4);">
                                                     Perdida
                                                 </span>
-                                            @elseif($mascota->estado === 'encontrada')
+                                            @elseif($mascota->fueEncontrada())
                                                 <span class="badge" style="background-color: rgba(145, 168, 124, 0.95); color: white; font-size: 0.75rem; font-weight: 700; padding: 0.5rem 1rem; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; backdrop-filter: blur(10px); box-shadow: 0 4px 12px rgba(145, 168, 124, 0.4);">
                                                     Encontrada
-                                                </span>
-                                            @elseif($mascota->estado === 'adoptado')
-                                                <span class="badge" style="background-color: rgba(212, 163, 115, 0.95); color: white; font-size: 0.75rem; font-weight: 700; padding: 0.5rem 1rem; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; backdrop-filter: blur(10px);">
-                                                    Adoptado
                                                 </span>
                                             @endif
                                         </div>
@@ -85,21 +81,21 @@
                             <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
                                 <div style="font-size: 0.7rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tipo y Raza</div>
                                 <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 0.95rem;">
-                                    {{ ucfirst($mascota->tipo) }}@if($mascota->raza) - {{ $mascota->raza }}@endif
+                                    {{ ucfirst($mascota->especie ?? 'No especificado') }}@if($mascota->raza) - {{ $mascota->raza }}@endif
                                 </div>
                             </div>
 
                             <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-honey);">
                                 <div style="font-size: 0.7rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Edad y Sexo</div>
                                 <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 0.95rem;">
-                                    {{ $mascota->edad_aproximada ?? 'No especificada' }} - {{ ucfirst($mascota->sexo) }}
+                                    {{ ucfirst($mascota->edad ?? 'No especificada') }} - {{ ucfirst($mascota->sexo ?? 'N/E') }}
                                 </div>
                             </div>
 
                             <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-sage);">
                                 <div style="font-size: 0.7rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tamaño y Color</div>
                                 <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 0.95rem;">
-                                    {{ ucfirst($mascota->tamano ?? 'N/E') }} - {{ ucfirst($mascota->color_primario) }}
+                                    {{ ucfirst(str_replace('pequeno', 'pequeño', $mascota->tamaño ?? 'N/E')) }} - {{ ucfirst($mascota->color_primario) }}
                                 </div>
                             </div>
 
@@ -118,25 +114,28 @@
                         </div>
 
                         {{-- Botones de acción --}}
-                        <div class="d-flex gap-2">
-                            <a href="{{ route('mascotas.show', $mascota) }}" 
-                               class="btn btn-sm flex-fill"
-                               style="background-color: var(--pp-coffee-base); color: white; font-weight: 600; border: none; padding: 0.7rem; border-radius: 8px; font-size: 0.85rem;">
-                                Ver Detalles
-                            </a>
-                            <a href="{{ route('mascotas.edit', $mascota) }}" 
-                               class="btn btn-sm flex-fill"
-                               style="background-color: var(--pp-caramel); color: white; font-weight: 600; border: none; padding: 0.7rem; border-radius: 8px; font-size: 0.85rem;">
-                                Editar
-                            </a>
-                        </div>
+                        <a href="{{ route('mascotas.show', $mascota) }}" 
+                           class="btn btn-sm w-100"
+                           style="background-color: var(--pp-coffee-base); color: white; font-weight: 600; border: none; padding: 0.7rem; border-radius: 8px; font-size: 0.85rem;">
+                            Ver Detalles
+                        </a>
 
-                        @if($mascota->estado === 'perdida' && !$mascota->circunstancias)
+                        {{-- Botón para reportar como perdida o recuperada --}}
+                        @if($mascota->estaRegistrada())
                             <a href="{{ route('mascotas.reportar-perdida', $mascota) }}" 
                                class="btn btn-sm w-100 mt-2"
                                style="background-color: var(--pp-terracotta); color: white; font-weight: 600; border: none; padding: 0.7rem; border-radius: 8px; font-size: 0.85rem;">
-                                Reportar como Perdida
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i>Reportar como Perdida
                             </a>
+                        @else
+                            <form action="{{ route('mascotas.marcar-recuperada', $mascota) }}" method="POST" class="mt-2">
+                                @csrf
+                                <button type="submit" 
+                                        class="btn btn-sm w-100"
+                                        style="background-color: var(--pp-sage); color: white; font-weight: 600; border: none; padding: 0.7rem; border-radius: 8px; font-size: 0.85rem;">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Reportar como Recuperada
+                                </button>
+                            </form>
                         @endif
                                     </div>
                                 </div>

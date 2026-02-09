@@ -55,6 +55,10 @@ class FacebookController extends Controller
             try {
                 // Logueamos al usuario
                 Auth::login($usuario, true);
+
+                // Actualizar ultimo_acceso
+                $usuario->update(['ultimo_acceso' => now()]);
+
                 Log::info('Auth::login called', ['authenticated' => Auth::check()]);
             } catch (\Exception $e) {
                 // Error al loguear al usuario

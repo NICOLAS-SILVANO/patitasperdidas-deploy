@@ -29,7 +29,7 @@ class UserFactory extends Factory
             'telefono' => fake()->numerify('##########'),
             'correo_electronico' => fake()->unique()->safeEmail(),
             'correo_verificado_en' => now(),
-            'contrasena' => static::$password ??= Hash::make('password'),
+            'contraseña' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
     }

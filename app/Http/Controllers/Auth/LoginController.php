@@ -55,4 +55,17 @@ class LoginController extends Controller
     {
         return 'correo_electronico';
     }
+
+    /**
+     * The user has been authenticated.
+     * Actualizar ultimo_acceso al iniciar sesión exitosamente.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  mixed  $user
+     * @return mixed
+     */
+    protected function authenticated($request, $user)
+    {
+        $user->update(['ultimo_acceso' => now()]);
+    }
 }
