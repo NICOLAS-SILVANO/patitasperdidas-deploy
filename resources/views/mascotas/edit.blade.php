@@ -83,9 +83,9 @@
                                 name="especie"
                                 required>
                                 <option value="">Selecciona el tipo</option>
-                                <option value="perro" {{ old('especie', $mascota->especie) == 'perro' ? 'selected' : '' }}>Perro</option>
-                                <option value="gato" {{ old('especie', $mascota->especie) == 'gato' ? 'selected' : '' }}>Gato</option>
-                                <option value="otro" {{ old('especie', $mascota->especie) == 'otro' ? 'selected' : '' }}>Otro</option>
+                                <option value="perro" {{ old('especie', $mascota->especie?->value) == 'perro' ? 'selected' : '' }}>Perro</option>
+                                <option value="gato" {{ old('especie', $mascota->especie?->value) == 'gato' ? 'selected' : '' }}>Gato</option>
+                                <option value="otro" {{ old('especie', $mascota->especie?->value) == 'otro' ? 'selected' : '' }}>Otro</option>
                             </select>
                             @error('especie')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -153,9 +153,9 @@
                                         id="sexo" 
                                         name="sexo"
                                         required>
-                                        <option value="desconocido" {{ old('sexo', $mascota->sexo) == 'desconocido' ? 'selected' : '' }}>Desconocido</option>
-                                        <option value="macho" {{ old('sexo', $mascota->sexo) == 'macho' ? 'selected' : '' }}>Macho</option>
-                                        <option value="hembra" {{ old('sexo', $mascota->sexo) == 'hembra' ? 'selected' : '' }}>Hembra</option>
+                                        <option value="desconocido" {{ old('sexo', $mascota->sexo?->value) == 'desconocido' ? 'selected' : '' }}>Desconocido</option>
+                                        <option value="macho" {{ old('sexo', $mascota->sexo?->value) == 'macho' ? 'selected' : '' }}>Macho</option>
+                                        <option value="hembra" {{ old('sexo', $mascota->sexo?->value) == 'hembra' ? 'selected' : '' }}>Hembra</option>
                                     </select>
                                     @error('sexo')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -170,9 +170,9 @@
                                         id="tamaño" 
                                         name="tamaño">
                                         <option value="">Sin especificar</option>
-                                        <option value="pequeno" {{ old('tamaño', $mascota->tamaño) == 'pequeno' ? 'selected' : '' }}>Pequeño</option>
-                                        <option value="mediano" {{ old('tamaño', $mascota->tamaño) == 'mediano' ? 'selected' : '' }}>Mediano</option>
-                                        <option value="grande" {{ old('tamaño', $mascota->tamaño) == 'grande' ? 'selected' : '' }}>Grande</option>
+                                        <option value="pequeno" {{ old('tamaño', $mascota->tamaño?->value) == 'pequeno' ? 'selected' : '' }}>Pequeño</option>
+                                        <option value="mediano" {{ old('tamaño', $mascota->tamaño?->value) == 'mediano' ? 'selected' : '' }}>Mediano</option>
+                                        <option value="grande" {{ old('tamaño', $mascota->tamaño?->value) == 'grande' ? 'selected' : '' }}>Grande</option>
                                     </select>
                                     @error('tamaño')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -189,10 +189,10 @@
                                 id="edad" 
                                 name="edad">
                                 <option value="">Sin especificar</option>
-                                <option value="cachorro" {{ old('edad', $mascota->edad) == 'cachorro' ? 'selected' : '' }}>Cachorro (0-1 año)</option>
-                                <option value="joven" {{ old('edad', $mascota->edad) == 'joven' ? 'selected' : '' }}>Joven (1-3 años)</option>
-                                <option value="adulto" {{ old('edad', $mascota->edad) == 'adulto' ? 'selected' : '' }}>Adulto (3-7 años)</option>
-                                <option value="senior" {{ old('edad', $mascota->edad) == 'senior' ? 'selected' : '' }}>Senior (7+ años)</option>
+                                <option value="cachorro" {{ old('edad', $mascota->edad?->value) == 'cachorro' ? 'selected' : '' }}>Cachorro (0-1 año)</option>
+                                <option value="joven" {{ old('edad', $mascota->edad?->value) == 'joven' ? 'selected' : '' }}>Joven (1-3 años)</option>
+                                <option value="adulto" {{ old('edad', $mascota->edad?->value) == 'adulto' ? 'selected' : '' }}>Adulto (3-7 años)</option>
+                                <option value="senior" {{ old('edad', $mascota->edad?->value) == 'senior' ? 'selected' : '' }}>Senior (7+ años)</option>
                             </select>
                             @error('edad')
                                 <div class="invalid-feedback">{{ $message }}</div>

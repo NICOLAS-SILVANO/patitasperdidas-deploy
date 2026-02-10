@@ -94,6 +94,17 @@ class ReportePerdida extends Model
     }
 
     /**
+     * Relación con el último avistamiento verificado
+     */
+    public function ultimoAvistamiento()
+    {
+        return $this->hasOne(Avistamiento::class)
+            ->where('verificado', true)
+            ->latest('fecha_avistamiento')
+            ->latest('created_at');
+    }
+
+    /**
      * Scope para reportes activos
      */
     public function scopeActivos($query)
@@ -228,5 +239,19 @@ class ReportePerdida extends Model
     public function getTotalAvistamientosAttribute(): int
     {
         return $this->avistamientos()->count();
+    }
+
+    /**
+     * Obtener ubicación formateada para mostrar
+     */
+    public function getUbicacionPerdidaAttribute(): ?string
+    {
+        $partes = array_filter([
+            $this->ultima_ubicacion_vista,
+            $this->ciudad,
+            $this->estado,
+        ]);
+
+        return !empty($partes) ? implode(', ', $partes) : null;
     }
 }

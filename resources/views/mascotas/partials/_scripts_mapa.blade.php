@@ -54,8 +54,8 @@ document.addEventListener('DOMContentLoaded', function() {
         updateCoordinates(e.target.getLatLng());
     });
     
-    // Intentar obtener ubicación automáticamente al cargar
-    tryGeolocation();
+    // NO intentar geolocalización automática (los navegadores la bloquean)
+    // El usuario debe hacer clic en el botón explícitamente
 });
 
 // Colocar marcador en ubicación
@@ -78,29 +78,15 @@ function updateCoordinates(latlng) {
     document.getElementById('latDisplay').textContent = lat.toFixed(7);
     document.getElementById('lonDisplay').textContent = lng.toFixed(7);
     document.getElementById('coordenadasDisplay').style.display = 'block';
+    
+    // Actualizar status visual
+    const statusDiv = document.getElementById('ubicacionStatus');
+    statusDiv.style.backgroundColor = '#e8f5e9';
+    statusDiv.style.borderLeftColor = 'var(--pp-sage)';
+    statusDiv.innerHTML = '<strong style="color: var(--pp-sage);">Ubicación capturada correctamente</strong><p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: var(--pp-coffee-mid);">Lat: ' + lat.toFixed(6) + ', Lng: ' + lng.toFixed(6) + '</p>';
 }
 
-// Intentar obtener geolocalización automáticamente
-function tryGeolocation() {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function(position) {
-                const userLocation = [position.coords.latitude, position.coords.longitude];
-                map.setView(userLocation, 17);
-                // Colocar marcador automáticamente con la ubicación inicial
-                placeMarker(L.latLng(userLocation[0], userLocation[1]));
-            },
-            function() {
-                console.log('Geolocalización no disponible automáticamente');
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 0
-            }
-        );
-    }
-}
+// Esta función ya no se usa - la geolocalización requiere interacción del usuario
 
 // Botón: Obtener ubicación actual
 document.addEventListener('DOMContentLoaded', function() {
@@ -121,13 +107,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     // Mostrar feedback según la precisión
                     if (accuracy <= 50) {
-                        this.innerHTML = '✅ Ubicación Precisa Obtenida';
+                        this.innerHTML = 'Ubicación Precisa Obtenida';
                         this.style.backgroundColor = 'var(--pp-sage)';
                     } else if (accuracy <= 200) {
-                        this.innerHTML = '📍 Ubicación Obtenida (±' + Math.round(accuracy) + 'm)';
+                        this.innerHTML = 'Ubicación Obtenida (±' + Math.round(accuracy) + 'm)';
                         this.style.backgroundColor = 'var(--pp-honey)';
                     } else {
-                        this.innerHTML = '⚠️ Ubicación Aproximada (±' + Math.round(accuracy) + 'm)';
+                        this.innerHTML = 'Ubicación Aproximada (±' + Math.round(accuracy) + 'm)';
                         this.style.backgroundColor = 'var(--pp-caramel)';
                     }
                     
@@ -138,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 (error) => {
                     this.disabled = false;
-                    this.innerHTML = '⚠️ Error al obtener ubicación';
+                    this.innerHTML = 'Error al obtener ubicación';
                     this.style.backgroundColor = 'var(--pp-terracotta)';
                     
                     let errorMsg = 'No se pudo obtener la ubicación.';
@@ -177,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (!lat || !lng) {
             e.preventDefault();
-            alert('⚠️ Debes seleccionar la ubicación exacta en el mapa antes de continuar.');
+            alert('Debes seleccionar la ubicación exacta en el mapa antes de continuar.');
             document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
             return false;
         }

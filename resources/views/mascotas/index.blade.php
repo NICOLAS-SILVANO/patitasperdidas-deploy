@@ -81,21 +81,21 @@
                             <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
                                 <div style="font-size: 0.7rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tipo y Raza</div>
                                 <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 0.95rem;">
-                                    {{ ucfirst($mascota->especie ?? 'No especificado') }}@if($mascota->raza) - {{ $mascota->raza }}@endif
+                                    {{ $mascota->especie ? ucfirst($mascota->especie->value) : 'No especificado' }}@if($mascota->raza) - {{ $mascota->raza }}@endif
                                 </div>
                             </div>
 
                             <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-honey);">
                                 <div style="font-size: 0.7rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Edad y Sexo</div>
                                 <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 0.95rem;">
-                                    {{ ucfirst($mascota->edad ?? 'No especificada') }} - {{ ucfirst($mascota->sexo ?? 'N/E') }}
+                                    {{ $mascota->edad ? ucfirst($mascota->edad->value) : 'No especificada' }} - {{ $mascota->sexo ? ucfirst($mascota->sexo->value) : 'N/E' }}
                                 </div>
                             </div>
 
                             <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-sage);">
                                 <div style="font-size: 0.7rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tamaño y Color</div>
                                 <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 0.95rem;">
-                                    {{ ucfirst(str_replace('pequeno', 'pequeño', $mascota->tamaño ?? 'N/E')) }} - {{ ucfirst($mascota->color_primario) }}
+                                    {{ $mascota->tamaño ? ucfirst(str_replace('pequeno', 'pequeño', $mascota->tamaño->value)) : 'N/E' }} - {{ ucfirst($mascota->color_primario) }}
                                 </div>
                             </div>
 

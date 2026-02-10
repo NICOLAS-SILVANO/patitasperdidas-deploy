@@ -73,7 +73,7 @@
                             <div class="col-md-6">
                                 <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
                                     <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tipo</div>
-                                    <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->especie ?? 'No especificado') }}</div>
+                                    <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $mascota->especie ? ucfirst($mascota->especie->value) : 'No especificado' }}</div>
                                 </div>
                             </div>
                             
@@ -89,7 +89,7 @@
                             <div class="col-md-6">
                                 <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-sage);">
                                     <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Sexo</div>
-                                    <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->sexo ?? 'No especificado') }}</div>
+                                    <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $mascota->sexo ? ucfirst($mascota->sexo->value) : 'No especificado' }}</div>
                                 </div>
                             </div>
                             
@@ -97,7 +97,7 @@
                                 <div class="col-md-6">
                                     <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-clay);">
                                         <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Edad Aproximada</div>
-                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->edad) }}</div>
+                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->edad->value) }}</div>
                                     </div>
                                 </div>
                             @endif
@@ -122,7 +122,7 @@
                                 <div class="col-md-6">
                                     <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
                                         <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tamaño</div>
-                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst(str_replace('pequeno', 'pequeño', $mascota->tamaño)) }}</div>
+                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst(str_replace('pequeno', 'pequeño', $mascota->tamaño->value)) }}</div>
                                     </div>
                                 </div>
                             @endif

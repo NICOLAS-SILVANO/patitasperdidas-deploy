@@ -128,19 +128,20 @@ Incluye hero section, formularios y botones OAuth
 }
 
 .auth-primary-btn {
-    background: linear-gradient(120deg, var(--pp-primary), var(--pp-accent));
+    background-color: var(--pp-coffee-base);
     border: none;
     border-radius: 50px;
     color: #fff;
     padding: 0.9rem 2rem;
     font-weight: 600;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     display: block;
 }
 
 .auth-primary-btn:hover {
+    background-color: var(--pp-caramel);
     transform: translateY(-2px);
-    box-shadow: 0 12px 20px rgba(199, 129, 79, 0.35);
+    box-shadow: 0 8px 16px rgba(140, 91, 61, 0.25);
     color: #fff;
 }
 

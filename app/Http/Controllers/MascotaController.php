@@ -216,6 +216,8 @@ class MascotaController extends Controller
             'email_contacto_emergencia' => 'required|email|max:255',
             'recompensa' => 'nullable|numeric|min:0',
             'metodo_pago_recompensa' => 'nullable|string|max:500',
+            'fotos' => 'nullable|array|max:5',
+            'fotos.*' => 'image|mimes:jpeg,jpg,png|max:5120',
         ]);
 
         // Crear el reporte de pérdida
@@ -241,6 +243,23 @@ class MascotaController extends Controller
         // Marcar la mascota como perdida
         $mascota->marcarComoPerdida();
 
+        // Procesar y guardar fotos adicionales si existen
+        if ($request->hasFile('fotos')) {
+            foreach ($request->file('fotos') as $index => $foto) {
+                // Generar nombre único para la foto
+                $nombreArchivo = 'reporte_'.$reporte->id.'_foto_'.($index + 1).'_'.time().'.'.$foto->getClientOriginalExtension();
+
+                // Guardar la foto en storage/app/public/reportes
+                $rutaFoto = $foto->storeAs('reportes', $nombreArchivo, 'public');
+
+                // Crear registro en la tabla fotos_reportes_perdidas
+                $reporte->fotos()->create([
+                    'ruta_foto' => $rutaFoto,
+                    'descripcion_foto' => 'Foto adicional '.($index + 1).' del reporte',
+                ]);
+            }
+        }
+
         return redirect()->route('mascotas.index')
             ->with('success', '¡Reporte de pérdida publicado! Tu mascota ahora es visible públicamente.');
     }
@@ -256,7 +275,7 @@ class MascotaController extends Controller
         }
 
         // Verificar que la mascota está perdida
-        if (!$mascota->estaPerdida()) {
+        if (! $mascota->estaPerdida()) {
             return redirect()->route('mascotas.index')
                 ->with('error', 'Esta mascota no está reportada como perdida.');
         }

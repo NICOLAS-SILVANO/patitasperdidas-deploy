@@ -7,6 +7,7 @@ use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\PerfilComercialController;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\ReporteController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -20,6 +21,10 @@ Auth::routes();
 Route::get('/inicio', function () {
     return view('home');
 })->middleware('auth')->name('inicio');
+
+// Rutas Públicas de Reportes (visible para todos)
+Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
+Route::get('/reportes/{reporte}', [ReporteController::class, 'show'])->name('reportes.show');
 
 // Google Authentication socialite
 Route::get('auth/google', [GoogleController::class, 'redirectToGoogle'])->name('google.iniciar-sesion');
@@ -49,7 +54,7 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
         ->name('mascotas.reportar-perdida');
     Route::post('/mascotas/{mascota}/reportar-perdida', [MascotaController::class, 'procesarReportePerdida'])
         ->name('mascotas.procesar-reporte');
-    
+
     // Ruta para marcar como recuperada
     Route::post('/mascotas/{mascota}/marcar-recuperada', [MascotaController::class, 'marcarRecuperada'])
         ->name('mascotas.marcar-recuperada');

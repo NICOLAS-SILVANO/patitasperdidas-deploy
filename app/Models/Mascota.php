@@ -2,6 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\EdadMascota;
+use App\Enums\EspecieMascota;
+use App\Enums\SexoMascota;
+use App\Enums\TamanoMascota;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,6 +56,10 @@ class Mascota extends Model
             'recompensa' => 'decimal:2',
             'latitud' => 'decimal:7',
             'longitud' => 'decimal:7',
+            'especie' => EspecieMascota::class,
+            'sexo' => SexoMascota::class,
+            'edad' => EdadMascota::class,
+            'tamaño' => TamanoMascota::class,
         ];
     }
 
@@ -200,7 +208,7 @@ class Mascota extends Model
      */
     public function getIconoTipoAttribute(): string
     {
-        return match($this->tipo) {
+        return match ($this->tipo) {
             'perro' => '🐕',
             'gato' => '🐈',
             default => '🐾',
