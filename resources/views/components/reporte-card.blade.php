@@ -11,6 +11,12 @@
     $tieneUbicacion = $reporte->latitud && $reporte->longitud;
 @endphp
 
+{{-- Si no hay mascota asociada, no mostrar el card --}}
+@if(!$mascota)
+    <div class="alert alert-warning" style="max-width: 1200px; margin: auto;">
+        <strong>Error:</strong> Este reporte no tiene una mascota asociada. Por favor, contacta al administrador.
+    </div>
+@else
 <div class="card border-0 mb-4" style="max-width: 1200px; margin-left: auto; margin-right: auto; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 30px rgba(204, 85, 68, 0.15); background-color: white;">
     <div class="row g-0">
         {{-- Columna de imágenes con carrusel --}}
@@ -69,7 +75,10 @@
                                         </div>
                                     @endif
                                     <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%); padding: 1.5rem; color: white;">
-                                        <strong style="font-size: 0.9rem;">📍 Última ubicación vista</strong>
+                                        <strong style="font-size: 0.9rem;">
+                                            <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>
+                                            Última ubicación vista
+                                        </strong>
                                         <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem;">{{ $reporte->ubicacion_perdida }}</p>
                                     </div>
                                 </div>
@@ -268,3 +277,4 @@
         </div>
     </div>
 </div>
+@endif

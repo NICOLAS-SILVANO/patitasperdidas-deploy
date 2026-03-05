@@ -47,9 +47,8 @@
 
         @php
             $reportesRecientes = \App\Models\ReportePerdida::with(['mascota', 'fotos', 'usuario'])
-                ->where('es_publico', true)
-                ->where('estado_reporte', 'activo')
-                ->latest('fecha_perdida')
+                ->where('estado', 'activo')
+                ->latest('fecha_extravio')
                 ->limit(3)
                 ->get();
         @endphp

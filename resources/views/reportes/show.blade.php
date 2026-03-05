@@ -14,7 +14,8 @@
                     <a href="{{ route('reportes.index') }}" 
                        class="btn btn-sm" 
                        style="background-color: var(--pp-clay); color: white; font-weight: 600; padding: 0.5rem 1.5rem; border-radius: 10px; border: none;">
-                        ← Volver a Reportes
+                        <i class="bi bi-arrow-left-short me-1" aria-hidden="true"></i>
+                        Volver a Reportes
                     </a>
                 </div>
 
