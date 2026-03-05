@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colores Patitas Perdidas</title>
+    <style>
+        body {
+            font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+            background: #FAF3E0;
+            color: #3E2723;
+            margin: 0;
+            padding: 2rem;
+        }
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+        }
+        .color-card {
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #A89F9133;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fff;
+        }
+        .color-sample {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 2px solid #A89F91;
+        }
+        .color-name {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .color-value {
+            font-family: monospace;
+            color: #A89F91;
+        }
+    </style>
+</head>
+<body>
+    <h1>Todos los colores del proyecto Patitas Perdidas</h1>
+
+    <h2>Texto</h2>
+    <div class="color-grid">
+        <div class="color-card">
+            <div class="color-sample" style="background: #2f1c12;"></div>
+            <div class="color-name">coffee-dark</div>
+            <div class="color-value">#2f1c12</div>
+            <div class="color-usage">Texto principal oscuro</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #4b2d1d;"></div>
+            <div class="color-name">coffee-mid</div>
+            <div class="color-value">#4b2d1d</div>
+            <div class="color-usage">Encabezados y texto secundario</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #5a4a42;"></div>
+            <div class="color-name">text-secondary</div>
+            <div class="color-value">#5a4a42</div>
+            <div class="color-usage">Texto secundario</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #7d6d65;"></div>
+            <div class="color-name">text-muted</div>
+            <div class="color-value">#7d6d65</div>
+            <div class="color-usage">Texto deshabilitado/sutil</div>
+        </div>
+    </div>
+
+    <h2>Fondo y superficies</h2>
+    <div class="color-grid">
+        <div class="color-card">
+            <div class="color-sample" style="background: #f6ede3;"></div>
+            <div class="color-name">cream</div>
+            <div class="color-value">#f6ede3</div>
+            <div class="color-usage">Fondo principal</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #fff8f0;"></div>
+            <div class="color-name">foam</div>
+            <div class="color-value">#fff8f0</div>
+            <div class="color-usage">Superficie elevada / cards</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #fdfbf7;"></div>
+            <div class="color-name">surface-secondary</div>
+            <div class="color-value">#fdfbf7</div>
+            <div class="color-usage">Superficie alternativa</div>
+        </div>
+    </div>
+
+    <h2>Primario y acentos</h2>
+    <div class="color-grid">
+        <div class="color-card">
+            <div class="color-sample" style="background: #8c5b3d;"></div>
+            <div class="color-name">coffee-base</div>
+            <div class="color-value">#8c5b3d</div>
+            <div class="color-usage">Color primario (botones, enlaces)</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #c7814f;"></div>
+            <div class="color-name">caramel</div>
+            <div class="color-value">#c7814f</div>
+            <div class="color-usage">Acento cálido</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #e7b478;"></div>
+            <div class="color-name">honey</div>
+            <div class="color-value">#e7b478</div>
+            <div class="color-usage">Acento claro/highlights</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #d9a05f;"></div>
+            <div class="color-name">honey-dark</div>
+            <div class="color-value">#d9a05f</div>
+            <div class="color-usage">Honey más oscuro para hover</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #f5d9b3;"></div>
+            <div class="color-name">honey-light</div>
+            <div class="color-value">#f5d9b3</div>
+            <div class="color-usage">Honey más claro para fondos</div>
+        </div>
+    </div>
+
+    <h2>Advertencia, error y éxito</h2>
+    <div class="color-grid">
+        <div class="color-card">
+            <div class="color-sample" style="background: #d89263;"></div>
+            <div class="color-name">clay</div>
+            <div class="color-value">#d89263</div>
+            <div class="color-usage">Advertencia</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #bb5a3a;"></div>
+            <div class="color-name">terracotta</div>
+            <div class="color-value">#bb5a3a</div>
+            <div class="color-usage">Error/peligro</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #d47657;"></div>
+            <div class="color-name">terracotta-light</div>
+            <div class="color-value">#d47657</div>
+            <div class="color-usage">Terracotta más claro para hover</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #8f9b7a;"></div>
+            <div class="color-name">sage</div>
+            <div class="color-value">#8f9b7a</div>
+            <div class="color-usage">Éxito</div>
+        </div>
+    </div>
+
+    <h2>Bordes y sombras</h2>
+    <div class="color-grid">
+        <div class="color-card">
+            <div class="color-sample" style="background: rgba(47, 28, 18, 0.12);"></div>
+            <div class="color-name">border</div>
+            <div class="color-value">rgba(47, 28, 18, 0.12)</div>
+            <div class="color-usage">Bordes sutiles</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: rgba(47, 28, 18, 0.25);"></div>
+            <div class="color-name">border-strong</div>
+            <div class="color-value">rgba(47, 28, 18, 0.25)</div>
+            <div class="color-usage">Bordes visibles</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: rgba(47, 28, 18, 0.06);"></div>
+            <div class="color-name">shadow-soft</div>
+            <div class="color-value">rgba(47, 28, 18, 0.06)</div>
+            <div class="color-usage">Sombra suave</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: rgba(47, 28, 18, 0.12);"></div>
+            <div class="color-name">shadow-medium</div>
+            <div class="color-value">rgba(47, 28, 18, 0.12)</div>
+            <div class="color-usage">Sombra media</div>
+        </div>
+    </div>
+
+    <h2>Otros colores y variables</h2>
+    <div class="color-grid">
+        <div class="color-card">
+            <div class="color-sample" style="background: #8B6F47;"></div>
+            <div class="color-name">color-primary</div>
+            <div class="color-value">#8B6F47</div>
+            <div class="color-usage">Paleta principal (CSS)</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #3E2723;"></div>
+            <div class="color-name">color-text</div>
+            <div class="color-value">#3E2723</div>
+            <div class="color-usage">Paleta principal (CSS)</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #FAF3E0;"></div>
+            <div class="color-name">color-background</div>
+            <div class="color-value">#FAF3E0</div>
+            <div class="color-usage">Paleta principal (CSS)</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #D97706;"></div>
+            <div class="color-name">color-warning</div>
+            <div class="color-value">#D97706</div>
+            <div class="color-usage">Paleta principal (CSS)</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #DC4C3E;"></div>
+            <div class="color-name">color-error</div>
+            <div class="color-value">#DC4C3E</div>
+            <div class="color-usage">Paleta principal (CSS)</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #C49A3C;"></div>
+            <div class="color-name">color-success</div>
+            <div class="color-value">#C49A3C</div>
+            <div class="color-usage">Paleta principal (CSS)</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #B85C38;"></div>
+            <div class="color-name">color-accent</div>
+            <div class="color-value">#B85C38</div>
+            <div class="color-usage">Paleta principal (CSS)</div>
+        </div>
+        <div class="color-card">
+            <div class="color-sample" style="background: #A89F91;"></div>
+            <div class="color-name">color-neutral</div>
+            <div class="color-value">#A89F91</div>
+            <div class="color-usage">Paleta principal (CSS)</div>
+        </div>
+    </div>
+</body>
+</html>
