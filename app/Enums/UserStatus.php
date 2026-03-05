@@ -5,15 +5,17 @@ namespace App\Enums;
 enum UserStatus: string
 {
     case Activo = 'activo';
+    case Pendiente = 'pendiente';
     case Suspendido = 'suspendido';
-    case Inactivo = 'inactivo';
+    case Eliminado = 'eliminado';
 
     public function etiqueta(): string
     {
         return match ($this) {
             self::Activo => 'Activo',
+            self::Pendiente => 'Pendiente',
             self::Suspendido => 'Suspendido',
-            self::Inactivo => 'Inactivo',
+            self::Eliminado => 'Eliminado',
         };
     }
 
@@ -21,8 +23,14 @@ enum UserStatus: string
     {
         return match ($this) {
             self::Activo => 'green',
+            self::Pendiente => 'yellow',
             self::Suspendido => 'red',
-            self::Inactivo => 'gray',
+            self::Eliminado => 'gray',
         };
+    }
+
+    public function puedeAcceder(): bool
+    {
+        return $this === self::Activo;
     }
 }

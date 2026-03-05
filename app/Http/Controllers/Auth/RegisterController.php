@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegistroSolicitud;
+use App\Mail\BienvenidaMail;
 use App\Models\Usuario;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\RegistersUsers;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class RegisterController extends Controller
 {
@@ -68,15 +68,25 @@ class RegisterController extends Controller
             $datos['foto_perfil'] = $ruta;
         }
 
-        $datos['contraseña'] = Hash::make($datos['contraseña']);
+        // Mapear campo de formulario 'contraseña' → columna DB 'contrasena'
+        // (el cast 'hashed' del modelo encripta automáticamente al asignar)
+        $datos['contrasena'] = $datos['contraseña'];
+        unset($datos['contraseña']);
         $datos['terminos_aceptados'] = true;
         $datos['terminos_aceptados_en'] = now();
+        $datos['proveedor'] = 'local';
+        $datos['correo_verificado'] = false;
+        $datos['rol'] = 'usuario_base';
+        $datos['estado'] = 'activo';
 
         $usuario = Usuario::create($datos);
 
         event(new Registered($usuario));
 
         Auth::login($usuario);
+
+        // Enviar email de bienvenida de forma inmediata
+        Mail::to($usuario->correo_electronico)->send(new BienvenidaMail($usuario));
 
         return redirect($this->redirectPath());
     }

@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\AuthProvider;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
+use App\Mail\BienvenidaMail;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Socialite\Facades\Socialite;
 
 class GoogleController extends Controller
@@ -22,11 +27,15 @@ class GoogleController extends Controller
     /**
      * Paso 2: Callback (Respuesta).
      * Recibe los datos que Google envía de vuelta tras el inicio de sesión.
+     *
+     * Estrategia:
+     *  1. Busca por id_google (ya vinculado previamente).
+     *  2. Si no, busca por correo (usuario local existente → vincula la cuenta).
+     *  3. Si no existe, crea el usuario con todos los campos requeridos.
      */
     public function handleGoogleCallback()
     {
         try {
-
             $userGoogle = Socialite::driver('google')->stateless()->user();
 
             Log::info('Google OAuth callback', [
@@ -35,53 +44,75 @@ class GoogleController extends Controller
                 'id' => $userGoogle->id,
             ]);
 
-            try {
-                // Lógica de "Registro o Login":
-                // 1. Busca si ya existe un usuario con ese email.
-                // 2. Si existe, actualiza su nombre, ID de Google y avatar.
-                // 3. Si NO existe, crea un nuevo registro en la base de datos.
-                $usuario = Usuario::updateOrCreate([
-                    'correo_electronico' => $userGoogle->email,
-                ], [
-                    'nombres' => $userGoogle->name,
-                    'id_google' => $userGoogle->id,
-                    'avatar_url' => $userGoogle->avatar,
+            // 1. Buscar por id_google
+            $usuario = Usuario::where('id_google', $userGoogle->id)->first();
+
+            if (! $usuario) {
+                // 2. Buscar por correo
+                $usuario = Usuario::where('correo_electronico', $userGoogle->email)->first();
+
+                if ($usuario) {
+                    // Cuenta encontrada: vincular Google y reactivar si fue suspensión voluntaria
+                    if ($usuario->estado === UserStatus::Suspendido && $usuario->suspendido_por === $usuario->id) {
+                        $usuario->reactivar();
+                    }
+                    $usuario->update([
+                        'id_google' => $userGoogle->id,
+                        'proveedor' => AuthProvider::Google,
+                        'proveedor_id' => $userGoogle->id,
+                        'proveedor_token' => $userGoogle->token,
+                        'avatar_url' => $usuario->avatar_url ?? $userGoogle->avatar,
+                        'correo_verificado' => true,
+                    ]);
+                } else {
+                    // 3. Nuevo usuario — crear con todos los campos requeridos
+                    $usuario = Usuario::create([
+                        'correo_electronico' => $userGoogle->email,
+                        'nombres' => $userGoogle->name,
+                        'apellidos' => '',
+                        'proveedor' => AuthProvider::Google,
+                        'proveedor_id' => $userGoogle->id,
+                        'id_google' => $userGoogle->id,
+                        'proveedor_token' => $userGoogle->token,
+                        'avatar_url' => $userGoogle->avatar,
+                        'correo_verificado' => true,
+                        'estado' => UserStatus::Activo,
+                        'rol' => UserRole::UsuarioBase,
+                        'terminos_aceptados' => true,
+                        'terminos_aceptados_en' => now(),
+                    ]);
+                    Mail::to($usuario->correo_electronico)->send(new BienvenidaMail($usuario));
+                }
+            } else {
+                // Usuario ya vinculado: actualizar token; reactivar si estaba suspendido por sí mismo
+                if ($usuario->estado === UserStatus::Suspendido && $usuario->suspendido_por === $usuario->id) {
+                    $usuario->reactivar();
+                }
+                $usuario->update([
+                    'proveedor_token' => $userGoogle->token,
+                    'avatar_url' => $userGoogle->avatar ?? $usuario->avatar_url,
                 ]);
-
-                Log::info('User created/updated', ['user_id' => $usuario->id_usuario]);
-            } catch (\Exception $e) {
-                Log::error('Error creating user', ['error' => $e->getMessage()]);
-                throw $e;
             }
 
-            try {
-                // Inicia la sesión manualmente para el usuario encontrado/creado
-                Auth::login($usuario, true);
+            Log::info('User resolved', ['user_id' => $usuario->id]);
 
-                // Actualizar ultimo_acceso
-                $usuario->update(['ultimo_acceso' => now()]);
-
-                Log::info('Auth::login called', ['authenticated' => Auth::check()]);
-            } catch (\Exception $e) {
-                Log::error('Error in Auth::login', ['error' => $e->getMessage()]);
-                throw $e;
+            // Bloquear acceso si fue suspendido por un admin
+            if ($usuario->estado === UserStatus::Suspendido && $usuario->suspendido_por !== $usuario->id) {
+                return redirect()->route('login')
+                    ->with('error', 'Tu cuenta ha sido suspendida. Contacta al soporte para más información.');
             }
 
-            try {
-                request()->session()->regenerate();
-                Log::info('Session regenerated');
-            } catch (\Exception $e) {
-                Log::error('Error regenerating session', ['error' => $e->getMessage()]);
-                throw $e;
-            }
-
-            Log::info('Redirecting to home', ['user_id' => $usuario->id_usuario, 'authenticated' => Auth::check()]);
+            Auth::login($usuario, true);
+            $usuario->update(['ultimo_acceso' => now()]);
+            request()->session()->regenerate();
 
             return redirect()->route('inicio');
         } catch (\Laravel\Socialite\Two\InvalidStateException $e) {
             return redirect('/auth/google')
                 ->with('error', 'Hubo un problema con la autenticación. Por favor, intenta de nuevo.');
         } catch (\Exception $e) {
+            Log::error('Error en Google OAuth', ['error' => $e->getMessage()]);
+
             return redirect('/login')
                 ->with('error', 'Error al autenticar con Google: '.$e->getMessage());
         }

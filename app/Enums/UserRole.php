@@ -4,26 +4,38 @@ namespace App\Enums;
 
 enum UserRole: string
 {
+    case SuperAdmin = 'super_admin';
     case Admin = 'admin';
-    case Usuario = 'usuario';
-    case Comercial = 'comercial';
+    case SocioComercial = 'socio_comercial';
+    case UsuarioBase = 'usuario_base';
 
     public function etiqueta(): string
     {
         return match ($this) {
+            self::SuperAdmin => 'Super Administrador',
             self::Admin => 'Administrador',
-            self::Usuario => 'Usuario',
-            self::Comercial => 'Comercial',
+            self::SocioComercial => 'Socio Comercial',
+            self::UsuarioBase => 'Ciudadano',
         };
-    }
-
-    public function puedeAccederDashboardComercial(): bool
-    {
-        return $this === self::Comercial || $this === self::Admin;
     }
 
     public function esAdmin(): bool
     {
-        return $this === self::Admin;
+        return $this === self::Admin || $this === self::SuperAdmin;
+    }
+
+    public function esSuperAdmin(): bool
+    {
+        return $this === self::SuperAdmin;
+    }
+
+    public function esComercial(): bool
+    {
+        return $this === self::SocioComercial;
+    }
+
+    public function tieneDashboard(): bool
+    {
+        return $this !== self::UsuarioBase;
     }
 }

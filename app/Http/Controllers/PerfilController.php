@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuthProvider;
+use App\Mail\CuentaEliminadaMail;
+use App\Mail\CuentaSuspendidaMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
@@ -41,10 +46,13 @@ class PerfilController extends Controller
         $validated = $request->validate([
             'nombres' => 'required|string|max:100',
             'apellidos' => 'nullable|string|max:100',
-            'correo_electronico' => 'required|email|max:255|unique:usuarios,correo_electronico,'.$usuario->id_usuario.',id_usuario',
+            'correo_electronico' => 'required|email|max:255|unique:usuarios,correo_electronico,'.$usuario->id,
             'telefono' => 'nullable|string|max:15',
             'biografia' => 'nullable|string|max:500',
             'foto_perfil' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'contrasena_actual' => 'nullable|string',
+            'nueva_contrasena' => 'nullable|string|min:8|confirmed',
+            'nueva_contrasena_confirmation' => 'nullable|string',
         ]);
 
         // Actualizar datos básicos
@@ -54,24 +62,31 @@ class PerfilController extends Controller
         $usuario->telefono = $validated['telefono'];
         $usuario->biografia = $validated['biografia'];
 
+        // Cambio de contraseña (solo para usuarios locales)
+        if (! empty($validated['nueva_contrasena'])) {
+            if ($usuario->proveedor->value !== 'local') {
+                return back()->withErrors(['nueva_contrasena' => 'Los usuarios con OAuth no pueden cambiar la contraseña desde aquí.']);
+            }
+            if (! Hash::check($request->input('contrasena_actual', ''), $usuario->contrasena)) {
+                return back()->withErrors(['contrasena_actual' => 'La contraseña actual es incorrecta.']);
+            }
+            $usuario->contrasena = $validated['nueva_contrasena'];
+        }
+
         // Manejar subida de foto de perfil
         if ($request->hasFile('foto_perfil')) {
-            // Eliminar foto anterior si existe
             if ($usuario->foto_perfil && Storage::disk('public')->exists($usuario->foto_perfil)) {
                 Storage::disk('public')->delete($usuario->foto_perfil);
             }
 
-            // Procesar nueva imagen
             $imagen = $request->file('foto_perfil');
-            $nombreArchivo = 'perfil_'.$usuario->id_usuario.'_'.time().'.'.$imagen->getClientOriginalExtension();
+            $nombreArchivo = 'perfil_'.$usuario->id.'_'.time().'.'.$imagen->getClientOriginalExtension();
 
-            // Redimensionar y optimizar imagen usando ImageManager
             $manager = new ImageManager(new Driver);
             $imagenProcesada = $manager->read($imagen->getPathname())
-                ->cover(400, 400) // Recortar a cuadrado 400x400
-                ->encode(); // Codificar
+                ->cover(400, 400)
+                ->encode();
 
-            // Guardar en storage/app/public/perfiles
             $ruta = 'perfiles/'.$nombreArchivo;
             Storage::disk('public')->put($ruta, (string) $imagenProcesada);
 
@@ -85,17 +100,23 @@ class PerfilController extends Controller
     }
 
     /**
-     * Suspender temporalmente la cuenta del usuario.
+     * Suspender temporalmente la cuenta del usuario (auto-suspensión).
+     * suspendido_por = propio ID del usuario → distingue de suspensión por admin.
      */
     public function suspender(Request $request)
     {
         $usuario = Auth::user();
 
         $validated = $request->validate([
-            'razon' => 'required|string|max:255',
+            'razon' => 'nullable|string|max:500',
         ]);
 
-        $usuario->suspender($validated['razon']);
+        // Pasar el propio ID para saber que fue auto-suspensión
+        $usuario->suspender($validated['razon'] ?? null, $usuario->id);
+
+        // Notificar por correo antes de cerrar sesión
+        Mail::to($usuario->correo_electronico)
+            ->send(new CuentaSuspendidaMail($usuario, $validated['razon'] ?? null, porAdmin: false));
 
         Auth::logout();
         $request->session()->invalidate();
@@ -106,19 +127,25 @@ class PerfilController extends Controller
 
     /**
      * Eliminar definitivamente la cuenta del usuario.
-     * NOTA: Usa soft delete, no eliminación física.
+     * - Usuarios locales: requiere contraseña + escribir "ELIMINAR"
+     * - Usuarios OAuth (Google/Facebook): solo requiere escribir "ELIMINAR"
      */
     public function eliminarDefinitivamente(Request $request)
     {
         $usuario = Auth::user();
+        $esOAuth = $usuario->proveedor->esOAuth();
 
-        $validated = $request->validate([
-            'password' => 'required|string',
-            'confirmacion' => 'required|in:ELIMINAR',
+        // Validación condicional según tipo de cuenta
+        $rules = ['confirmacion' => 'required|in:ELIMINAR'];
+        if (! $esOAuth) {
+            $rules['password'] = 'required|string';
+        }
+        $validated = $request->validate($rules, [
+            'confirmacion.in' => 'Debes escribir exactamente ELIMINAR para confirmar.',
         ]);
 
-        // Verificar contraseña
-        if (! Hash::check($validated['password'], $usuario->contraseña)) {
+        // Solo verificar contraseña en cuentas locales
+        if (! $esOAuth && ! Hash::check($validated['password'], $usuario->contrasena)) {
             return back()->withErrors(['password' => 'La contraseña es incorrecta.']);
         }
 
@@ -127,8 +154,47 @@ class PerfilController extends Controller
             Storage::disk('public')->delete($usuario->foto_perfil);
         }
 
-        // Soft delete - no eliminación física
-        $usuario->delete();
+        // Capturar datos antes del soft delete para el correo
+        $correo = $usuario->correo_electronico;
+        $snapshot = clone $usuario;
+        $token = $usuario->proveedor_token;
+        $proveedor = $usuario->proveedor;
+
+        // Anonimizar email e IDs OAuth ANTES del soft-delete
+        // Esto permite que el mismo correo/cuenta OAuth se registre de nuevo como cuenta nueva
+        $usuario->forceFill([
+            'correo_electronico' => 'eliminado_'.$usuario->id.'@eliminado.local',
+            'id_google' => null,
+            'id_facebook' => null,
+            'proveedor_id' => null,
+        ])->saveQuietly();
+
+        // Soft delete con estado y eliminado_por = propio ID (auto-eliminación)
+        $usuario->marcarEliminada($usuario->id);
+
+        // Revocar token OAuth si aplica (buena práctica / GDPR)
+        if ($token) {
+            try {
+                if ($proveedor === AuthProvider::Google) {
+                    // Google: POST al endpoint de revocación
+                    Http::asForm()->post(
+                        'https://oauth2.googleapis.com/revoke',
+                        ['token' => $token]
+                    );
+                } elseif ($proveedor === AuthProvider::Facebook) {
+                    // Facebook: DELETE /me/permissions revoca los permisos
+                    Http::delete(
+                        'https://graph.facebook.com/me/permissions',
+                        ['access_token' => $token]
+                    );
+                }
+            } catch (\Exception) {
+                // No bloquear el flujo si el revoke falla
+            }
+        }
+
+        // Notificar por correo
+        Mail::to($correo)->send(new CuentaEliminadaMail($snapshot, porAdmin: false));
 
         Auth::logout();
         $request->session()->invalidate();

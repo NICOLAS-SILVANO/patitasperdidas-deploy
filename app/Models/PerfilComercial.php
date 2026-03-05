@@ -26,26 +26,24 @@ class PerfilComercial extends Model
      */
     protected $fillable = [
         'usuario_id',
-        'nombre_comercial',
+        'nombre_negocio',
         'tipo_negocio',
-        'rfc_ruc_nit',
+        'descripcion',
+        'eslogan',
+        'rfc',
         'telefono_negocio',
-        'email_negocio',
-        'descripcion_negocio',
-        'logo_negocio',
-        'direccion_completa',
-        'ciudad',
-        'estado',
-        'pais',
-        'latitud',
-        'longitud',
-        'horarios_atencion',
-        'facebook_url',
-        'instagram_url',
-        'sitio_web',
+        'correo_negocio',
         'whatsapp',
-        'esta_verificado',
-        'fecha_verificacion',
+        'sitio_web',
+        'facebook_negocio',
+        'instagram_negocio',
+        'logo',
+        'banner',
+        'ubicacion_id',
+        'horarios',
+        'estado',
+        'verificado',
+        'verificado_en',
         'verificado_por',
     ];
 
@@ -58,11 +56,9 @@ class PerfilComercial extends Model
     {
         return [
             'tipo_negocio' => BusinessType::class,
-            'latitud' => 'float',
-            'longitud' => 'float',
-            'horarios_atencion' => 'array',
-            'esta_verificado' => 'boolean',
-            'fecha_verificacion' => 'datetime',
+            'horarios' => 'array',
+            'verificado' => 'boolean',
+            'verificado_en' => 'datetime',
         ];
     }
 
@@ -71,7 +67,15 @@ class PerfilComercial extends Model
      */
     public function usuario(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'usuario_id', 'id_usuario');
+        return $this->belongsTo(Usuario::class, 'usuario_id');
+    }
+
+    /**
+     * Relación: La ubicación del negocio.
+     */
+    public function ubicacion(): BelongsTo
+    {
+        return $this->belongsTo(Ubicacion::class, 'ubicacion_id');
     }
 
     /**
@@ -79,7 +83,7 @@ class PerfilComercial extends Model
      */
     public function verificador(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'verificado_por', 'id_usuario');
+        return $this->belongsTo(Usuario::class, 'verificado_por');
     }
 
     /**
@@ -88,8 +92,8 @@ class PerfilComercial extends Model
     public function verificar(int $adminId): void
     {
         $this->update([
-            'esta_verificado' => true,
-            'fecha_verificacion' => now(),
+            'verificado' => true,
+            'verificado_en' => now(),
             'verificado_por' => $adminId,
         ]);
     }
@@ -100,8 +104,8 @@ class PerfilComercial extends Model
     public function rechazarVerificacion(): void
     {
         $this->update([
-            'esta_verificado' => false,
-            'fecha_verificacion' => null,
+            'verificado' => false,
+            'verificado_en' => null,
             'verificado_por' => null,
         ]);
     }
@@ -111,7 +115,7 @@ class PerfilComercial extends Model
      */
     public function scopeVerificados($query)
     {
-        return $query->where('esta_verificado', true);
+        return $query->where('verificado', true);
     }
 
     /**
@@ -123,47 +127,15 @@ class PerfilComercial extends Model
     }
 
     /**
-     * Scope para buscar negocios cerca de una ubicación.
-     */
-    public function scopeCercaDe($query, float $latitud, float $longitud, float $radiusKm = 10)
-    {
-        // Fórmula Haversine simplificada para calcular distancia
-        $earthRadiusKm = 6371;
-
-        return $query->selectRaw("
-            *,
-            (
-                {$earthRadiusKm} * acos(
-                    cos(radians(?)) * 
-                    cos(radians(latitud)) * 
-                    cos(radians(longitud) - radians(?)) + 
-                    sin(radians(?)) * 
-                    sin(radians(latitud))
-                )
-            ) AS distancia_km
-        ", [$latitud, $longitud, $latitud])
-            ->having('distancia_km', '<=', $radiusKm)
-            ->orderBy('distancia_km');
-    }
-
-    /**
      * Obtener la URL completa del logo.
      */
     public function getLogoUrlAttribute(): ?string
     {
-        if ($this->logo_negocio) {
-            return asset('storage/'.$this->logo_negocio);
+        if ($this->logo) {
+            return asset('storage/'.$this->logo);
         }
 
         return null;
-    }
-
-    /**
-     * Verificar si el negocio tiene ubicación geográfica.
-     */
-    public function tieneUbicacion(): bool
-    {
-        return $this->latitud !== null && $this->longitud !== null;
     }
 
     /**

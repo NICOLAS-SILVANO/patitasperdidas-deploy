@@ -28,8 +28,12 @@ class UserFactory extends Factory
             'apellidos' => fake()->lastName().' '.fake()->lastName(),
             'telefono' => fake()->numerify('##########'),
             'correo_electronico' => fake()->unique()->safeEmail(),
-            'correo_verificado_en' => now(),
-            'contraseña' => static::$password ??= Hash::make('password'),
+            'correo_verificado' => true,
+            'contrasena' => static::$password ??= Hash::make('password'),
+            'rol' => 'usuario_base',
+            'estado' => 'activo',
+            'terminos_aceptados' => true,
+            'terminos_aceptados_en' => now(),
             'remember_token' => Str::random(10),
         ];
     }

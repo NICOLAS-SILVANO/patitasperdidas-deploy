@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
@@ -58,14 +61,32 @@ class LoginController extends Controller
 
     /**
      * The user has been authenticated.
-     * Actualizar ultimo_acceso al iniciar sesión exitosamente.
+     * - Si se suspendió a sí mismo: se reactiva automáticamente al volver a ingresar.
+     * - Si fue suspendido por un admin: se bloquea el acceso hasta que el admin la reactive.
+     * - Actualiza ultimo_acceso.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  mixed  $user
-     * @return mixed
+     * @return \Illuminate\Http\RedirectResponse|null
      */
-    protected function authenticated($request, $user)
+    protected function authenticated(Request $request, $user)
     {
+        if ($user->estado === UserStatus::Suspendido) {
+            // Auto-reactivar si fue suspensión voluntaria del propio usuario
+            if ($user->suspendido_por === $user->id) {
+                $user->reactivar();
+            } else {
+                // Suspendido por admin — bloquear acceso
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')
+                    ->withErrors(['correo_electronico' => 'Tu cuenta ha sido suspendida. Contacta al soporte para más información.']);
+            }
+        }
+
         $user->update(['ultimo_acceso' => now()]);
+
+        return null;
     }
 }
