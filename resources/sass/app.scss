@@ -45,16 +45,16 @@
     align-items: center;
     justify-content: center;
     padding: 0.75rem 1.5rem;
-    background-color: var(--pp-foam);
-    border: 2px solid var(--pp-honey-dark);
+    background-color: var(--pp-coffee-base);
+    border: none;
     border-radius: 50px;
-    color: var(--pp-coffee-dark);
+    color: #fff;
     font-family: 'Nunito', sans-serif;
     font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 6px rgba(217, 160, 95, 0.2);
+    box-shadow: 0 8px 16px rgba(140, 91, 61, 0.15);
 
     .google-icon {
         width: 18px;
@@ -63,22 +63,21 @@
     }
 
     &:hover {
-        background-color: var(--pp-honey-light);
-        border-color: var(--pp-caramel);
-        box-shadow: 0 4px 12px rgba(199, 129, 79, 0.3);
+        background-color: var(--pp-honey);
+        box-shadow: 0 12px 24px rgba(140, 91, 61, 0.25);
         color: var(--pp-coffee-dark);
         text-decoration: none;
-        transform: translateY(-1px);
+        transform: translateY(-2px);
     }
 
     &:active {
         transform: translateY(0);
-        box-shadow: 0 2px 6px rgba(217, 160, 95, 0.2);
+        box-shadow: 0 4px 8px rgba(140, 91, 61, 0.15);
     }
 
     &:focus {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(199, 129, 79, 0.3);
+        box-shadow: 0 0 0 3px rgba(140, 91, 61, 0.25);
     }
 }
 
@@ -87,8 +86,8 @@
     align-items: center;
     justify-content: center;
     padding: 0.75rem 1.5rem;
-    background-color: var(--pp-terracotta);
-    border: 2px solid var(--pp-terracotta);
+    background-color: var(--pp-coffee-base);
+    border: none;
     border-radius: 50px;
     color: #ffffff;
     font-family: 'Nunito', sans-serif;
@@ -96,7 +95,7 @@
     font-weight: 600;
     text-decoration: none;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 6px rgba(187, 90, 58, 0.25);
+    box-shadow: 0 8px 16px rgba(140, 91, 61, 0.15);
 
     .facebook-icon {
         width: 18px;
@@ -106,22 +105,21 @@
     }
 
     &:hover {
-        background-color: var(--pp-terracotta-light);
-        border-color: var(--pp-terracotta-light);
-        box-shadow: 0 4px 12px rgba(212, 118, 87, 0.35);
-        color: #ffffff;
+        background-color: var(--pp-honey);
+        box-shadow: 0 12px 24px rgba(140, 91, 61, 0.25);
+        color: var(--pp-coffee-dark);
         text-decoration: none;
-        transform: translateY(-1px);
+        transform: translateY(-2px);
     }
 
     &:active {
         transform: translateY(0);
-        box-shadow: 0 2px 6px rgba(187, 90, 58, 0.25);
+        box-shadow: 0 4px 8px rgba(140, 91, 61, 0.15);
     }
 
     &:focus {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(187, 90, 58, 0.3);
+        box-shadow: 0 0 0 3px rgba(140, 91, 61, 0.25);
     }
 }
 

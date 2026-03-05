@@ -40,9 +40,10 @@
                         </div>
                     @endif
                     
-                    @if(auth()->user()->correo_verificado_en)
+                    @if(auth()->user()->correo_verificado)
                         <div class="perfil-badge-verificado" title="Correo verificado">
-                            ✓
+                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                            <span class="visually-hidden">Correo verificado</span>
                         </div>
                     @endif
                 </div>
@@ -51,15 +52,15 @@
                     <h2>{{ auth()->user()->nombres }} {{ auth()->user()->apellidos }}</h2>
 
                     @if(auth()->user()->id_google || auth()->user()->id_facebook)
-                        <div class="perfil-oauth-badges">
+                        <div class="perfil-user-oauth">
                             @if(auth()->user()->id_google)
-                                <span class="perfil-oauth-badge">
+                                <span class="perfil-oauth-badge perfil-oauth-badge--standalone">
                                     <img src="https://www.google.com/favicon.ico" alt="Google">
                                     Google
                                 </span>
                             @endif
                             @if(auth()->user()->id_facebook)
-                                <span class="perfil-oauth-badge">
+                                <span class="perfil-oauth-badge perfil-oauth-badge--standalone">
                                     <img src="https://www.facebook.com/favicon.ico" alt="Facebook">
                                     Facebook
                                 </span>
@@ -69,52 +70,54 @@
                 </div>
             </div>
 
-            {{-- Datos en cajitas (formato horizontal: Título: Valor) --}}
-            <div class="perfil-data-grid">
-                {{-- Correo Electrónico --}}
-                <div class="perfil-data-box perfil-data-box--horizontal">
-                    <span class="perfil-data-box__label">Correo Electrónico:</span>
-                    <span class="perfil-data-box__value">{{ auth()->user()->correo_electronico }}</span>
-                </div>
+            <div class="perfil-form-panel">
+                <header class="perfil-form-panel__header">
+                    <!-- <p class="perfil-form-panel__eyebrow">Tu información</p> -->
+                    <h3 class="perfil-form-panel__title">Tu información</h3>
+                    <p class="perfil-form-panel__subtitle">Solo tú puedes ver esta información personal.</p>
+                </header>
 
-                {{-- Teléfono --}}
-                <div class="perfil-data-box perfil-data-box--horizontal">
-                    <span class="perfil-data-box__label">Teléfono:</span>
-                    <span class="perfil-data-box__value">
-                        @if(auth()->user()->telefono)
-                            {{ auth()->user()->telefono }}
-                        @else
-                            <span class="perfil-data-empty">No especificado</span>
-                        @endif
-                    </span>
-                </div>
+                <div class="perfil-form-fields">
+                    <div class="perfil-form-field">
+                        <span class="perfil-form-label">Correo electrónico</span>
+                        <span class="perfil-form-value">{{ auth()->user()->correo_electronico }}</span>
+                    </div>
 
-                {{-- Correo Verificado --}}
-                <div class="perfil-data-box perfil-data-box--horizontal">
-                    <span class="perfil-data-box__label">Correo Verificado:</span>
-                    <span class="perfil-data-box__value">
-                        @if(auth()->user()->correo_verificado_en)
-                            <span style="color: var(--pp-success); font-weight: 600;">Verificado</span>
-                        @else
-                            <span class="perfil-data-empty">No verificado</span>
-                        @endif
-                    </span>
-                </div>
+                    <div class="perfil-form-field">
+                        <span class="perfil-form-label">Teléfono</span>
+                        <span class="perfil-form-value">
+                            @if(auth()->user()->telefono)
+                                {{ auth()->user()->telefono }}
+                            @else
+                                <span class="perfil-data-empty">No especificado</span>
+                            @endif
+                        </span>
+                    </div>
 
-                {{-- Miembro desde --}}
-                <div class="perfil-data-box perfil-data-box--horizontal">
-                    <span class="perfil-data-box__label">Miembro desde:</span>
-                    <span class="perfil-data-box__value">{{ auth()->user()->fecha_registro->format('d/m/Y') }}</span>
+                    <div class="perfil-form-field">
+                        <span class="perfil-form-label">Acceso</span>
+                        <span class="perfil-form-value perfil-form-value--badge">
+                            <span class="perfil-access-badge-icon">
+                                @if(auth()->user()->id_google)
+                                    <img src="https://www.google.com/favicon.ico" alt="Google">
+                                @elseif(auth()->user()->id_facebook)
+                                    <img src="https://www.facebook.com/favicon.ico" alt="Facebook">
+                                @else
+                                    {{ auth()->user()->proveedor->etiqueta() }}
+                                @endif
+                            </span>
+                            <span>{{ auth()->user()->proveedor->etiqueta() }}</span>
+                        </span>
+                    </div>
+
+                    @if(auth()->user()->biografia)
+                        <div class="perfil-form-field perfil-form-field--full">
+                            <span class="perfil-form-label">Biografía</span>
+                            <span class="perfil-form-value perfil-form-value--paragraph">{{ auth()->user()->biografia }}</span>
+                        </div>
+                    @endif
                 </div>
             </div>
-
-            {{-- Biografía (si existe, en caja aparte más grande) --}}
-            @if(auth()->user()->biografia)
-                <div class="perfil-bio-box">
-                    <div class="perfil-bio-box__label">Cuéntanos un poco sobre ti:</div>
-                    <div class="perfil-bio-box__value">{{ auth()->user()->biografia }}</div>
-                </div>
-            @endif
 
             {{-- Botones de acción --}}
             <div class="perfil-actions">
@@ -226,27 +229,51 @@
                         <strong>¡Atención!</strong> Esta acción eliminará permanentemente tu cuenta y todos tus datos.
                     </div>
 
+                    {{-- Campo de contraseña: solo para usuarios con cuenta local --}}
+                    @if(Auth::user()->proveedor === 'local')
                     <div class="mb-3">
-                        <label for="contraseña_confirmacion" class="form-label">Confirma tu contraseña</label>
+                        <label for="contraseña_confirmacion" class="form-label">
+                            Confirma tu contraseña
+                            <span class="text-danger" aria-hidden="true">*</span>
+                            <span class="visually-hidden">Campo obligatorio</span>
+                        </label>
                         <input 
                             type="password" 
-                            class="form-control" 
+                            class="form-control @error('password') is-invalid @enderror" 
                             id="contraseña_confirmacion" 
                             name="password"
                             required>
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
+                    @else
+                    {{-- Usuarios OAuth: informar que no necesitan contraseña --}}
+                    <div class="perfil-alert perfil-alert--info mb-3">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;vertical-align:middle;">
+                            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        Tu cuenta está vinculada con <strong>{{ ucfirst(Auth::user()->proveedor->value) }}</strong>.
+                        No se requiere contraseña para continuar.
+                    </div>
+                    @endif
 
                     <div class="mb-3">
                         <label for="confirmacion_texto" class="form-label">
                             Escribe <strong>ELIMINAR</strong> para confirmar
+                            <span class="text-danger" aria-hidden="true">*</span>
+                            <span class="visually-hidden">Campo obligatorio</span>
                         </label>
                         <input 
                             type="text" 
-                            class="form-control" 
+                            class="form-control @error('confirmacion') is-invalid @enderror" 
                             id="confirmacion_texto" 
                             name="confirmacion"
                             required
                             placeholder="ELIMINAR">
+                        @error('confirmacion')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
                 <div class="modal-footer">

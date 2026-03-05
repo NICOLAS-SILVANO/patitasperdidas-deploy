@@ -38,7 +38,10 @@
                         <h3>3.1 Cookies Estrictamente Necesarias (Técnicas)</h3>
                         <div class="cookie-category cookie-category--essential">
                             <p>
-                                <strong>⚠️ Estas cookies son esenciales y no pueden ser desactivadas.</strong>
+                                <strong>
+                                    <i class="bi bi-exclamation-triangle-fill text-warning me-2" aria-hidden="true"></i>
+                                    Estas cookies son esenciales y no pueden ser desactivadas.
+                                </strong>
                             </p>
                             <p>
                                 Son necesarias para el funcionamiento básico del sitio web y permiten funciones 
@@ -79,7 +82,10 @@
                         <h3>3.2 Cookies Funcionales</h3>
                         <div class="cookie-category cookie-category--functional">
                             <p>
-                                <strong>✓ Estas cookies mejoran la funcionalidad del sitio.</strong>
+                                <strong>
+                                    <i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>
+                                    Estas cookies mejoran la funcionalidad del sitio.
+                                </strong>
                             </p>
                             <p>
                                 Permiten que el sitio web recuerde sus elecciones (como su nombre de usuario, 
@@ -244,7 +250,10 @@
                         <h3>3.6 Cookies de Pasarelas de Pago y Transacciones</h3>
                         <div class="cookie-category cookie-category--essential">
                             <p>
-                                <strong>⚠️ Estas cookies son necesarias para procesar pagos de forma segura.</strong>
+                                <strong>
+                                    <i class="bi bi-exclamation-triangle-fill text-warning me-2" aria-hidden="true"></i>
+                                    Estas cookies son necesarias para procesar pagos de forma segura.
+                                </strong>
                             </p>
                             <p>
                                 Cuando realiza donaciones, ofrece recompensas o compra productos/servicios, los 
@@ -379,11 +388,11 @@
                             Si decide desactivar las cookies, algunas funciones del sitio pueden no estar disponibles:
                         </p>
                         <ul class="consequences-list">
-                            <li>❌ No podrá mantener su sesión de usuario activa</li>
-                            <li>❌ Deberá iniciar sesión cada vez que visite el sitio</li>
-                            <li>❌ Es posible que no se guarden sus preferencias de búsqueda y visualización</li>
-                            <li>❌ La funcionalidad de "Recordarme" no estará disponible</li>
-                            <li>❌ Algunas características de personalización no funcionarán correctamente</li>
+                            <li><i class="bi bi-x-octagon-fill text-danger me-2" aria-hidden="true"></i>No podrá mantener su sesión de usuario activa</li>
+                            <li><i class="bi bi-x-octagon-fill text-danger me-2" aria-hidden="true"></i>Deberá iniciar sesión cada vez que visite el sitio</li>
+                            <li><i class="bi bi-x-octagon-fill text-danger me-2" aria-hidden="true"></i>Es posible que no se guarden sus preferencias de búsqueda y visualización</li>
+                            <li><i class="bi bi-x-octagon-fill text-danger me-2" aria-hidden="true"></i>La funcionalidad de "Recordarme" no estará disponible</li>
+                            <li><i class="bi bi-x-octagon-fill text-danger me-2" aria-hidden="true"></i>Algunas características de personalización no funcionarán correctamente</li>
                         </ul>
                         <p>
                             <strong>Las cookies técnicas no pueden desactivarse</strong> ya que son esenciales para 

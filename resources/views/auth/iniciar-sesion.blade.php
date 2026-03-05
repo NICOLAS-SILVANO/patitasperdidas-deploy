@@ -36,7 +36,11 @@
                         @csrf
 
                         <div class="mb-4">
-                            <label for="correo_electronico" class="form-label">Correo electrónico</label>
+                            <label for="correo_electronico" class="form-label">
+                                Correo electrónico
+                                <span class="text-danger" aria-hidden="true">*</span>
+                                <span class="visually-hidden">Campo obligatorio</span>
+                            </label>
                             <input id="correo_electronico" type="email" class="form-control @error('correo_electronico') is-invalid @enderror" name="correo_electronico" value="{{ old('correo_electronico') }}" required autocomplete="email" autofocus>
                             @error('correo_electronico')
                                 <span class="invalid-feedback" role="alert">
@@ -46,7 +50,11 @@
                         </div>
 
                         <div class="mb-4">
-                            <label for="password" class="form-label">Contraseña</label>
+                            <label for="password" class="form-label">
+                                Contraseña
+                                <span class="text-danger" aria-hidden="true">*</span>
+                                <span class="visually-hidden">Campo obligatorio</span>
+                            </label>
                             <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
                             @error('password')
                                 <span class="invalid-feedback" role="alert">

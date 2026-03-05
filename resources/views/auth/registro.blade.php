@@ -52,12 +52,12 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label for="telefono" class="form-label">Teléfono</label>
-                                <input id="telefono" type="tel" class="form-control @error('telefono') is-invalid @enderror" name="telefono" value="{{ old('telefono') }}" maxlength="15" pattern="[0-9]{10,15}" autocomplete="tel">
+                                <label for="telefono" class="form-label">Teléfono <span class="text-danger">*</span></label>
+                                <input id="telefono" type="tel" class="form-control @error('telefono') is-invalid @enderror" name="telefono" value="{{ old('telefono') }}" maxlength="20" pattern="[0-9]{10,15}" autocomplete="tel" required>
                                 @error('telefono')
                                     <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
                                 @enderror
-                                <small class="text-muted">10 a 15 dígitos (opcional)</small>
+                                <small class="text-muted">10 a 15 dígitos</small>
                             </div>
                             <div class="col-md-6">
                                 <label for="correo_electronico" class="form-label">Correo electrónico <span class="text-danger">*</span></label>

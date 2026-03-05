@@ -129,22 +129,22 @@
                         <h3>3.1 Finalidades Primarias (Necesarias para el Servicio)</h3>
                         <p>Sus datos personales serán utilizados para las siguientes finalidades necesarias:</p>
                         <ul>
-                            <li>✓ Crear y administrar su cuenta de usuario</li>
-                            <li>✓ Permitir la publicación de reportes de mascotas perdidas</li>
-                            <li>✓ Facilitar la búsqueda de mascotas mediante geolocalización</li>
-                            <li>✓ Registrar avistamientos de mascotas</li>
-                            <li>✓ Facilitar la comunicación entre usuarios</li>
-                            <li>✓ Enviar notificaciones sobre reportes relevantes</li>
-                            <li>✓ Proporcionar soporte técnico</li>
-                            <li>✓ Cumplir con obligaciones legales</li>
-                            <li>✓ Garantizar la seguridad de la plataforma</li>
-                            <li>✓ Procesar donaciones, recompensas y transacciones comerciales</li>
-                            <li>✓ Verificar identidad de usuarios y empresas</li>
-                            <li>✓ Prevenir fraude y lavado de dinero (KYC/AML)</li>
-                            <li>✓ Emitir facturas fiscales (CFDI)</li>
-                            <li>✓ Gestionar pagos, reembolsos y disputas</li>
-                            <li>✓ Administrar perfiles de empresa y marketplace</li>
-                            <li>✓ Calcular y retener comisiones de la plataforma</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Crear y administrar su cuenta de usuario</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Permitir la publicación de reportes de mascotas perdidas</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Facilitar la búsqueda de mascotas mediante geolocalización</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Registrar avistamientos de mascotas</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Facilitar la comunicación entre usuarios</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Enviar notificaciones sobre reportes relevantes</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Proporcionar soporte técnico</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Cumplir con obligaciones legales</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Garantizar la seguridad de la plataforma</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Procesar donaciones, recompensas y transacciones comerciales</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Verificar identidad de usuarios y empresas</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Prevenir fraude y lavado de dinero (KYC/AML)</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Emitir facturas fiscales (CFDI)</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Gestionar pagos, reembolsos y disputas</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Administrar perfiles de empresa y marketplace</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Calcular y retener comisiones de la plataforma</li>
                         </ul>
                         <p class="notice-box">
                             <strong>Importante:</strong> El tratamiento de datos para estas finalidades es necesario 

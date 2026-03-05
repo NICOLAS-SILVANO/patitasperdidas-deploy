@@ -253,11 +253,11 @@
                             PatitasPerdidas:
                         </p>
                         <ul>
-                            <li>✓ Garantiza encriptación SSL/TLS en todas las transacciones</li>
-                            <li>✓ NO almacena números completos de tarjeta ni códigos CVV</li>
-                            <li>✓ Implementa medidas antifraude y autenticación 3D Secure</li>
-                            <li>✗ NO se responsabiliza por errores de procesadores terceros</li>
-                            <li>✗ NO se responsabiliza por cargos no reconocidos (dirigirse al banco emisor)</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Garantiza encriptación SSL/TLS en todas las transacciones</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>NO almacena números completos de tarjeta ni códigos CVV</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Implementa medidas antifraude y autenticación 3D Secure</li>
+                            <li><i class="bi bi-x-octagon-fill text-danger me-2" aria-hidden="true"></i>NO se responsabiliza por errores de procesadores terceros</li>
+                            <li><i class="bi bi-x-octagon-fill text-danger me-2" aria-hidden="true"></i>NO se responsabiliza por cargos no reconocidos (dirigirse al banco emisor)</li>
                         </ul>
 
                         <h3>7.5 Comisiones y Retención de Fondos</h3>

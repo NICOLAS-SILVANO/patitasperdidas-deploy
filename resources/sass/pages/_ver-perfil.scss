@@ -101,6 +101,138 @@ Archivo: resources/views/perfil/ver.blade.php
     color: var(--pp-heading);
 }
 
+.perfil-user-oauth {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.perfil-form-panel {
+    margin-top: 2rem;
+    background: var(--surface-elevated);
+    border-radius: 24px;
+    border: 1px solid var(--pp-border);
+    padding: 2rem;
+    box-shadow: 0 25px 50px var(--shadow-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.perfil-form-panel__header {
+    text-align: left;
+}
+
+.perfil-form-panel__eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--pp-text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.perfil-form-panel__title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--pp-heading);
+    margin: 0 0 0.35rem;
+}
+
+.perfil-form-panel__subtitle {
+    color: var(--pp-text-secondary);
+    margin: 0;
+}
+
+.perfil-form-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+}
+
+.perfil-form-field {
+    background: var(--pp-cream);
+    border: 1px solid var(--pp-border);
+    border-radius: 18px;
+    padding: 1.1rem 1.4rem;
+    box-shadow: 0 12px 30px var(--shadow-soft);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    min-height: 120px;
+}
+
+.perfil-form-field--full {
+    grid-column: 1 / -1;
+}
+
+.perfil-form-field:hover {
+    border-color: var(--pp-coffee-base);
+    box-shadow: 0 18px 35px rgba(140, 91, 61, 0.18);
+    transform: translateY(-2px);
+}
+
+.perfil-form-label {
+    font-weight: 600;
+    color: var(--pp-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.8rem;
+    margin-bottom: 0.35rem;
+    display: block;
+}
+
+.perfil-form-value {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--pp-heading);
+}
+
+.perfil-form-value--paragraph {
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--pp-text);
+}
+
+.perfil-form-value--badge {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.perfil-access-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    background: var(--pp-coffee-base);
+    color: #fff;
+    font-weight: 600;
+    text-transform: capitalize;
+    font-size: 0.9rem;
+}
+
+.perfil-access-badge-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--pp-cream);
+    border: 1px solid var(--pp-border);
+    padding: 0.25rem;
+
+    img {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.perfil-access-note {
+    font-size: 0.85rem;
+    color: var(--pp-text-secondary);
+}
+
 /* Badges de tipo de usuario */
 .perfil-badge {
     display: inline-flex;
@@ -257,26 +389,18 @@ Archivo: resources/views/perfil/ver.blade.php
     text-decoration: none;
 }
 
-.perfil-btn--warning {
-    background: var(--pp-clay); /* #d89263 - Arcilla (advertencia) */
-}
-
-.perfil-btn--warning:hover {
-    background: var(--pp-honey); /* #e7b478 - Miel (hover unificado) */
-    box-shadow: 0 8px 16px rgba(216, 146, 99, 0.3);
-    color: var(--pp-coffee-dark); /* #2f1c12 - Texto oscuro para contraste */
-}
-
+.perfil-btn--warning,
 .perfil-btn--danger {
-    background: var(--pp-terracotta); /* #bb5a3a - Terracota (peligro) */
-    border: 2px solid var(--pp-terracotta);
+    background: var(--pp-coffee-base);
+    border: 2px solid var(--pp-coffee-base);
 }
 
+.perfil-btn--warning:hover,
 .perfil-btn--danger:hover {
-    background: var(--pp-honey); /* #e7b478 - Miel (hover unificado) */
+    background: var(--pp-honey);
     border-color: var(--pp-honey);
     box-shadow: 0 8px 16px rgba(231, 180, 120, 0.3);
-    color: var(--pp-coffee-dark); /* #2f1c12 - Texto oscuro para contraste */
+    color: var(--pp-coffee-dark);
 }
 
 .perfil-actions {
@@ -286,6 +410,8 @@ Archivo: resources/views/perfil/ver.blade.php
     padding-top: 1.5rem;
     border-top: 1px solid var(--border-soft);
     flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
 }
 
 /* Zona de peligro */
@@ -296,10 +422,12 @@ Archivo: resources/views/perfil/ver.blade.php
     box-shadow: 0 25px 50px var(--shadow-strong);
     border: 2px solid var(--pp-error);
     margin-top: 2rem;
+    text-align: center;
 }
 
 .perfil-danger-zone__header {
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 1.5rem;
@@ -316,6 +444,7 @@ Archivo: resources/views/perfil/ver.blade.php
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 2rem;
+    justify-items: center;
 }
 
 .perfil-danger-item h4 {
@@ -329,6 +458,11 @@ Archivo: resources/views/perfil/ver.blade.php
     font-size: 0.88rem;
     color: var(--text-muted);
     margin: 0 0 1rem;
+    max-width: 320px;
+}
+
+.perfil-danger-item {
+    text-align: center;
 }
 
 /* Alertas - Colores sólidos de la paleta */
@@ -437,5 +571,9 @@ Archivo: resources/views/perfil/ver.blade.php
     
     .perfil-card {
         padding: 2rem 1.5rem;
+    }
+
+    .perfil-form-panel {
+        padding: 1.75rem 1.5rem;
     }
 }
