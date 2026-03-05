@@ -5,17 +5,15 @@ namespace App\Enums;
 enum EstadoReporte: string
 {
     case Activo = 'activo';
-    case Resuelto = 'resuelto';
+    case Encontrado = 'encontrado';
     case Cerrado = 'cerrado';
-    case Cancelado = 'cancelado';
 
     public function etiqueta(): string
     {
         return match ($this) {
             self::Activo => 'Buscando Activamente',
-            self::Resuelto => 'Encontrada',
+            self::Encontrado => '¡Encontrada!',
             self::Cerrado => 'Caso Cerrado',
-            self::Cancelado => 'Cancelado',
         };
     }
 
@@ -23,9 +21,13 @@ enum EstadoReporte: string
     {
         return match ($this) {
             self::Activo => 'yellow',
-            self::Resuelto => 'green',
+            self::Encontrado => 'green',
             self::Cerrado => 'gray',
-            self::Cancelado => 'gray',
         };
+    }
+
+    public function estaActivo(): bool
+    {
+        return $this === self::Activo;
     }
 }

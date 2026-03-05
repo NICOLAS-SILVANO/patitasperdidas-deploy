@@ -12,8 +12,7 @@ class ReporteController extends Controller
     public function index()
     {
         $reportes = ReportePerdida::with(['mascota', 'fotos', 'usuario'])
-            ->where('es_publico', true)
-            ->where('estado_reporte', 'activo')
+            ->where('estado', 'activo')
             ->latest('fecha_perdida')
             ->paginate(12);
 
@@ -25,11 +24,7 @@ class ReporteController extends Controller
      */
     public function show(ReportePerdida $reporte)
     {
-        // Verificar que el reporte es público
-        if (! $reporte->es_publico) {
-            abort(403, 'Este reporte no es público');
-        }
-
+        // Reporte siempre es público en v2
         $reporte->load(['mascota', 'fotos', 'usuario', 'avistamientos']);
 
         return view('reportes.show', compact('reporte'));

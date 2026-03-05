@@ -13,7 +13,7 @@ class FotoReportePerdida extends Model
     /**
      * Nombre de la tabla
      */
-    protected $table = 'fotos_reportes_perdidas';
+    protected $table = 'fotos_reportes_perdidos';
 
     /**
      * Indica si el modelo debe registrar timestamps.
@@ -25,9 +25,10 @@ class FotoReportePerdida extends Model
      * Atributos asignables en masa
      */
     protected $fillable = [
-        'reporte_perdida_id',
-        'ruta_foto',
-        'descripcion_foto',
+        'reporte_id',
+        'url_foto',
+        'descripcion',
+        'orden',
     ];
 
     /**
@@ -37,15 +38,16 @@ class FotoReportePerdida extends Model
     {
         return [
             'created_at' => 'datetime',
+            'orden' => 'integer',
         ];
     }
 
     /**
      * Relación con Reporte de Pérdida
      */
-    public function reportePerdida(): BelongsTo
+    public function reporte(): BelongsTo
     {
-        return $this->belongsTo(ReportePerdida::class);
+        return $this->belongsTo(ReportePerdida::class, 'reporte_id');
     }
 
     /**

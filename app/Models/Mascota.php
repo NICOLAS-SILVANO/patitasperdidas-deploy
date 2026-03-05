@@ -59,7 +59,7 @@ class Mascota extends Model
             'especie' => EspecieMascota::class,
             'sexo' => SexoMascota::class,
             'edad' => EdadMascota::class,
-            'tamaño' => TamanoMascota::class,
+            'tamanio' => TamanoMascota::class,
         ];
     }
 
@@ -68,7 +68,7 @@ class Mascota extends Model
      */
     public function usuario(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'usuario_id', 'id_usuario');
+        return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 
     /**
@@ -85,7 +85,7 @@ class Mascota extends Model
     public function reporteActivo(): ?ReportePerdida
     {
         return $this->reportesPerdidas()
-            ->where('estado_reporte', 'activo')
+            ->where('estado', 'activo')
             ->latest()
             ->first();
     }

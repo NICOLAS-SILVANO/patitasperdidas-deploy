@@ -17,7 +17,7 @@ class MascotaController extends Controller
      */
     public function index()
     {
-        $mascotas = Mascota::where('usuario_id', Auth::user()->id_usuario)
+        $mascotas = Mascota::where('usuario_id', Auth::user()->id)
             ->latest()
             ->get();
 
@@ -51,7 +51,7 @@ class MascotaController extends Controller
         ]);
 
         // Agregar el ID del usuario autenticado y estado inicial
-        $validated['usuario_id'] = Auth::user()->id_usuario;
+        $validated['usuario_id'] = Auth::user()->id;
         $validated['estado_actual'] = 'registrada';
 
         // Procesar la foto si se subió
@@ -85,7 +85,7 @@ class MascotaController extends Controller
     public function show(Mascota $mascota)
     {
         // Verificar que la mascota pertenece al usuario
-        if ($mascota->usuario_id !== Auth::user()->id_usuario) {
+        if ($mascota->usuario_id !== Auth::user()->id) {
             abort(403, 'No autorizado');
         }
 
@@ -98,7 +98,7 @@ class MascotaController extends Controller
     public function edit(Mascota $mascota)
     {
         // Verificar que la mascota pertenece al usuario
-        if ($mascota->usuario_id !== Auth::user()->id_usuario) {
+        if ($mascota->usuario_id !== Auth::user()->id) {
             abort(403, 'No autorizado');
         }
 
@@ -111,19 +111,19 @@ class MascotaController extends Controller
     public function update(Request $request, Mascota $mascota)
     {
         // Verificar que la mascota pertenece al usuario
-        if ($mascota->usuario_id !== Auth::user()->id_usuario) {
+        if ($mascota->usuario_id !== Auth::user()->id) {
             abort(403, 'No autorizado');
         }
 
         $validated = $request->validate([
             'nombre' => 'required|string|max:100',
-            'especie' => 'required|in:perro,gato,otro',
+            'especie' => 'required|in:perro,gato,ave,conejo,reptil,roedor,otro',
             'raza' => 'nullable|string|max:100',
             'color_primario' => 'required|string|max:50',
             'color_secundario' => 'nullable|string|max:50',
             'sexo' => 'required|in:macho,hembra,desconocido',
             'edad' => 'nullable|in:cachorro,joven,adulto,senior',
-            'tamaño' => 'nullable|in:pequeno,mediano,grande',
+            'tamanio' => 'nullable|in:muy_pequenio,pequenio,mediano,grande,muy_grande',
             'descripcion' => 'nullable|string|max:1000',
             'foto_principal' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
@@ -160,7 +160,7 @@ class MascotaController extends Controller
     public function destroy(Mascota $mascota)
     {
         // Verificar que la mascota pertenece al usuario
-        if ($mascota->usuario_id !== Auth::user()->id_usuario) {
+        if ($mascota->usuario_id !== Auth::user()->id) {
             abort(403, 'No autorizado');
         }
 
@@ -181,7 +181,7 @@ class MascotaController extends Controller
     public function formularioReportePerdida(Mascota $mascota)
     {
         // Verificar que la mascota pertenece al usuario
-        if ($mascota->usuario_id !== Auth::user()->id_usuario) {
+        if ($mascota->usuario_id !== Auth::user()->id) {
             abort(403, 'No autorizado');
         }
 
@@ -200,7 +200,7 @@ class MascotaController extends Controller
     public function procesarReportePerdida(Request $request, Mascota $mascota)
     {
         // Verificar que la mascota pertenece al usuario
-        if ($mascota->usuario_id !== Auth::user()->id_usuario) {
+        if ($mascota->usuario_id !== Auth::user()->id) {
             abort(403, 'No autorizado');
         }
 
@@ -209,13 +209,12 @@ class MascotaController extends Controller
             'ultima_ubicacion_vista' => 'required|string|max:255',
             'latitud' => 'required|numeric|between:-90,90',
             'longitud' => 'required|numeric|between:-180,180',
-            'ciudad' => 'required|string|max:100',
-            'estado' => 'required|string|max:100',
+            'ciudad' => 'nullable|string|max:100',
+            'estado_provincia' => 'nullable|string|max:100',
             'fecha_perdida' => 'required|date|before_or_equal:today',
-            'telefono_contacto_emergencia' => 'required|string|max:20',
-            'email_contacto_emergencia' => 'required|email|max:255',
+            'contacto_telefono' => 'required|string|max:20',
+            'contacto_correo' => 'required|email|max:255',
             'recompensa' => 'nullable|numeric|min:0',
-            'metodo_pago_recompensa' => 'nullable|string|max:500',
             'fotos' => 'nullable|array|max:5',
             'fotos.*' => 'image|mimes:jpeg,jpg,png|max:5120',
         ]);
@@ -223,21 +222,16 @@ class MascotaController extends Controller
         // Crear el reporte de pérdida
         $reporte = ReportePerdida::create([
             'mascota_id' => $mascota->id,
-            'usuario_id' => Auth::user()->id_usuario,
-            'descripcion_momento' => $validated['descripcion_momento'],
+            'reportado_por' => Auth::user()->id,
+            'descripcion_zona' => $validated['descripcion_momento'],
             'ultima_ubicacion_vista' => $validated['ultima_ubicacion_vista'],
             'latitud' => $validated['latitud'],
             'longitud' => $validated['longitud'],
-            'ciudad' => $validated['ciudad'],
-            'estado' => $validated['estado'],
             'fecha_perdida' => $validated['fecha_perdida'],
-            'telefono_contacto_emergencia' => $validated['telefono_contacto_emergencia'],
-            'email_contacto_emergencia' => $validated['email_contacto_emergencia'],
-            'ofrece_recompensa' => ($validated['recompensa'] ?? 0) > 0,
-            'monto_recompensa' => $validated['recompensa'] ?? 0,
-            'metodo_pago_recompensa' => $validated['metodo_pago_recompensa'] ?? null,
-            'es_publico' => true,
-            'estado_reporte' => 'activo',
+            'contacto_telefono' => $validated['contacto_telefono'],
+            'contacto_correo' => $validated['contacto_correo'],
+            'recompensa' => $validated['recompensa'] ?? 0,
+            'estado' => 'activo',
         ]);
 
         // Marcar la mascota como perdida
@@ -246,16 +240,13 @@ class MascotaController extends Controller
         // Procesar y guardar fotos adicionales si existen
         if ($request->hasFile('fotos')) {
             foreach ($request->file('fotos') as $index => $foto) {
-                // Generar nombre único para la foto
                 $nombreArchivo = 'reporte_'.$reporte->id.'_foto_'.($index + 1).'_'.time().'.'.$foto->getClientOriginalExtension();
-
-                // Guardar la foto en storage/app/public/reportes
                 $rutaFoto = $foto->storeAs('reportes', $nombreArchivo, 'public');
 
-                // Crear registro en la tabla fotos_reportes_perdidas
                 $reporte->fotos()->create([
-                    'ruta_foto' => $rutaFoto,
-                    'descripcion_foto' => 'Foto adicional '.($index + 1).' del reporte',
+                    'url_foto' => $rutaFoto,
+                    'descripcion' => 'Foto adicional '.($index + 1).' del reporte',
+                    'orden' => $index + 1,
                 ]);
             }
         }
@@ -270,7 +261,7 @@ class MascotaController extends Controller
     public function marcarRecuperada(Mascota $mascota)
     {
         // Verificar que la mascota pertenece al usuario
-        if ($mascota->usuario_id !== Auth::user()->id_usuario) {
+        if ($mascota->usuario_id !== Auth::user()->id) {
             abort(403, 'No autorizado');
         }
 
@@ -287,7 +278,7 @@ class MascotaController extends Controller
         $reporteActivo = $mascota->reporteActivo();
         if ($reporteActivo) {
             $reporteActivo->update([
-                'estado_reporte' => 'resuelto',
+                'estado' => 'encontrado',
                 'fecha_resolucion' => now(),
                 'descripcion_resolucion' => 'Mascota recuperada por su dueño',
             ]);

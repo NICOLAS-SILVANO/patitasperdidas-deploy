@@ -19,18 +19,24 @@ class Avistamiento extends Model
      * Atributos asignables en masa
      */
     protected $fillable = [
-        'reporte_perdida_id',
-        'usuario_id',
+        'reporte_id',
+        'reportado_por',
         'nombre_reportante',
         'telefono_reportante',
+        'correo_reportante',
         'fecha_avistamiento',
         'hora_aproximada',
-        'ubicacion_avistamiento',
+        'ubicacion_id',
+        'descripcion_lugar',
         'latitud',
         'longitud',
-        'descripcion_avistamiento',
+        'condicion_observada',
+        'estaba_sola',
+        'tenia_collar',
+        'notas_adicionales',
         'foto_avistamiento',
         'verificado',
+        'verificado_por',
     ];
 
     /**
@@ -40,9 +46,10 @@ class Avistamiento extends Model
     {
         return [
             'fecha_avistamiento' => 'date',
-            'hora_aproximada' => 'datetime:H:i',
-            'latitud' => 'float',
-            'longitud' => 'float',
+            'latitud' => 'decimal:7',
+            'longitud' => 'decimal:7',
+            'estaba_sola' => 'boolean',
+            'tenia_collar' => 'boolean',
             'verificado' => 'boolean',
         ];
     }
@@ -50,18 +57,26 @@ class Avistamiento extends Model
     /**
      * Relación con Reporte de Pérdida
      */
-    public function reportePerdida(): BelongsTo
+    public function reporte(): BelongsTo
     {
-        return $this->belongsTo(ReportePerdida::class);
+        return $this->belongsTo(ReportePerdida::class, 'reporte_id');
     }
 
     /**
      * Relación con Usuario (quien reporta el avistamiento)
      * Puede ser null si reporta alguien sin cuenta
      */
-    public function usuario(): BelongsTo
+    public function reportadoPor(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'usuario_id', 'id_usuario');
+        return $this->belongsTo(Usuario::class, 'reportado_por');
+    }
+
+    /**
+     * Relación con Ubicación
+     */
+    public function ubicacion(): BelongsTo
+    {
+        return $this->belongsTo(Ubicacion::class, 'ubicacion_id');
     }
 
     /**
