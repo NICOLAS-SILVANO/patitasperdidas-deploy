@@ -32,25 +32,44 @@
                         @csrf
                         @method('PUT')
 
-                        {{-- Foto actual (si existe) --}}
+                        {{-- Galería de fotos actual --}}
                         <div class="mb-4">
-                            <label class="form-label text-center d-block">Foto de tu mascota</label>
-                            <div class="d-flex flex-column align-items-center gap-3 mb-3">
-                                <img id="fotoPreview" 
-                                     src="{{ $mascota->foto_url }}" 
-                                     alt="Vista previa"
-                                     class="rounded"
-                                     style="width: 100%; max-width: 400px; height: 200px; object-fit: cover; border: 4px solid var(--pp-primary);">
-                            </div>
-                            <input 
-                                type="file" 
-                                class="form-control @error('foto_principal') is-invalid @enderror" 
-                                id="foto_principal" 
-                                name="foto_principal"
+                            <label class="form-label">Fotos de la mascota</label>
+
+                            @if($mascota->fotos->isNotEmpty())
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    @foreach($mascota->fotos as $foto)
+                                        <div class="position-relative">
+                                            <img src="{{ Storage::url($foto->url_foto) }}"
+                                                 alt="Foto {{ $loop->iteration }}"
+                                                 class="rounded"
+                                                 style="width: 100px; height: 90px; object-fit: cover; border: 3px solid {{ $foto->es_principal ? 'var(--pp-primary)' : '#ddd' }};">
+                                            @if($foto->es_principal)
+                                                <span class="position-absolute top-0 start-0 badge"
+                                                      style="background:var(--pp-primary);font-size:0.6rem;border-radius:0 0 6px 0;">
+                                                    Principal
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="text-muted small mb-2">Esta mascota aún no tiene fotos.</p>
+                            @endif
+
+                            {{-- Agregar más fotos (opcional) --}}
+                            <label for="fotos_nuevas" class="form-label small text-muted">Agregar más fotos (opcional)</label>
+                            <input
+                                type="file"
+                                class="form-control @error('fotos_nuevas.*') is-invalid @enderror"
+                                id="fotos_nuevas"
+                                name="fotos_nuevas[]"
                                 accept="image/jpeg,image/png,image/webp"
-                                onchange="previewImage(this)">
-                            <small class="text-muted">Dejar vacío para mantener la foto actual. JPG, PNG o WEBP. Máximo 5MB</small>
-                            @error('foto_principal')
+                                multiple
+                                onchange="previewNuevasFotos(this)">
+                            <small class="text-muted">JPG, PNG o WEBP. Máximo 5MB por foto.</small>
+                            <div id="nuevasPreviewContainer" class="d-flex flex-wrap gap-2 mt-2"></div>
+                            @error('fotos_nuevas.*')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
                         </div>
@@ -199,21 +218,6 @@
                             @enderror
                         </div>
 
-                        {{-- Descripción breve --}}
-                        <div class="mb-4">
-                            <label for="descripcion" class="form-label">Descripción breve</label>
-                            <textarea 
-                                class="form-control @error('descripcion') is-invalid @enderror" 
-                                id="descripcion" 
-                                name="descripcion" 
-                                rows="4"
-                                maxlength="500">{{ old('descripcion', $mascota->descripcion) }}</textarea>
-                            <small class="text-muted">Máximo 500 caracteres</small>
-                            @error('descripcion')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
                         {{-- Botones --}}
                         <div class="d-flex gap-2">
                             <a href="{{ route('mascotas.show', $mascota) }}" 
@@ -232,16 +236,22 @@
     </div>
 </div>
 
-{{-- Script para preview de imagen --}}
+{{-- Script para preview de nuevas fotos --}}
 <script>
-function previewImage(input) {
-    if (input.files && input.files[0]) {
+function previewNuevasFotos(input) {
+    const container = document.getElementById('nuevasPreviewContainer');
+    container.innerHTML = '';
+    Array.from(input.files).forEach(archivo => {
         const reader = new FileReader();
         reader.onload = function(e) {
-            document.getElementById('fotoPreview').src = e.target.result;
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.className = 'rounded';
+            img.style.cssText = 'width:100px;height:90px;object-fit:cover;border:2px solid #ccc;';
+            container.appendChild(img);
         };
-        reader.readAsDataURL(input.files[0]);
-    }
+        reader.readAsDataURL(archivo);
+    });
 }
 </script>
 @endsection

@@ -31,26 +31,36 @@
                     <form action="{{ route('mascotas.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
 
-                        {{-- Foto de la mascota --}}
+                        {{-- Fotos de la mascota (mínima 1) --}}
                         <div class="mb-4">
-                            <label class="form-label text-center d-block">Foto de tu mascota <span class="text-danger">*</span></label>
-                            <div class="d-flex flex-column align-items-center gap-3 mb-3">
-                                <img id="fotoPreview" 
-                                     src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200'%3E%3Crect fill='%23f6ede3' width='400' height='200'/%3E%3Cpath fill='%238c5b3d' d='M200 70c-11 0-20 9-20 20s9 20 20 20 20-9 20-20-9-20-20-20zm0 70c-27.6 0-50 22.4-50 50h100c0-27.6-22.4-50-50-50z'/%3E%3C/svg%3E" 
-                                     alt="Vista previa"
-                                     class="rounded"
-                                     style="width: 100%; max-width: 400px; height: 200px; object-fit: cover; border: 4px solid var(--pp-primary);">
+                            <label class="form-label">
+                                Fotos de tu mascota <span class="text-danger">*</span>
+                                <small class="text-muted fw-normal">(mínima 1)</small>
+                            </label>
+
+                            {{-- Área de preview --}}
+                            <div id="fotosPreviewContainer" class="d-flex flex-wrap gap-2 mb-3" style="min-height: 110px;">
+                                <div id="fotoPlaceholder" class="d-flex align-items-center justify-content-center rounded text-muted"
+                                     style="width: 100px; height: 100px; border: 2px dashed var(--pp-primary); font-size: 0.8rem; text-align: center;">
+                                    Sin fotos
+                                </div>
                             </div>
-                            <input 
-                                type="file" 
-                                class="form-control @error('foto_principal') is-invalid @enderror" 
-                                id="foto_principal" 
-                                name="foto_principal"
+
+                            <input
+                                type="file"
+                                class="form-control @error('fotos') is-invalid @enderror @error('fotos.*') is-invalid @enderror"
+                                id="fotos"
+                                name="fotos[]"
                                 accept="image/jpeg,image/png,image/webp"
+                                multiple
                                 required
-                                onchange="previewImage(this)">
-                            <small class="text-muted">JPG, PNG o WEBP. Máximo 5MB</small>
-                            @error('foto_principal')
+                                onchange="previewFotos(this)">
+                            <small class="text-muted">Selecciona al menos 1 foto. JPG, PNG o WEBP. Máximo 5MB por foto.</small>
+                            <div id="contadorFotos" class="mt-1" style="font-size: 0.85rem; color: var(--pp-coffee-mid);"></div>
+                            @error('fotos')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                            @error('fotos.*')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
                         </div>
@@ -86,6 +96,10 @@
                                 <option value="">Selecciona el tipo</option>
                                 <option value="perro" {{ old('especie') == 'perro' ? 'selected' : '' }}>Perro</option>
                                 <option value="gato" {{ old('especie') == 'gato' ? 'selected' : '' }}>Gato</option>
+                                <option value="ave" {{ old('especie') == 'ave' ? 'selected' : '' }}>Ave</option>
+                                <option value="conejo" {{ old('especie') == 'conejo' ? 'selected' : '' }}>Conejo</option>
+                                <option value="reptil" {{ old('especie') == 'reptil' ? 'selected' : '' }}>Reptil</option>
+                                <option value="roedor" {{ old('especie') == 'roedor' ? 'selected' : '' }}>Roedor</option>
                                 <option value="otro" {{ old('especie') == 'otro' ? 'selected' : '' }}>Otro</option>
                             </select>
                             @error('especie')
@@ -207,22 +221,6 @@
                         <input type="hidden" name="estado" value="perdida">
                         <input type="hidden" name="visible" value="0">
 
-                        {{-- Descripción breve --}}
-                        <div class="mb-4">
-                            <label for="descripcion" class="form-label">Descripción breve</label>
-                            <textarea 
-                                class="form-control @error('descripcion') is-invalid @enderror" 
-                                id="descripcion" 
-                                name="descripcion" 
-                                rows="4"
-                                maxlength="500"
-                                placeholder="Describe brevemente a tu mascota (personalidad, señas particulares...)">{{ old('descripcion') }}</textarea>
-                            <small class="text-muted">Máximo 500 caracteres</small>
-                            @error('descripcion')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
                         {{-- Botón de submit --}}
                         <button type="submit" class="auth-primary-btn w-100">
                             Registrar Mascota
@@ -236,14 +234,56 @@
 
 {{-- Scripts --}}
 <script>
-// Preview de imagen
-function previewImage(input) {
-    if (input.files && input.files[0]) {
+function previewFotos(input) {
+    const container = document.getElementById('fotosPreviewContainer');
+    const placeholder = document.getElementById('fotoPlaceholder');
+    const contador = document.getElementById('contadorFotos');
+
+    // Limpiar previews anteriores (excepto placeholder)
+    Array.from(container.querySelectorAll('.foto-preview-item')).forEach(el => el.remove());
+
+    const archivos = Array.from(input.files);
+    if (archivos.length === 0) {
+        placeholder.style.display = 'flex';
+        contador.textContent = '';
+        return;
+    }
+
+    placeholder.style.display = 'none';
+
+    archivos.forEach((archivo, idx) => {
         const reader = new FileReader();
         reader.onload = function(e) {
-            document.getElementById('fotoPreview').src = e.target.result;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'foto-preview-item position-relative';
+            wrapper.style.cssText = 'width:100px;height:100px;';
+
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.className = 'rounded';
+            img.style.cssText = 'width:100px;height:100px;object-fit:cover;border:3px solid ' + (idx === 0 ? 'var(--pp-primary)' : '#ccc') + ';';
+
+            if (idx === 0) {
+                const badge = document.createElement('span');
+                badge.className = 'position-absolute top-0 start-0 badge';
+                badge.style.cssText = 'background:var(--pp-primary);font-size:0.65rem;border-radius:0 0 6px 0;';
+                badge.textContent = 'Principal';
+                wrapper.appendChild(badge);
+            }
+
+            wrapper.appendChild(img);
+            container.appendChild(wrapper);
         };
-        reader.readAsDataURL(input.files[0]);
+        reader.readAsDataURL(archivo);
+    });
+
+    const faltan = Math.max(0, 1 - archivos.length);
+    if (faltan > 0) {
+        contador.style.color = 'var(--pp-terracotta)';
+        contador.textContent = archivos.length + ' foto(s) seleccionada(s). Faltan ' + faltan + ' para el mínimo requerido.';
+    } else {
+        contador.style.color = 'var(--pp-sage)';
+        contador.textContent = archivos.length + ' foto(s) seleccionada(s). ✓';
     }
 }
 </script>

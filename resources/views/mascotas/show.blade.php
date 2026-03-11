@@ -47,6 +47,22 @@
                             </div>
                         @endif
 
+                        {{-- Galería de fotos adicionales --}}
+                        @if($mascota->fotos->count() > 1)
+                            <div class="mb-4">
+                                <h5 class="mb-3" style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">Más fotos</h5>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach($mascota->fotos as $foto)
+                                        <img src="{{ Storage::url($foto->url_foto) }}"
+                                             alt="Foto {{ $loop->iteration }} de {{ $mascota->nombre }}"
+                                             class="rounded"
+                                             style="width: 110px; height: 90px; object-fit: cover; border: 2px solid {{ $foto->es_principal ? 'var(--pp-primary)' : '#ddd' }}; cursor: pointer;"
+                                             onclick="document.querySelector('.card-body img').src=this.src">
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
                         {{-- Recompensa (si existe) --}}
                         @if($reporteActivo && $reporteActivo->recompensa && $reporteActivo->recompensa > 0)
                             <div class="alert mb-4" style="background-color: #fff8e6; border: 2px solid var(--pp-honey); border-radius: 12px; padding: 1.25rem;">
@@ -127,14 +143,6 @@
                                 </div>
                             @endif
                         </div>
-
-                        {{-- Descripción --}}
-                        @if($mascota->descripcion)
-                            <div class="mb-4 p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-coffee-base);">
-                                <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px;">Descripción</div>
-                                <p class="mb-0" style="color: var(--pp-coffee-dark); font-size: 1.05rem; line-height: 1.7;">{{ $mascota->descripcion }}</p>
-                            </div>
-                        @endif
 
                         {{-- Información de Pérdida --}}
                         @if($mascota->estaPerdida() && $reporteActivo)
