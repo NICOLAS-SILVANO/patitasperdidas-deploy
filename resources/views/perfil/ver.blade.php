@@ -95,18 +95,9 @@
                     </div>
 
                     <div class="perfil-form-field">
-                        <span class="perfil-form-label">Acceso</span>
-                        <span class="perfil-form-value perfil-form-value--badge">
-                            <span class="perfil-access-badge-icon">
-                                @if(auth()->user()->id_google)
-                                    <img src="https://www.google.com/favicon.ico" alt="Google">
-                                @elseif(auth()->user()->id_facebook)
-                                    <img src="https://www.facebook.com/favicon.ico" alt="Facebook">
-                                @else
-                                    {{ auth()->user()->proveedor->etiqueta() }}
-                                @endif
-                            </span>
-                            <span>{{ auth()->user()->proveedor->etiqueta() }}</span>
+                        <span class="perfil-form-label">Miembro desde</span>
+                        <span class="perfil-form-value">
+                            {{ auth()->user()->created_at->locale('es')->translatedFormat('d \d\e F \d\e Y') }}
                         </span>
                     </div>
 
@@ -230,7 +221,7 @@
                     </div>
 
                     {{-- Campo de contraseña: solo para usuarios con cuenta local --}}
-                    @if(Auth::user()->proveedor === 'local')
+                    @if(Auth::user()->proveedor === \App\Enums\AuthProvider::Local)
                     <div class="mb-3">
                         <label for="contraseña_confirmacion" class="form-label">
                             Confirma tu contraseña
