@@ -165,6 +165,7 @@ Incluye hero section, formularios y botones OAuth
     transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     display: block;
     cursor: pointer;
+    margin-top: 2rem;
 }
 
 .auth-primary-btn:hover {
@@ -217,6 +218,142 @@ Incluye hero section, formularios y botones OAuth
 .auth-footer a {
     font-weight: 600;
     color: var(--pp-primary);
+}
+
+
+.auth-password-panel {
+    margin: 2.5rem 0 2.5rem;
+    border: 1px solid var(--pp-border);
+    border-radius: 28px;
+    background: linear-gradient(140deg, rgba(231, 180, 120, 0.12), rgba(255, 255, 255, 0.9));
+    box-shadow: 0 24px 45px var(--shadow-soft);
+    padding: 2rem;
+}
+
+.auth-password-panel__toggle {
+    width: min(360px, 100%);
+    margin-inline: auto;
+    border: none;
+    background: var(--pp-coffee-base);
+    padding: 0.85rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.18);
+    color: #fff;
+    font-weight: 600;
+}
+
+.auth-password-panel__toggle:hover,
+.auth-password-panel__toggle:focus-visible {
+    transform: translateY(-2px);
+    background: var(--pp-honey);
+    box-shadow: 0 18px 32px rgba(0, 0, 0, 0.24);
+    outline: none;
+}
+
+.auth-password-panel__icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.auth-password-panel__icon i {
+    font-size: 1.1rem;
+}
+
+.auth-password-panel__eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.auth-password-panel__text {
+    text-align: center;
+}
+
+.auth-password-panel__text p {
+    margin: 0.1rem 0 0;
+    font-weight: 600;
+    color: #fff;
+}
+
+
+.auth-password-panel__chevron {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.auth-password-panel__chevron i {
+    font-size: 0.95rem;
+}
+
+.auth-password-panel__toggle[aria-expanded="true"] .auth-password-panel__chevron {
+    transform: rotate(180deg);
+}
+
+.auth-password-panel__body {
+    margin-top: 1.75rem;
+    padding-top: 1.75rem;
+    border-top: 1px dashed rgba(140, 91, 61, 0.25);
+}
+
+.auth-password-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    background: white;
+    border-radius: 24px;
+    padding: 1.85rem;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 18px 32px rgba(0, 0, 0, 0.08);
+}
+
+.auth-password-field small {
+    display: block;
+    margin-top: 0.4rem;
+}
+
+@media (max-width: 576px) {
+    .auth-password-panel {
+        padding: 1.5rem;
+        border-radius: 20px;
+    }
+
+    .auth-password-panel__toggle {
+        flex-direction: column;
+        border-radius: 24px;
+        text-align: center;
+        width: 100%;
+        margin-inline: 0;
+    }
+
+    .auth-password-panel__text {
+        text-align: center;
+    }
+
+    .auth-password-panel__body {
+        margin-top: 1.25rem;
+    }
 }
 
 @media (max-width: 992px) {

@@ -99,7 +99,7 @@
                             <div>
                                 <h3 class="mb-1" style="color: var(--pp-coffee-dark); font-size: 1.3rem;">{{ $mascota->nombre }}</h3>
                                 <p class="mb-0" style="color: var(--pp-coffee-mid);">
-                                    {{ ucfirst($mascota->tipo) }} 
+                                    {{ $mascota->especie?->etiqueta() ?? 'No especificado' }}
                                     @if($mascota->raza) - {{ $mascota->raza }} @endif
                                     @if($mascota->color_primario) - {{ $mascota->color_primario }} @endif
                                 </p>
@@ -125,37 +125,37 @@
 
                         {{-- Circunstancias de la pérdida --}}
                         <div class="mb-4">
-                            <label for="descripcion_momento" class="form-label">
-                                ¿Cómo se perdió? <span class="text-danger">*</span>
+                            <label for="descripcion" class="form-label">
+                                ¿Cómo se extravió? <span class="text-danger">*</span>
                             </label>
                             <textarea 
-                                class="form-control @error('descripcion_momento') is-invalid @enderror" 
-                                id="descripcion_momento" 
-                                name="descripcion_momento" 
+                                class="form-control @error('descripcion') is-invalid @enderror" 
+                                id="descripcion" 
+                                name="descripcion" 
                                 rows="4"
                                 required
                                 maxlength="1000"
-                                placeholder="Describe las circunstancias de la pérdida: ¿cuándo?, ¿dónde?, ¿qué pasó?">{{ old('descripcion_momento') }}</textarea>
+                                placeholder="Describe las circunstancias del extravío: ¿cuándo?, ¿dónde?, ¿qué pasó?">{{ old('descripcion') }}</textarea>
                             <small class="text-muted">Máximo 1000 caracteres</small>
-                            @error('descripcion_momento')
+                            @error('descripcion')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         {{-- Fecha de pérdida --}}
                         <div class="mb-3">
-                            <label for="fecha_perdida" class="form-label">
-                                Fecha de pérdida <span class="text-danger">*</span>
+                            <label for="fecha_extravio" class="form-label">
+                                Fecha del extravío <span class="text-danger">*</span>
                             </label>
                             <input 
                                 type="date" 
-                                class="form-control @error('fecha_perdida') is-invalid @enderror" 
-                                id="fecha_perdida" 
-                                name="fecha_perdida" 
-                                value="{{ old('fecha_perdida', date('Y-m-d')) }}"
+                                class="form-control @error('fecha_extravio') is-invalid @enderror" 
+                                id="fecha_extravio" 
+                                name="fecha_extravio" 
+                                value="{{ old('fecha_extravio', date('Y-m-d')) }}"
                                 max="{{ date('Y-m-d') }}"
                                 required>
-                            @error('fecha_perdida')
+                            @error('fecha_extravio')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -163,11 +163,12 @@
                         {{-- Fotos adicionales del reporte --}}
                         <div class="mb-4">
                             <label for="fotos" class="form-label">
-                                Fotos adicionales del reporte (opcional)
+                                Fotos del lugar del extravío <span class="text-danger">*</span>
                             </label>
                             <p class="text-muted small mb-2">
-                                Puedes subir hasta 5 fotos adicionales para ayudar en la búsqueda (máximo 5MB por foto)<br>
-                                <strong>Tip:</strong> Sube todas las fotos de tu mascota al mismo tiempo presionando <kbd>Ctrl</kbd> (Windows) o <kbd>Cmd</kbd>
+                                Sube entre 3 y 5 fotos para ayudar en la búsqueda (máx. 5MB por foto)<br>
+                                <strong>Tip:</strong> Selecciona todas a la vez con <kbd>Ctrl</kbd> (Windows) o <kbd>Cmd</kbd> (Mac)
+                            </p>
                             </p>
                             
                             {{-- Área de drag and drop --}}
@@ -183,7 +184,7 @@
                                     Haz clic aquí o arrastra las fotos
                                 </p>
                                 <p class="mb-0 small text-muted">
-                                    Selecciona hasta 5 imágenes (JPG, PNG) • <span id="fotos-contador">0 fotos seleccionadas</span>
+                                    Selecciona entre 3 y 5 imágenes (JPG, PNG) • <span id="fotos-contador" style="font-weight:600;">0 / mín. 3</span>
                                 </p>
                             </div>
                             
@@ -212,62 +213,22 @@
                         <h4 class="mb-3" style="color: var(--pp-coffee-dark);">Ubicación de la Pérdida</h4>
 
 
-                        {{-- Última ubicación conocida --}}
+                        {{-- Descripción de la zona --}}
                         <div class="mb-3">
-                            <label for="ultima_ubicacion_vista" class="form-label">
-                                Última ubicación conocida <span class="text-danger">*</span>
+                            <label for="descripcion_zona" class="form-label">
+                                Descripción de la zona <span class="text-danger">*</span>
                             </label>
                             <input 
                                 type="text" 
-                                class="form-control @error('ultima_ubicacion_vista') is-invalid @enderror" 
-                                id="ultima_ubicacion_vista" 
-                                name="ultima_ubicacion_vista" 
-                                value="{{ old('ultima_ubicacion_vista') }}"
+                                class="form-control @error('descripcion_zona') is-invalid @enderror" 
+                                id="descripcion_zona" 
+                                name="descripcion_zona" 
+                                value="{{ old('descripcion_zona') }}"
                                 required
-                                placeholder="Ej: Parque Central, Av. 5 de Mayo">
-                            @error('ultima_ubicacion_vista')
+                                placeholder="Ej: Parque Central, cerca de la Av. 5 de Mayo, col. Centro">
+                            @error('descripcion_zona')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                        </div>
-
-                        {{-- Ciudad y Estado/Provincia --}}
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="ciudad" class="form-label">
-                                        Ciudad <span class="text-danger">*</span>
-                                    </label>
-                                    <input 
-                                        type="text" 
-                                        class="form-control @error('ciudad') is-invalid @enderror" 
-                                        id="ciudad" 
-                                        name="ciudad" 
-                                        value="{{ old('ciudad') }}"
-                                        required
-                                        placeholder="Ej: Monterrey">
-                                    @error('ciudad')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="estado" class="form-label">
-                                        Estado/Provincia <span class="text-danger">*</span>
-                                    </label>
-                                    <input 
-                                        type="text" 
-                                        class="form-control @error('estado') is-invalid @enderror" 
-                                        id="estado" 
-                                        name="estado" 
-                                        value="{{ old('estado') }}"
-                                        required
-                                        placeholder="Ej: Nuevo León">
-                                    @error('estado')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
                         </div>
 
                         {{-- Mapa de Google Maps para ubicación exacta --}}
@@ -334,7 +295,7 @@
                                 <span id="btnRecompensaTexto">Ofrecer Recompensa (Opcional)</span>
                             </button>
                             <input type="hidden" id="recompensa" name="recompensa" value="0">
-                            <input type="hidden" id="metodoPago" name="metodo_pago_recompensa" value="">
+                            <input type="hidden" id="metodoPago" name="metodo_pago_recomp" value="">
                             <div id="recompensaActual" class="mt-2 p-3 rounded" style="background-color: #fff8e6; border-left: 4px solid var(--pp-honey); display: none;">
                                 <div class="mb-2">
                                     <strong style="color: var(--pp-coffee-dark);">Recompensa Ofrecida:</strong> 
@@ -356,36 +317,36 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="telefono_contacto_emergencia" class="form-label">
+                                    <label for="contacto_telefono" class="form-label">
                                         Teléfono de contacto <span class="text-danger">*</span>
                                     </label>
                                     <input 
                                         type="tel" 
-                                        class="form-control @error('telefono_contacto_emergencia') is-invalid @enderror" 
-                                        id="telefono_contacto_emergencia" 
-                                        name="telefono_contacto_emergencia" 
-                                        value="{{ old('telefono_contacto_emergencia', Auth::user()->telefono) }}"
+                                        class="form-control @error('contacto_telefono') is-invalid @enderror" 
+                                        id="contacto_telefono" 
+                                        name="contacto_telefono" 
+                                        value="{{ old('contacto_telefono', Auth::user()->telefono ?? '') }}"
                                         required
                                         placeholder="Ej: +52 81 1234 5678">
-                                    @error('telefono_contacto_emergencia')
+                                    @error('contacto_telefono')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="email_contacto_emergencia" class="form-label">
+                                    <label for="contacto_correo" class="form-label">
                                         Email de contacto <span class="text-danger">*</span>
                                     </label>
                                     <input 
                                         type="email" 
-                                        class="form-control @error('email_contacto_emergencia') is-invalid @enderror" 
-                                        id="email_contacto_emergencia" 
-                                        name="email_contacto_emergencia" 
-                                        value="{{ old('email_contacto_emergencia', Auth::user()->correo_electronico) }}"
+                                        class="form-control @error('contacto_correo') is-invalid @enderror" 
+                                        id="contacto_correo" 
+                                        name="contacto_correo" 
+                                        value="{{ old('contacto_correo', Auth::user()->correo_electronico ?? '') }}"
                                         required
                                         placeholder="tu@email.com">
-                                    @error('email_contacto_emergencia')
+                                    @error('contacto_correo')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -476,8 +437,11 @@
      */
     function handleFiles(files) {
         if (files.length > 5) {
-            alert(' Puedes subir un máximo de 5 fotos');
+            alert('Puedes subir un máximo de 5 fotos');
             return;
+        }
+        if (files.length < 3) {
+            alert('Debes subir al menos 3 fotos del lugar del extravío');
         }
         
         // Actualizar el input file con los archivos
@@ -529,7 +493,16 @@
         }
         
         preview.style.display = 'flex';
-        contador.textContent = `${fotosSeleccionadas.length} foto${fotosSeleccionadas.length > 1 ? 's' : ''} seleccionada${fotosSeleccionadas.length > 1 ? 's' : ''}`;
+        contador.textContent = `${fotosSeleccionadas.length} foto${fotosSeleccionadas.length !== 1 ? 's' : ''} seleccionada${fotosSeleccionadas.length !== 1 ? 's' : ''}`;
+        
+        const faltan = Math.max(0, 3 - fotosSeleccionadas.length);
+        if (faltan > 0) {
+            contador.style.color = 'var(--pp-terracotta)';
+            contador.textContent += ` — faltan ${faltan} para el mínimo`;
+        } else {
+            contador.style.color = 'var(--pp-sage)';
+            contador.textContent += ' ✓';
+        }
         
         fotosSeleccionadas.forEach((file, index) => {
             const reader = new FileReader();

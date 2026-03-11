@@ -4,12 +4,14 @@ namespace App\Models;
 
 use App\Enums\EdadMascota;
 use App\Enums\EspecieMascota;
+use App\Enums\EstadoMascota;
 use App\Enums\SexoMascota;
 use App\Enums\TamanoMascota;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Mascota extends Model
@@ -33,10 +35,9 @@ class Mascota extends Model
         'color_secundario',
         'sexo',
         'edad',
-        'tamaño',
+        'tamanio',
         'peso_aproximado',
         'estado_actual',
-        'descripcion',
         'tiene_collar',
         'descripcion_collar',
         'foto_principal',
@@ -48,18 +49,12 @@ class Mascota extends Model
     protected function casts(): array
     {
         return [
-            'visible' => 'boolean',
-            'verificado' => 'boolean',
-            'galeria_fotos' => 'array',
-            'fecha_perdida_encontrada' => 'date',
-            'fecha_resolucion' => 'date',
-            'recompensa' => 'decimal:2',
-            'latitud' => 'decimal:7',
-            'longitud' => 'decimal:7',
+            'tiene_collar' => 'boolean',
             'especie' => EspecieMascota::class,
             'sexo' => SexoMascota::class,
             'edad' => EdadMascota::class,
             'tamanio' => TamanoMascota::class,
+            'estado_actual' => EstadoMascota::class,
         ];
     }
 
@@ -80,6 +75,22 @@ class Mascota extends Model
     }
 
     /**
+     * Todas las fotos de la mascota, ordenadas
+     */
+    public function fotos(): HasMany
+    {
+        return $this->hasMany(FotoMascota::class)->orderBy('orden');
+    }
+
+    /**
+     * Foto marcada como principal en la tabla fotos_mascotas
+     */
+    public function fotoPrincipal(): HasOne
+    {
+        return $this->hasOne(FotoMascota::class)->where('es_principal', true);
+    }
+
+    /**
      * Obtener el reporte activo actual (si existe)
      */
     public function reporteActivo(): ?ReportePerdida
@@ -95,7 +106,7 @@ class Mascota extends Model
      */
     public function scopePerdidas($query)
     {
-        return $query->where('estado', 'perdida');
+        return $query->where('estado_actual', EstadoMascota::Perdida);
     }
 
     /**
@@ -103,23 +114,15 @@ class Mascota extends Model
      */
     public function scopeEncontradas($query)
     {
-        return $query->where('estado', 'encontrada');
+        return $query->where('estado_actual', EstadoMascota::Encontrada);
     }
 
     /**
-     * Scope por tipo de mascota
+     * Scope para mascotas en adopción
      */
-    public function scopeTipo($query, string $tipo)
+    public function scopeEnAdopcion($query)
     {
-        return $query->where('tipo', $tipo);
-    }
-
-    /**
-     * Scope para casos activos
-     */
-    public function scopeCasoActivo($query)
-    {
-        return $query->where('estado_caso', 'activo');
+        return $query->where('estado_actual', EstadoMascota::EnAdopcion);
     }
 
     /**
@@ -127,7 +130,7 @@ class Mascota extends Model
      */
     public function estaPerdida(): bool
     {
-        return $this->estado_actual === 'perdida';
+        return $this->estado_actual === EstadoMascota::Perdida;
     }
 
     /**
@@ -135,39 +138,7 @@ class Mascota extends Model
      */
     public function fueEncontrada(): bool
     {
-        return $this->estado_actual === 'encontrada';
-    }
-
-    /**
-     * Verificar si el caso está activo
-     */
-    public function casoActivo(): bool
-    {
-        return $this->estado_caso === 'activo';
-    }
-
-    /**
-     * Marcar como perdida (al crear un reporte)
-     */
-    public function marcarComoPerdida(): void
-    {
-        $this->update(['estado_actual' => 'perdida']);
-    }
-
-    /**
-     * Marcar como encontrada
-     */
-    public function marcarComoEncontrada(): void
-    {
-        $this->update(['estado_actual' => 'encontrada']);
-    }
-
-    /**
-     * Marcar como registrada (recuperada)
-     */
-    public function marcarComoRegistrada(): void
-    {
-        $this->update(['estado_actual' => 'registrada']);
+        return $this->estado_actual === EstadoMascota::Encontrada;
     }
 
     /**
@@ -175,7 +146,55 @@ class Mascota extends Model
      */
     public function estaRegistrada(): bool
     {
-        return $this->estado_actual === 'registrada';
+        return $this->estado_actual === EstadoMascota::Registrada;
+    }
+
+    /**
+     * Verificar si está en adopción
+     */
+    public function estaEnAdopcion(): bool
+    {
+        return $this->estado_actual === EstadoMascota::EnAdopcion;
+    }
+
+    /**
+     * Marcar como perdida (al crear un reporte)
+     */
+    public function marcarComoPerdida(): void
+    {
+        $this->update(['estado_actual' => EstadoMascota::Perdida]);
+    }
+
+    /**
+     * Marcar como encontrada (al recuperar la mascota)
+     */
+    public function marcarComoEncontrada(): void
+    {
+        $this->update(['estado_actual' => EstadoMascota::Encontrada]);
+    }
+
+    /**
+     * Marcar como registrada (estado base)
+     */
+    public function marcarComoRegistrada(): void
+    {
+        $this->update(['estado_actual' => EstadoMascota::Registrada]);
+    }
+
+    /**
+     * Marcar como en adopción
+     */
+    public function marcarComoEnAdopcion(): void
+    {
+        $this->update(['estado_actual' => EstadoMascota::EnAdopcion]);
+    }
+
+    /**
+     * Marcar como adoptada
+     */
+    public function marcarComoAdoptada(): void
+    {
+        $this->update(['estado_actual' => EstadoMascota::Adoptada]);
     }
 
     /**
@@ -188,19 +207,6 @@ class Mascota extends Model
         }
 
         return null;
-    }
-
-    /**
-     * Obtener nombre completo con descripción
-     */
-    public function getNombreCompletoAttribute(): string
-    {
-        $descripcion = ucfirst($this->tipo);
-        if ($this->edad_aproximada) {
-            $descripcion .= ", {$this->edad_aproximada}";
-        }
-
-        return "{$this->nombre} ({$descripcion})";
     }
 
     /**

@@ -23,19 +23,25 @@ class ReportePerdida extends Model
     protected $fillable = [
         'mascota_id',
         'reportado_por',
-        'fecha_perdida',
+        'fecha_extravio',
+        'hora_aproximada',
+        'descripcion',
         'circunstancias',
-        'ultima_ubicacion_vista',
         'ubicacion_id',
         'descripcion_zona',
         'latitud',
         'longitud',
         'radio_busqueda_km',
+        'lleva_collar',
+        'descripcion_collar',
         'recompensa',
+        'monto_recompensa',
+        'metodo_pago_recomp',
         'contacto_nombre',
         'contacto_telefono',
         'contacto_correo',
         'estado',
+        'encontrado_en',
         'fecha_resolucion',
         'descripcion_resolucion',
     ];
@@ -46,13 +52,16 @@ class ReportePerdida extends Model
     protected function casts(): array
     {
         return [
-            'fecha_perdida' => 'date',
+            'fecha_extravio' => 'date',
+            'recompensa' => 'boolean',
+            'monto_recompensa' => 'decimal:2',
+            'lleva_collar' => 'boolean',
             'latitud' => 'decimal:7',
             'longitud' => 'decimal:7',
             'radio_busqueda_km' => 'decimal:2',
-            'recompensa' => 'decimal:2',
             'estado' => EstadoReporte::class,
-            'fecha_resolucion' => 'datetime',
+            'encontrado_en' => 'datetime',
+            'fecha_resolucion' => 'date',
         ];
     }
 
@@ -141,7 +150,7 @@ class ReportePerdida extends Model
             'descripcion_resolucion' => $descripcion,
         ]);
 
-        $this->mascota->marcarComoRegistrada();
+        $this->mascota->marcarComoEncontrada();
     }
 
     /**

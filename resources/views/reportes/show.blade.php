@@ -203,8 +203,8 @@
                                             <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">
                                                 ${{ number_format($reporte->monto_recompensa, 0) }}
                                             </div>
-                                            @if($reporte->metodo_pago_recompensa)
-                                                <small style="opacity: 0.9;">{{ $reporte->metodo_pago_recompensa }}</small>
+                                            @if($reporte->metodo_pago_recomp)
+                                                <small style="opacity: 0.9;">{{ $reporte->metodo_pago_recomp }}</small>
                                             @endif
                                         </div>
                                     </div>

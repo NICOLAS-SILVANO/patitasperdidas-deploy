@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FotoMascota;
 use App\Models\Mascota;
 use App\Models\ReportePerdida;
 use Illuminate\Http\Request;
@@ -39,41 +40,63 @@ class MascotaController extends Controller
     {
         $validated = $request->validate([
             'nombre' => 'required|string|max:100',
-            'especie' => 'required|in:perro,gato,otro',
+            'especie' => 'required|in:perro,gato,ave,conejo,reptil,roedor,otro',
             'raza' => 'nullable|string|max:100',
             'color_primario' => 'required|string|max:50',
             'color_secundario' => 'nullable|string|max:50',
             'sexo' => 'required|in:macho,hembra,desconocido',
             'edad' => 'nullable|in:cachorro,joven,adulto,senior',
-            'tamaño' => 'nullable|in:pequeno,mediano,grande',
-            'descripcion' => 'nullable|string|max:1000',
-            'foto_principal' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', // 5MB
+            'tamanio' => 'nullable|in:muy_pequenio,pequenio,mediano,grande,muy_grande',
+            'fotos' => 'required|array|min:1|max:10',
+            'fotos.*' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ], [
+            'fotos.required' => 'Debes subir al menos 1 foto de tu mascota.',
+            'fotos.min' => 'Debes subir al menos 1 foto de tu mascota.',
+            'fotos.*.image' => 'Cada archivo debe ser una imagen válida.',
+            'fotos.*.mimes' => 'Las fotos deben ser JPG, PNG o WEBP.',
+            'fotos.*.max' => 'Cada foto no puede superar 5MB.',
         ]);
 
-        // Agregar el ID del usuario autenticado y estado inicial
         $validated['usuario_id'] = Auth::user()->id;
         $validated['estado_actual'] = 'registrada';
 
-        // Procesar la foto si se subió
-        if ($request->hasFile('foto_principal')) {
-            $imagen = $request->file('foto_principal');
+        $manager = new ImageManager(new Driver);
 
-            // Crear un nombre único para la imagen
-            $nombreArchivo = 'mascota_'.uniqid().'.jpg';
+        // Procesar la primera foto para la columna foto_principal (miniatura de índice)
+        $archivos = $request->file('fotos');
+        $primeraFoto = $archivos[0];
+        $nombrePrimero = 'mascota_'.uniqid().'.jpg';
 
-            // Procesar y redimensionar la imagen usando ImageManager
-            $manager = new ImageManager(new Driver);
-            $imagenProcesada = $manager->read($imagen->getPathname())
-                ->cover(800, 400) // Formato rectangular 800x400 (2:1)
-                ->encode(new \Intervention\Image\Encoders\JpegEncoder(quality: 85));
+        $imagenProcesada = $manager->read($primeraFoto->getPathname())
+            ->cover(800, 400)
+            ->encode(new \Intervention\Image\Encoders\JpegEncoder(quality: 85));
 
-            // Guardar en storage/app/public/mascotas/
-            Storage::disk('public')->put('mascotas/'.$nombreArchivo, (string) $imagenProcesada);
+        Storage::disk('public')->put('mascotas/'.$nombrePrimero, (string) $imagenProcesada);
+        $validated['foto_principal'] = 'mascotas/'.$nombrePrimero;
 
-            $validated['foto_principal'] = 'mascotas/'.$nombreArchivo;
+        $mascota = Mascota::create($validated);
+
+        // Guardar todas las fotos en fotos_mascotas
+        foreach ($archivos as $index => $archivo) {
+            if ($index === 0) {
+                // Primera foto ya fue procesada
+                $rutaFoto = $validated['foto_principal'];
+            } else {
+                $nombreArchivo = 'mascota_'.uniqid().'.jpg';
+                $imagen = $manager->read($archivo->getPathname())
+                    ->cover(800, 600)
+                    ->encode(new \Intervention\Image\Encoders\JpegEncoder(quality: 85));
+                Storage::disk('public')->put('mascotas/'.$nombreArchivo, (string) $imagen);
+                $rutaFoto = 'mascotas/'.$nombreArchivo;
+            }
+
+            FotoMascota::create([
+                'mascota_id' => $mascota->id,
+                'url_foto' => $rutaFoto,
+                'orden' => $index + 1,
+                'es_principal' => $index === 0,
+            ]);
         }
-
-        Mascota::create($validated);
 
         return redirect()->route('mascotas.index')
             ->with('success', 'Mascota registrada exitosamente');
@@ -124,30 +147,33 @@ class MascotaController extends Controller
             'sexo' => 'required|in:macho,hembra,desconocido',
             'edad' => 'nullable|in:cachorro,joven,adulto,senior',
             'tamanio' => 'nullable|in:muy_pequenio,pequenio,mediano,grande,muy_grande',
-            'descripcion' => 'nullable|string|max:1000',
-            'foto_principal' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'fotos_nuevas' => 'nullable|array|max:10',
+            'fotos_nuevas.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
-        // Procesar nueva foto si se subió
-        if ($request->hasFile('foto_principal')) {
-            // Eliminar foto anterior si existe
-            if ($mascota->foto_principal) {
-                Storage::disk('public')->delete($mascota->foto_principal);
+        $manager = new ImageManager(new Driver);
+
+        // Procesar nuevas fotos adicionales si se subieron
+        if ($request->hasFile('fotos_nuevas')) {
+            $ordenActual = $mascota->fotos()->max('orden') ?? 0;
+
+            foreach ($request->file('fotos_nuevas') as $archivo) {
+                $nombreArchivo = 'mascota_'.uniqid().'.jpg';
+                $imagen = $manager->read($archivo->getPathname())
+                    ->cover(800, 600)
+                    ->encode(new \Intervention\Image\Encoders\JpegEncoder(quality: 85));
+                Storage::disk('public')->put('mascotas/'.$nombreArchivo, (string) $imagen);
+
+                FotoMascota::create([
+                    'mascota_id' => $mascota->id,
+                    'url_foto' => 'mascotas/'.$nombreArchivo,
+                    'orden' => ++$ordenActual,
+                    'es_principal' => false,
+                ]);
             }
-
-            $imagen = $request->file('foto_principal');
-            $nombreArchivo = 'mascota_'.uniqid().'.jpg';
-
-            $manager = new ImageManager(new Driver);
-            $imagenProcesada = $manager->read($imagen->getPathname())
-                ->cover(800, 400)
-                ->encode(new \Intervention\Image\Encoders\JpegEncoder(quality: 85));
-
-            Storage::disk('public')->put('mascotas/'.$nombreArchivo, (string) $imagenProcesada);
-
-            $validated['foto_principal'] = 'mascotas/'.$nombreArchivo;
         }
 
+        unset($validated['fotos_nuevas']);
         $mascota->update($validated);
 
         return redirect()->route('mascotas.show', $mascota)
@@ -164,8 +190,13 @@ class MascotaController extends Controller
             abort(403, 'No autorizado');
         }
 
-        // Eliminar foto si existe
-        if ($mascota->foto_principal) {
+        // Eliminar todas las fotos de la galería del storage
+        foreach ($mascota->fotos as $foto) {
+            Storage::disk('public')->delete($foto->url_foto);
+        }
+
+        // Eliminar también la foto_principal si existe y no está en fotos_mascotas
+        if ($mascota->foto_principal && $mascota->fotos->isEmpty()) {
             Storage::disk('public')->delete($mascota->foto_principal);
         }
 
@@ -205,32 +236,51 @@ class MascotaController extends Controller
         }
 
         $validated = $request->validate([
-            'descripcion_momento' => 'required|string|max:1000',
-            'ultima_ubicacion_vista' => 'required|string|max:255',
+            'descripcion' => 'required|string|max:1000',
+            'descripcion_zona' => 'required|string|max:255',
             'latitud' => 'required|numeric|between:-90,90',
             'longitud' => 'required|numeric|between:-180,180',
-            'ciudad' => 'nullable|string|max:100',
-            'estado_provincia' => 'nullable|string|max:100',
-            'fecha_perdida' => 'required|date|before_or_equal:today',
+            'fecha_extravio' => 'required|date|before_or_equal:today',
+            'hora_aproximada' => 'nullable|date_format:H:i',
+            'circunstancias' => 'nullable|string|max:500',
+            'lleva_collar' => 'boolean',
+            'descripcion_collar' => 'nullable|string|max:200',
+            'recompensa' => 'boolean',
+            'monto_recompensa' => 'nullable|numeric|min:0|required_if:recompensa,1',
+            'metodo_pago_recomp' => 'nullable|string|max:80',
+            'contacto_nombre' => 'nullable|string|max:200',
             'contacto_telefono' => 'required|string|max:20',
             'contacto_correo' => 'required|email|max:255',
-            'recompensa' => 'nullable|numeric|min:0',
-            'fotos' => 'nullable|array|max:5',
+            'fotos' => 'required|array|min:3|max:5',
             'fotos.*' => 'image|mimes:jpeg,jpg,png|max:5120',
+        ], [
+            'fotos.required' => 'Debes subir al menos 3 fotos del lugar donde se extravió.',
+            'fotos.min' => 'Debes subir al menos 3 fotos del lugar donde se extravió.',
+            'fotos.max' => 'Puedes subir un máximo de 5 fotos.',
+            'fotos.*.image' => 'Cada archivo debe ser una imagen válida.',
+            'fotos.*.mimes' => 'Las fotos deben ser JPG o PNG.',
+            'fotos.*.max' => 'Cada foto no puede superar 5MB.',
         ]);
 
         // Crear el reporte de pérdida
         $reporte = ReportePerdida::create([
             'mascota_id' => $mascota->id,
             'reportado_por' => Auth::user()->id,
-            'descripcion_zona' => $validated['descripcion_momento'],
-            'ultima_ubicacion_vista' => $validated['ultima_ubicacion_vista'],
+            'descripcion' => $validated['descripcion'],
+            'descripcion_zona' => $validated['descripcion_zona'],
             'latitud' => $validated['latitud'],
             'longitud' => $validated['longitud'],
-            'fecha_perdida' => $validated['fecha_perdida'],
+            'fecha_extravio' => $validated['fecha_extravio'],
+            'hora_aproximada' => $validated['hora_aproximada'] ?? null,
+            'circunstancias' => $validated['circunstancias'] ?? null,
+            'lleva_collar' => $request->boolean('lleva_collar'),
+            'descripcion_collar' => $validated['descripcion_collar'] ?? null,
+            'recompensa' => $request->boolean('recompensa'),
+            'monto_recompensa' => $validated['monto_recompensa'] ?? null,
+            'metodo_pago_recomp' => $validated['metodo_pago_recomp'] ?? null,
+            'contacto_nombre' => $validated['contacto_nombre'] ?? null,
             'contacto_telefono' => $validated['contacto_telefono'],
             'contacto_correo' => $validated['contacto_correo'],
-            'recompensa' => $validated['recompensa'] ?? 0,
             'estado' => 'activo',
         ]);
 
@@ -245,7 +295,6 @@ class MascotaController extends Controller
 
                 $reporte->fotos()->create([
                     'url_foto' => $rutaFoto,
-                    'descripcion' => 'Foto adicional '.($index + 1).' del reporte',
                     'orden' => $index + 1,
                 ]);
             }
@@ -272,14 +321,14 @@ class MascotaController extends Controller
         }
 
         // Marcar como recuperada
-        $mascota->marcarComoRegistrada();
+        $mascota->marcarComoEncontrada();
 
         // Cerrar reporte activo si existe
         $reporteActivo = $mascota->reporteActivo();
         if ($reporteActivo) {
             $reporteActivo->update([
                 'estado' => 'encontrado',
-                'fecha_resolucion' => now(),
+                'encontrado_en' => now(),
                 'descripcion_resolucion' => 'Mascota recuperada por su dueño',
             ]);
         }

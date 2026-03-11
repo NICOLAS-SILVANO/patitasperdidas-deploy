@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
-})->name('inicio');
+});
 
 // Rutas de autenticación con prevención de caché
 Auth::routes();

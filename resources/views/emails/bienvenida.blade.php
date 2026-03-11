@@ -32,7 +32,7 @@
                     {{ $usuario->correo_electronico }}
                 </p>
                 <p style="margin:0;font-size:14px;color:#2f1c12;">
-                     Registro vía <strong>{{ ucfirst($usuario->proveedor) }}</strong>
+                     Registro vía <strong>{{ $usuario->proveedor->etiqueta() }}</strong>
                 </p>
             </td>
         </tr>

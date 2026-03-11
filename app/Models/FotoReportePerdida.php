@@ -27,7 +27,6 @@ class FotoReportePerdida extends Model
     protected $fillable = [
         'reporte_id',
         'url_foto',
-        'descripcion',
         'orden',
     ];
 
@@ -55,7 +54,7 @@ class FotoReportePerdida extends Model
      */
     public function getFotoUrlAttribute(): string
     {
-        return asset('storage/'.$this->ruta_foto);
+        return asset('storage/'.$this->url_foto);
     }
 
     /**

@@ -23,16 +23,13 @@ return new class extends Migration
             $table->string('peso_aproximado', 30)->nullable();
             $table->tinyInteger('esterilizado')->nullable();
             $table->tinyInteger('vacunas_al_dia')->nullable();
-            $table->string('chip_id', 100)->nullable()->unique();
             $table->text('condicion_medica')->nullable();
             $table->text('alergias')->nullable();
-            $table->text('descripcion')->nullable();
             $table->text('senas_particulares')->nullable();
             $table->tinyInteger('tiene_collar')->default(0);
             $table->string('descripcion_collar', 200)->nullable();
             $table->string('foto_principal', 500)->nullable();
-            $table->json('fotos_adicionales')->nullable();
-            $table->enum('estado_actual', ['registrada', 'perdida', 'en_adopcion', 'adoptada'])->default('registrada');
+            $table->enum('estado_actual', ['registrada', 'perdida', 'encontrada', 'en_adopcion', 'adoptada'])->default('registrada');
             $table->timestamps();
             $table->softDeletes('deleted_at');
 
@@ -41,7 +38,20 @@ return new class extends Migration
             $table->index('estado_actual', 'idx_masc_estado');
         });
 
-        // ── 10. reportes_perdidos ────────────────────────────────────────
+        // ── 10. fotos_mascotas ─────────────────────────────────────────
+        Schema::create('fotos_mascotas', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('mascota_id')->constrained('mascotas')->cascadeOnDelete();
+            $table->string('url_foto', 500);
+            $table->tinyInteger('orden')->default(1);
+            $table->boolean('es_principal')->default(false);
+            $table->timestamp('created_at')->useCurrent();
+
+            $table->index('mascota_id', 'idx_fm_mascota');
+            $table->index('es_principal', 'idx_fm_principal');
+        });
+
+        // ── 11. reportes_perdidos ────────────────────────────────────────
         Schema::create('reportes_perdidos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('mascota_id')->constrained('mascotas')->cascadeOnDelete();
@@ -77,7 +87,7 @@ return new class extends Migration
             $table->index(['estado', 'eliminado_por_admin'], 'idx_rep_activos');
         });
 
-        // ── 11. fotos_reportes_perdidos ──────────────────────────────────
+        // ── 12. fotos_reportes_perdidos ──────────────────────────────────
         Schema::create('fotos_reportes_perdidos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('reporte_id')->constrained('reportes_perdidos')->cascadeOnDelete();
@@ -88,7 +98,7 @@ return new class extends Migration
             $table->index('reporte_id', 'idx_frp_reporte');
         });
 
-        // ── 12. avistamientos ────────────────────────────────────────────
+        // ── 13. avistamientos ────────────────────────────────────────────
         Schema::create('avistamientos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('reporte_id')->constrained('reportes_perdidos')->cascadeOnDelete();
@@ -121,6 +131,7 @@ return new class extends Migration
         Schema::dropIfExists('avistamientos');
         Schema::dropIfExists('fotos_reportes_perdidos');
         Schema::dropIfExists('reportes_perdidos');
+        Schema::dropIfExists('fotos_mascotas');
         Schema::dropIfExists('mascotas');
     }
 };
