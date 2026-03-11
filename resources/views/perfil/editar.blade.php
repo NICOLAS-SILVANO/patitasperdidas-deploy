@@ -152,52 +152,54 @@
 
                         {{-- Cambio de contraseña (solo usuarios locales) --}}
                         @if(auth()->user()->proveedor->value === 'local')
-                        <hr class="my-4" style="border-color: var(--pp-primary-light, #e5e7eb);">
-                        <div class="mb-2">
+                        <div class="auth-password-panel">
                             <button type="button"
-                                class="btn btn-outline-secondary btn-sm w-100"
+                                class="auth-password-panel__toggle"
                                 data-bs-toggle="collapse"
                                 data-bs-target="#seccionContrasena"
                                 aria-expanded="false">
-                                <i class="bi bi-shield-lock-fill me-2" aria-hidden="true"></i>
-                                <span>Cambiar contraseña (opcional)</span>
+                                <span class="auth-password-panel__sub">Cambiar contraseña (opcional)</span>
+                                <i class="bi bi-chevron-down auth-password-panel__chevron" aria-hidden="true"></i>
                             </button>
-                        </div>
-                        <div class="collapse" id="seccionContrasena">
-                            <div class="p-3 rounded mb-3" style="background: #f9fafb; border: 1px solid #e5e7eb;">
-                                <div class="mb-3">
-                                    <label for="contrasena_actual" class="form-label">Contraseña actual</label>
-                                    <input
-                                        type="password"
-                                        class="form-control @error('contrasena_actual') is-invalid @enderror"
-                                        id="contrasena_actual"
-                                        name="contrasena_actual"
-                                        autocomplete="current-password">
-                                    @error('contrasena_actual')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                                <div class="mb-3">
-                                    <label for="nueva_contrasena" class="form-label">Nueva contraseña</label>
-                                    <input
-                                        type="password"
-                                        class="form-control @error('nueva_contrasena') is-invalid @enderror"
-                                        id="nueva_contrasena"
-                                        name="nueva_contrasena"
-                                        autocomplete="new-password">
-                                    <small class="text-muted">Mínimo 8 caracteres.</small>
-                                    @error('nueva_contrasena')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                                <div class="mb-3">
-                                    <label for="nueva_contrasena_confirmation" class="form-label">Confirmar nueva contraseña</label>
-                                    <input
-                                        type="password"
-                                        class="form-control"
-                                        id="nueva_contrasena_confirmation"
-                                        name="nueva_contrasena_confirmation"
-                                        autocomplete="new-password">
+
+                            <div class="collapse" id="seccionContrasena">
+                                <div class="auth-password-panel__body">
+                                    <div class="auth-password-fields">
+                                        <div>
+                                            <label for="contrasena_actual" class="form-label">Contraseña actual</label>
+                                            <input
+                                                type="password"
+                                                class="form-control @error('contrasena_actual') is-invalid @enderror"
+                                                id="contrasena_actual"
+                                                name="contrasena_actual"
+                                                autocomplete="current-password">
+                                            @error('contrasena_actual')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                        <div>
+                                            <label for="nueva_contrasena" class="form-label">Nueva contraseña</label>
+                                            <input
+                                                type="password"
+                                                class="form-control @error('nueva_contrasena') is-invalid @enderror"
+                                                id="nueva_contrasena"
+                                                name="nueva_contrasena"
+                                                autocomplete="new-password">
+                                            <small class="text-muted">Mínimo 8 caracteres.</small>
+                                            @error('nueva_contrasena')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                        <div>
+                                            <label for="nueva_contrasena_confirmation" class="form-label">Confirmar nueva contraseña</label>
+                                            <input
+                                                type="password"
+                                                class="form-control"
+                                                id="nueva_contrasena_confirmation"
+                                                name="nueva_contrasena_confirmation"
+                                                autocomplete="new-password">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

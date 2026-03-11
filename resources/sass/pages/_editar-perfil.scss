@@ -134,8 +134,8 @@ Archivo: resources/views/perfil/editar.blade.php
                 font-weight: 600;
                 color: var(--pp-heading);
                 margin: 0 0 0.25rem;
+                text-align: center;
             }
-            
             p {
                 color: var(--pp-text-secondary);
                 font-size: 0.85rem;
@@ -151,12 +151,10 @@ Archivo: resources/views/perfil/editar.blade.php
         &::file-selector-button {
             background: var(--pp-primary);
             color: #fff;
-            border: none;
             padding: 0.65rem 1.25rem;
             border-radius: 999px;
             font-weight: 600;
             margin-right: 1rem;
-            cursor: pointer;
             transition: all 0.2s ease;
             
             &:hover {
@@ -238,6 +236,70 @@ Archivo: resources/views/perfil/editar.blade.php
     }
 }
 
+/* Botón de contraseña opcional */
+.auth-password-panel {
+    margin: 2.5rem 0 1.5rem;
+    text-align: center;
+}
+
+.auth-password-panel__toggle {
+    border: none;
+    background: var(--pp-coffee-base);
+    padding: 0.9rem 2.5rem;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+}
+
+.auth-password-panel__toggle:hover,
+.auth-password-panel__toggle:focus-visible {
+    background: var(--pp-honey);
+    color: var(--pp-coffee-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.22);
+    outline: none;
+}
+
+.auth-password-panel__sub {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.auth-password-panel__chevron {
+    font-size: 0.95rem;
+    transition: transform 0.2s ease;
+}
+
+.auth-password-panel__toggle[aria-expanded="true"] .auth-password-panel__chevron {
+    transform: rotate(180deg);
+}
+
+.auth-password-panel__body {
+    margin-top: 1.25rem;
+    text-align: left;
+}
+
+.auth-password-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.auth-password-fields label {
+    font-weight: 600;
+}
+
+.editar-perfil-card .auth-primary-btn {
+    margin-top: 2.5rem;
+}
+
 /* =====================================================
    RESPONSIVE
    ===================================================== */
@@ -266,5 +328,9 @@ Archivo: resources/views/perfil/editar.blade.php
     
     .form-row {
         grid-template-columns: 1fr;
+    }
+
+    .auth-password-panel__toggle {
+        width: 100%;
     }
 }
