@@ -37,6 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Registrar alias de middleware personalizados
         $middleware->alias([
             'prevent.back' => \App\Http\Middleware\PreventBackHistory::class,
+            'es.comercial' => \App\Http\Middleware\EsComercial::class,
+            'es.admin' => \App\Http\Middleware\EsAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

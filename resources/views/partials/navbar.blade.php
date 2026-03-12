@@ -31,9 +31,11 @@ Implementa navegación responsive con Bootstrap y estados activos
         [
             'label' => 'Servicios',
             'url' => '#',
-            'routes' => ['servicios', 'servicios/*', 'perfil-comercial/*'],
+            'routes' => ['servicios', 'servicios/*', 'mi-negocio', 'mi-negocio/*', 'unirse-como-socio', 'unirse-como-socio/*'],
             'items' => [
-                ['label' => 'Actualizar a perfil comercial', 'url' => route('perfil-comercial.actualizar')],
+                Auth::check() && Auth::user()->rol?->esComercial()
+                    ? ['label' => '🏪 Mi Negocio', 'url' => route('comercial.dashboard')]
+                    : ['label' => 'Unirse como Socio', 'url' => Auth::check() ? route('comercial.formulario') : route('login')],
                 ['label' => 'Consultas veterinarias', 'url' => '#'],
                 ['label' => 'Alianzas', 'url' => '#'],
                 ['label' => 'Donaciones', 'url' => '#'],

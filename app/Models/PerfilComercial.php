@@ -6,6 +6,7 @@ use App\Enums\BusinessType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PerfilComercial extends Model
@@ -155,5 +156,36 @@ class PerfilComercial extends Model
         $horario = $this->horarioDia($dia);
 
         return $horario !== null && $horario !== 'cerrado';
+    }
+
+    // ── Relaciones comerciales ────────────────────────────────────────────
+
+    public function suscripciones(): HasMany
+    {
+        return $this->hasMany(Suscripcion::class, 'perfil_comercial_id');
+    }
+
+    public function suscripcionActiva(): ?Suscripcion
+    {
+        return $this->suscripciones()
+            ->where('estado', 'activa')
+            ->where('periodo_fin', '>=', today())
+            ->latest('periodo_fin')
+            ->first();
+    }
+
+    public function productos(): HasMany
+    {
+        return $this->hasMany(Producto::class, 'perfil_comercial_id');
+    }
+
+    public function servicios(): HasMany
+    {
+        return $this->hasMany(Servicio::class, 'perfil_comercial_id');
+    }
+
+    public function estaActivo(): bool
+    {
+        return $this->estado === 'activo' && $this->verificado;
     }
 }

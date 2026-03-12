@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\Auth\FacebookController;
+use App\Http\Controllers\AdminController;
 // usando el controlador de google proporcionado por laravel socialite
+use App\Http\Controllers\Auth\FacebookController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MascotaController;
@@ -42,9 +43,27 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
     Route::post('/perfil/suspender', [PerfilController::class, 'suspender'])->name('perfil.suspender');
     Route::delete('/perfil/eliminar', [PerfilController::class, 'eliminarDefinitivamente'])->name('perfil.eliminar');
 
-    // Rutas de Perfil Comercial
-    Route::get('/perfil-comercial/actualizar', [PerfilComercialController::class, 'mostrarActualizacion'])->name('perfil-comercial.actualizar');
-    Route::post('/perfil-comercial/procesar', [PerfilComercialController::class, 'procesarActualizacion'])->name('perfil-comercial.procesar');
+    // Rutas de Perfil Comercial (solicitud - para usuarios sin perfil comercial)
+    Route::get('/unirse-como-socio', [PerfilComercialController::class, 'formulario'])->name('comercial.formulario');
+    Route::post('/unirse-como-socio', [PerfilComercialController::class, 'guardar'])->name('comercial.guardar');
+    Route::get('/unirse-como-socio/{perfil}/pago', [PerfilComercialController::class, 'mostrarPago'])->name('comercial.pago');
+    Route::post('/unirse-como-socio/{perfil}/pago', [PerfilComercialController::class, 'procesarPago'])->name('comercial.procesar-pago');
+    Route::get('/unirse-como-socio/esperando', [PerfilComercialController::class, 'esperando'])->name('comercial.esperando');
+
+    // Dashboard y gestión del socio comercial (solo socios aprobados)
+    Route::middleware('es.comercial')->group(function () {
+        Route::get('/mi-negocio', [PerfilComercialController::class, 'dashboard'])->name('comercial.dashboard');
+        Route::get('/mi-negocio/editar', [PerfilComercialController::class, 'editar'])->name('comercial.editar');
+        Route::put('/mi-negocio', [PerfilComercialController::class, 'actualizar'])->name('comercial.actualizar');
+    });
+
+    // Panel de administración
+    Route::middleware('es.admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/comerciales/pendientes', [AdminController::class, 'perfilesPendientes'])->name('pendientes');
+        Route::get('/comerciales/{perfil}', [AdminController::class, 'verSolicitud'])->name('comerciales.detalle');
+        Route::post('/comerciales/{perfil}/aprobar', [AdminController::class, 'aprobar'])->name('aprobar');
+        Route::post('/comerciales/{perfil}/rechazar', [AdminController::class, 'rechazar'])->name('rechazar');
+    });
 
     // Rutas de Mascotas
     Route::resource('mascotas', MascotaController::class);

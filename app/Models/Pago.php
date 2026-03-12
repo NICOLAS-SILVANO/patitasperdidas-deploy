@@ -14,25 +14,24 @@ class Pago extends Model
 
     protected $fillable = [
         'usuario_id',
-        'concepto',
-        'referencia_id',
-        'referencia_tipo',
+        'tipo',
         'monto',
         'moneda',
         'metodo_pago',
+        'referencia_externa',
+        'proveedor_pago',
+        'respuesta_proveedor',
         'estado',
-        'stripe_payment_intent',
-        'stripe_charge_id',
-        'metadatos',
-        'procesado_en',
+        'completado_en',
+        'ip_pago',
     ];
 
     protected function casts(): array
     {
         return [
             'monto' => 'decimal:2',
-            'metadatos' => 'array',
-            'procesado_en' => 'datetime',
+            'respuesta_proveedor' => 'array',
+            'completado_en' => 'datetime',
         ];
     }
 
@@ -41,9 +40,9 @@ class Pago extends Model
         return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 
-    public function referencia()
+    public function suscripcion()
     {
-        return $this->morphTo('referencia');
+        return $this->hasOne(Suscripcion::class, 'pago_id');
     }
 
     public function scopeCompletados($query)

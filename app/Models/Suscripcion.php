@@ -13,40 +13,54 @@ class Suscripcion extends Model
     protected $table = 'suscripciones';
 
     protected $fillable = [
-        'usuario_id',
-        'plan',
+        'perfil_comercial_id',
+        'pago_id',
+        'monto',
+        'periodo_inicio',
+        'periodo_fin',
         'estado',
-        'precio_mensual',
-        'fecha_inicio',
-        'fecha_fin',
-        'stripe_subscription_id',
+        'renovacion_auto',
         'cancelada_en',
-        'motivo_cancelacion',
     ];
 
     protected function casts(): array
     {
         return [
-            'precio_mensual' => 'decimal:2',
-            'fecha_inicio' => 'date',
-            'fecha_fin' => 'date',
+            'monto' => 'decimal:2',
+            'periodo_inicio' => 'date',
+            'periodo_fin' => 'date',
+            'renovacion_auto' => 'boolean',
             'cancelada_en' => 'datetime',
         ];
     }
 
-    public function usuario(): BelongsTo
+    public function perfilComercial(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'usuario_id');
+        return $this->belongsTo(PerfilComercial::class, 'perfil_comercial_id');
+    }
+
+    public function pago(): BelongsTo
+    {
+        return $this->belongsTo(Pago::class, 'pago_id');
     }
 
     public function estaActiva(): bool
     {
-        return $this->estado === 'activa' &&
-            ($this->fecha_fin === null || $this->fecha_fin->isFuture());
+        return $this->estado === 'activa' && $this->periodo_fin->isFuture();
+    }
+
+    public function diasRestantes(): int
+    {
+        return max(0, now()->diffInDays($this->periodo_fin, false));
     }
 
     public function scopeActivas($query)
     {
         return $query->where('estado', 'activa');
+    }
+
+    public function scopeVencidas($query)
+    {
+        return $query->where('estado', 'activa')->where('periodo_fin', '<', now());
     }
 }
