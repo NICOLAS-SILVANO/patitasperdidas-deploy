@@ -12,18 +12,24 @@
                 {{-- Card de registro de mascota --}}
                 <div class="auth-card">
                     <div class="auth-card__header">
-                        <h1 class="auth-card__title">Registra tu Mascota</h1>
+                        <h1 class="auth-card__title d-flex align-items-center gap-2">
+                            <i class="bi bi-patch-plus-fill text-primary" aria-hidden="true"></i>
+                            <span>Registra tu Mascota</span>
+                        </h1>
                     </div>
 
                     {{-- Mostrar errores de validación --}}
                     @if($errors->any())
-                        <div class="perfil-alert perfil-alert--danger">
-                            <strong>Por favor corrige los siguientes errores:</strong>
-                            <ul class="mb-0 mt-2">
-                                @foreach($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
+                        <div class="perfil-alert perfil-alert--danger d-flex align-items-start gap-2" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill text-danger" aria-hidden="true"></i>
+                            <div>
+                                <strong>Por favor corrige los siguientes errores:</strong>
+                                <ul class="mb-0 mt-2">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
                         </div>
                     @endif
 
@@ -40,9 +46,10 @@
 
                             {{-- Área de preview --}}
                             <div id="fotosPreviewContainer" class="d-flex flex-wrap gap-2 mb-3" style="min-height: 110px;">
-                                <div id="fotoPlaceholder" class="d-flex align-items-center justify-content-center rounded text-muted"
-                                     style="width: 100px; height: 100px; border: 2px dashed var(--pp-primary); font-size: 0.8rem; text-align: center;">
-                                    Sin fotos
+                                <div id="fotoPlaceholder" class="d-flex align-items-center justify-content-center rounded text-muted text-center flex-column"
+                                     style="width: 120px; height: 120px; border: 2px dashed var(--pp-primary); font-size: 0.85rem;">
+                                    <i class="bi bi-images mb-1" aria-hidden="true"></i>
+                                    <span>Sin fotos</span>
                                 </div>
                             </div>
 
@@ -55,8 +62,11 @@
                                 multiple
                                 required
                                 onchange="previewFotos(this)">
-                            <small class="text-muted">Selecciona al menos 1 foto. JPG, PNG o WEBP. Máximo 5MB por foto.</small>
-                            <div id="contadorFotos" class="mt-1" style="font-size: 0.85rem; color: var(--pp-coffee-mid);"></div>
+                            <small class="text-muted d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                <span>Selecciona al menos 1 foto. JPG, PNG o WEBP. Máximo 5MB por foto.</span>
+                            </small>
+                            <div id="contadorFotos" class="mt-1" style="font-size: 0.85rem; color: var(--pp-coffee-mid);" role="status" aria-live="polite"></div>
                             @error('fotos')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
@@ -222,8 +232,9 @@
                         <input type="hidden" name="visible" value="0">
 
                         {{-- Botón de submit --}}
-                        <button type="submit" class="auth-primary-btn w-100">
-                            Registrar Mascota
+                        <button type="submit" class="auth-primary-btn w-100 d-inline-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-cloud-upload-fill" aria-hidden="true"></i>
+                            <span>Registrar Mascota</span>
                         </button>
                     </form>
                 </div>
@@ -245,7 +256,7 @@ function previewFotos(input) {
     const archivos = Array.from(input.files);
     if (archivos.length === 0) {
         placeholder.style.display = 'flex';
-        contador.textContent = '';
+        updateContadorFotos(contador, 0, 0);
         return;
     }
 
@@ -278,13 +289,33 @@ function previewFotos(input) {
     });
 
     const faltan = Math.max(0, 1 - archivos.length);
-    if (faltan > 0) {
-        contador.style.color = 'var(--pp-terracotta)';
-        contador.textContent = archivos.length + ' foto(s) seleccionada(s). Faltan ' + faltan + ' para el mínimo requerido.';
-    } else {
-        contador.style.color = 'var(--pp-sage)';
-        contador.textContent = archivos.length + ' foto(s) seleccionada(s). Requisito cumplido.';
+    updateContadorFotos(contador, archivos.length, faltan);
+}
+
+function updateContadorFotos(element, total, faltan) {
+    if (!element) {
+        return;
     }
+
+    if (total === 0) {
+        element.textContent = '';
+        element.style.color = 'var(--pp-coffee-mid)';
+        return;
+    }
+
+    const plural = total === 1 ? '' : 's';
+    const baseText = `${total} foto${plural} seleccionada${plural}`;
+    const suffix = faltan > 0
+        ? ` · faltan ${faltan} para el mínimo requerido.`
+        : ' · requisito cumplido.';
+    const iconClass = faltan > 0 ? 'bi-exclamation-circle-fill text-danger' : 'bi-check-circle-fill text-success';
+
+    element.innerHTML = `
+        <i class="bi ${iconClass} me-1" aria-hidden="true"></i>
+        <span class="visually-hidden">Estado de la selección de fotos</span>
+        ${baseText}${suffix}
+    `;
+    element.style.color = faltan > 0 ? 'var(--pp-terracotta)' : 'var(--pp-sage)';
 }
 </script>
 @endsection

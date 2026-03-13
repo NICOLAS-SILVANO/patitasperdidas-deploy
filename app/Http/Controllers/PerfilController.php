@@ -42,25 +42,34 @@ class PerfilController extends Controller
     public function actualizar(Request $request)
     {
         $usuario = Auth::user();
+        $esOAuth = $usuario->proveedor->esOAuth();
 
         $validated = $request->validate([
             'nombres' => 'required|string|max:100',
             'apellidos' => 'nullable|string|max:100',
-            'correo_electronico' => 'required|email|max:255|unique:usuarios,correo_electronico,'.$usuario->id,
-            'telefono' => 'nullable|string|max:15',
+            'correo_electronico' => $esOAuth
+                ? 'required|email|max:255'
+                : 'required|email|max:255|unique:usuarios,correo_electronico,'.$usuario->id,
+            'telefono' => 'nullable|string|regex:/^[0-9]{10,15}$/',
             'biografia' => 'nullable|string|max:500',
             'foto_perfil' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'contrasena_actual' => 'nullable|string',
             'nueva_contrasena' => 'nullable|string|min:8|confirmed',
             'nueva_contrasena_confirmation' => 'nullable|string',
+        ], [
+            'telefono.regex' => 'El teléfono debe contener solo números (10 a 15 dígitos).',
         ]);
 
         // Actualizar datos básicos
         $usuario->nombres = $validated['nombres'];
-        $usuario->apellidos = $validated['apellidos'];
-        $usuario->correo_electronico = $validated['correo_electronico'];
-        $usuario->telefono = $validated['telefono'];
-        $usuario->biografia = $validated['biografia'];
+        $usuario->apellidos = $validated['apellidos'] ?? '';
+        $usuario->telefono = $validated['telefono'] ?? null;
+        $usuario->biografia = $validated['biografia'] ?? null;
+
+        // En cuentas OAuth, el correo vinculado se conserva.
+        if (! $esOAuth) {
+            $usuario->correo_electronico = $validated['correo_electronico'];
+        }
 
         // Cambio de contraseña (solo para usuarios locales)
         if (! empty($validated['nueva_contrasena'])) {

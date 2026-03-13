@@ -10,21 +10,26 @@
 <div class="perfil-shell">
     <div class="container">
         @if(session('success'))
-            <div class="perfil-alert perfil-alert--success" id="alert-success">
-                {{ session('success') }}
+            <div class="perfil-alert perfil-alert--success d-flex align-items-start gap-2" id="alert-success" role="status" aria-live="polite">
+                <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
+                <div>{{ session('success') }}</div>
             </div>
         @endif
 
         @if(session('error'))
-            <div class="perfil-alert perfil-alert--danger" id="alert-error">
-                {{ session('error') }}
+            <div class="perfil-alert perfil-alert--danger d-flex align-items-start gap-2" id="alert-error" role="alert">
+                <i class="bi bi-exclamation-octagon-fill text-danger" aria-hidden="true"></i>
+                <div>{{ session('error') }}</div>
             </div>
         @endif
 
         {{-- Card principal con todos los datos --}}
         <div class="perfil-card">
             <div class="perfil-card__header">
-                <h1 class="perfil-card__title">Mi Perfil</h1>
+                <h1 class="perfil-card__title d-flex align-items-center gap-2">
+                    <i class="bi bi-person-badge-fill text-primary" aria-hidden="true"></i>
+                    <span>Mi Perfil</span>
+                </h1>
             </div>
 
             {{-- Avatar y nombre --}}
@@ -72,8 +77,10 @@
 
             <div class="perfil-form-panel">
                 <header class="perfil-form-panel__header">
-                    <!-- <p class="perfil-form-panel__eyebrow">Tu información</p> -->
-                    <h3 class="perfil-form-panel__title">Tu información</h3>
+                    <h3 class="perfil-form-panel__title d-flex align-items-center gap-2">
+                        <i class="bi bi-person-lines-fill text-primary" aria-hidden="true"></i>
+                        <span>Tu información</span>
+                    </h3>
                     <p class="perfil-form-panel__subtitle">Solo tú puedes ver esta información personal.</p>
                 </header>
 
@@ -112,53 +119,44 @@
 
             {{-- Botones de acción --}}
             <div class="perfil-actions">
-                <a href="{{ route('perfil.editar') }}" class="perfil-btn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                    </svg>
-                    Editar Perfil
+                <a href="{{ route('perfil.editar') }}" class="perfil-btn d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    <span>Editar Perfil</span>
                 </a>
             </div>
         </div>
 
         {{-- Zona de Peligro --}}
         <div class="perfil-danger-zone">
-            <div class="perfil-danger-zone__header">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-                    <line x1="12" y1="9" x2="12" y2="13"/>
-                    <line x1="12" y1="17" x2="12.01" y2="17"/>
-                </svg>
-                <h3>Zona de Peligro</h3>
+            <div class="perfil-danger-zone__header d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill text-danger" aria-hidden="true"></i>
+                <h3 class="mb-0">Zona de Peligro</h3>
             </div>
             
             <div class="perfil-danger-grid">
                 {{-- Suspender cuenta --}}
                 <div class="perfil-danger-item">
-                    <h4>Suspender Cuenta</h4>
+                    <h4 class="d-flex align-items-center gap-2">
+                        <i class="bi bi-pause-circle-fill text-warning" aria-hidden="true"></i>
+                        <span>Suspender Cuenta</span>
+                    </h4>
                     <p>Suspende temporalmente tu cuenta. Podrás reactivarla más tarde.</p>
-                    <button type="button" class="perfil-btn perfil-btn--warning" data-bs-toggle="modal" data-bs-target="#modalSuspender">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
-                            <rect x="6" y="4" width="4" height="16"/>
-                            <rect x="14" y="4" width="4" height="16"/>
-                        </svg>
-                        Suspender Cuenta
+                    <button type="button" class="perfil-btn perfil-btn--warning d-flex align-items-center justify-content-center gap-2" data-bs-toggle="modal" data-bs-target="#modalSuspender">
+                        <i class="bi bi-pause-fill" aria-hidden="true"></i>
+                        <span>Suspender Cuenta</span>
                     </button>
                 </div>
 
                 {{-- Eliminar cuenta --}}
                 <div class="perfil-danger-item">
-                    <h4>Eliminar Cuenta</h4>
+                    <h4 class="d-flex align-items-center gap-2">
+                        <i class="bi bi-trash-fill text-danger" aria-hidden="true"></i>
+                        <span>Eliminar Cuenta</span>
+                    </h4>
                     <p>Elimina permanentemente tu cuenta y todos tus datos. Esta acción no se puede deshacer.</p>
-                    <button type="button" class="perfil-btn perfil-btn--danger" data-bs-toggle="modal" data-bs-target="#modalEliminar">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                            <line x1="10" y1="11" x2="10" y2="17"/>
-                            <line x1="14" y1="11" x2="14" y2="17"/>
-                        </svg>
-                        Eliminar Cuenta
+                    <button type="button" class="perfil-btn perfil-btn--danger d-flex align-items-center justify-content-center gap-2" data-bs-toggle="modal" data-bs-target="#modalEliminar">
+                        <i class="bi bi-trash3-fill" aria-hidden="true"></i>
+                        <span>Eliminar Cuenta</span>
                     </button>
                 </div>
             </div>
@@ -173,7 +171,10 @@
             <form method="POST" action="{{ route('perfil.suspender') }}">
                 @csrf
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalSuspenderLabel">Suspender Cuenta</h5>
+                    <h5 class="modal-title d-flex align-items-center gap-2" id="modalSuspenderLabel">
+                        <i class="bi bi-pause-circle" aria-hidden="true"></i>
+                        <span>Suspender Cuenta</span>
+                    </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -205,19 +206,18 @@
                 @csrf
                 @method('DELETE')
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalEliminarLabel">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; vertical-align: middle;">
-                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-                            <line x1="12" y1="9" x2="12" y2="13"/>
-                            <line x1="12" y1="17" x2="12.01" y2="17"/>
-                        </svg>
-                        Eliminar Cuenta Permanentemente
+                    <h5 class="modal-title d-flex align-items-center gap-2" id="modalEliminarLabel">
+                        <i class="bi bi-exclamation-octagon-fill text-danger" aria-hidden="true"></i>
+                        <span>Eliminar Cuenta Permanentemente</span>
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="perfil-alert perfil-alert--danger mb-3">
-                        <strong>¡Atención!</strong> Esta acción eliminará permanentemente tu cuenta y todos tus datos.
+                    <div class="perfil-alert perfil-alert--danger mb-3 d-flex align-items-start gap-2">
+                        <i class="bi bi-shield-exclamation text-danger" aria-hidden="true"></i>
+                        <div>
+                            <strong>¡Atención!</strong> Esta acción eliminará permanentemente tu cuenta y todos tus datos.
+                        </div>
                     </div>
 
                     {{-- Campo de contraseña: solo para usuarios con cuenta local --}}
@@ -240,12 +240,12 @@
                     </div>
                     @else
                     {{-- Usuarios OAuth: informar que no necesitan contraseña --}}
-                    <div class="perfil-alert perfil-alert--info mb-3">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;vertical-align:middle;">
-                            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                        Tu cuenta está vinculada con <strong>{{ ucfirst(Auth::user()->proveedor->value) }}</strong>.
-                        No se requiere contraseña para continuar.
+                    <div class="perfil-alert perfil-alert--info mb-3 d-flex align-items-start gap-2">
+                        <i class="bi bi-info-circle-fill text-primary" aria-hidden="true"></i>
+                        <div>
+                            Tu cuenta está vinculada con <strong>{{ ucfirst(Auth::user()->proveedor->value) }}</strong>.
+                            No se requiere contraseña para continuar.
+                        </div>
                     </div>
                     @endif
 
@@ -269,7 +269,10 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="perfil-btn perfil-btn--danger">Eliminar Definitivamente</button>
+                    <button type="submit" class="perfil-btn perfil-btn--danger d-flex align-items-center gap-2">
+                        <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                        <span>Eliminar Definitivamente</span>
+                    </button>
                 </div>
             </form>
         </div>

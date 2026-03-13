@@ -83,17 +83,40 @@ function updateCoordinates(latlng) {
     const statusDiv = document.getElementById('ubicacionStatus');
     statusDiv.style.backgroundColor = '#e8f5e9';
     statusDiv.style.borderLeftColor = 'var(--pp-sage)';
-    statusDiv.innerHTML = '<strong style="color: var(--pp-sage);">Ubicación capturada correctamente</strong><p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: var(--pp-coffee-mid);">Lat: ' + lat.toFixed(6) + ', Lng: ' + lng.toFixed(6) + '</p>';
+    statusDiv.innerHTML = `
+        <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
+        <div>
+            <strong style="color: var(--pp-sage);">Ubicación capturada correctamente</strong>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: var(--pp-coffee-mid);">
+                Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}
+            </p>
+        </div>
+    `;
 }
 
 // Esta función ya no se usa - la geolocalización requiere interacción del usuario
+
+function renderBotonUbicacion(boton, { icon = null, text = '', spinner = false }) {
+    if (!boton) {
+        return;
+    }
+
+    let iconMarkup = '';
+    if (spinner) {
+        iconMarkup = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+    } else if (icon) {
+        iconMarkup = `<i class="bi ${icon}" aria-hidden="true"></i>`;
+    }
+
+    boton.innerHTML = `${iconMarkup}<span>${text}</span>`;
+}
 
 // Botón: Obtener ubicación actual
 document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('obtenerUbicacion').addEventListener('click', function() {
         if (navigator.geolocation) {
             this.disabled = true;
-            this.innerHTML = '⏳ Obteniendo ubicación...';
+            renderBotonUbicacion(this, { spinner: true, text: 'Obteniendo ubicación...' });
             
             navigator.geolocation.getCurrentPosition(
                 (position) => {
@@ -107,24 +130,24 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     // Mostrar feedback según la precisión
                     if (accuracy <= 50) {
-                        this.innerHTML = 'Ubicación Precisa Obtenida';
+                        renderBotonUbicacion(this, { icon: 'bi-check-circle-fill', text: 'Ubicación precisa obtenida' });
                         this.style.backgroundColor = 'var(--pp-sage)';
                     } else if (accuracy <= 200) {
-                        this.innerHTML = 'Ubicación Obtenida (±' + Math.round(accuracy) + 'm)';
+                        renderBotonUbicacion(this, { icon: 'bi-geo-alt-fill', text: 'Ubicación obtenida (±' + Math.round(accuracy) + 'm)' });
                         this.style.backgroundColor = 'var(--pp-honey)';
                     } else {
-                        this.innerHTML = 'Ubicación Aproximada (±' + Math.round(accuracy) + 'm)';
+                        renderBotonUbicacion(this, { icon: 'bi-exclamation-triangle-fill', text: 'Ubicación aproximada (±' + Math.round(accuracy) + 'm)' });
                         this.style.backgroundColor = 'var(--pp-caramel)';
                     }
                     
                     setTimeout(() => {
-                        this.innerHTML = 'Obtener Mi Ubicación Actual';
+                        renderBotonUbicacion(this, { icon: 'bi-crosshair', text: 'Obtener Mi Ubicación Actual' });
                         this.style.backgroundColor = 'var(--pp-sage)';
                     }, 4000);
                 },
                 (error) => {
                     this.disabled = false;
-                    this.innerHTML = 'Error al obtener ubicación';
+                    renderBotonUbicacion(this, { icon: 'bi-x-circle-fill', text: 'Error al obtener ubicación' });
                     this.style.backgroundColor = 'var(--pp-terracotta)';
                     
                     let errorMsg = 'No se pudo obtener la ubicación.';
@@ -139,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     alert(errorMsg + '\n\nPuedes hacer clic directamente en el mapa para seleccionar la ubicación manualmente.');
                     
                     setTimeout(() => {
-                        this.innerHTML = 'Obtener Mi Ubicación Actual';
+                        renderBotonUbicacion(this, { icon: 'bi-crosshair', text: 'Obtener Mi Ubicación Actual' });
                         this.style.backgroundColor = 'var(--pp-sage)';
                     }, 4000);
                 },

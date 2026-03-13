@@ -7,6 +7,70 @@ import './bootstrap';
 import * as bootstrap from 'bootstrap';
 
 /**
+ * Validación de teléfonos (solo dígitos) en tiempo real.
+ * Se activa en inputs con data-phone-only="true".
+ */
+const initPhoneNumericValidation = () => {
+	const phoneInputs = document.querySelectorAll('input[data-phone-only="true"]');
+
+	if (!phoneInputs.length) {
+		return;
+	}
+
+	phoneInputs.forEach((input) => {
+		const feedbackId = input.getAttribute('data-phone-feedback-id');
+		const feedback = feedbackId ? document.getElementById(feedbackId) : null;
+
+		const showFeedback = (message) => {
+			input.classList.add('is-invalid');
+			if (feedback) {
+				feedback.textContent = message;
+				feedback.classList.remove('d-none');
+			}
+		};
+
+		const hideFeedback = () => {
+			if (!input.dataset.serverError) {
+				input.classList.remove('is-invalid');
+			}
+			if (feedback) {
+				feedback.textContent = '';
+				feedback.classList.add('d-none');
+			}
+		};
+
+		input.addEventListener('input', (event) => {
+			const rawValue = event.target.value;
+			const onlyDigits = rawValue.replace(/\D/g, '');
+
+			if (rawValue !== onlyDigits) {
+				event.target.value = onlyDigits;
+				showFeedback('Solo se permiten números.');
+				return;
+			}
+
+			const length = onlyDigits.length;
+			if (length > 0 && (length < 10 || length > 15)) {
+				showFeedback('Ingresa entre 10 y 15 dígitos.');
+				return;
+			}
+
+			hideFeedback();
+		});
+
+		input.addEventListener('blur', () => {
+			const length = input.value.length;
+			if (length > 0 && (length < 10 || length > 15)) {
+				showFeedback('Ingresa entre 10 y 15 dígitos.');
+				return;
+			}
+
+			hideFeedback();
+		});
+	});
+};
+
+/**
  * Manejo de dropdowns del navbar con hover
  * Permite abrir menús desplegables al pasar el cursor (desktop)
  * y mantiene funcionalidad de click en móviles
@@ -164,6 +228,7 @@ const enableNavAnimations = () => {
 };
 
 document.addEventListener('DOMContentLoaded', enableNavAnimations);
+document.addEventListener('DOMContentLoaded', initPhoneNumericValidation);
 
 /**
  * =================================================================
