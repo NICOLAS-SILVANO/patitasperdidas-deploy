@@ -9,7 +9,7 @@
             <div class="col-lg-7">
 
                 <div class="text-center mb-4">
-                    <span style="font-size: 3rem;">💳</span>
+                    <i class="bi bi-credit-card" style="font-size: 3rem;"></i>
                     <h1 class="fw-bold mt-2" style="color: var(--pp-primary);">Realiza tu pago</h1>
                     <p class="text-muted">Paso 2 de 2 — Confirma tu suscripción mensual</p>
                 </div>
@@ -42,7 +42,7 @@
 
                     {{-- Referencia de pago --}}
                     <div class="alert alert-info d-flex align-items-center gap-3 mb-4">
-                        <span style="font-size: 1.5rem;">🔖</span>
+                        <i class="bi bi-bookmark-check" style="font-size: 1.5rem;"></i>
                         <div>
                             <div class="fw-semibold">Tu referencia de pago:</div>
                             <div class="font-monospace fs-5 fw-bold">{{ $referencia }}</div>
@@ -54,7 +54,10 @@
                     <div class="row mb-4">
                         <div class="col-md-6 mb-3 mb-md-0">
                             <div class="p-3 rounded-3 h-100" style="background: #f0f7f4; border: 1px solid #b2dfdb;">
-                                <div class="fw-semibold mb-2">🏦 Transferencia / SPEI</div>
+                                <div class="fw-semibold mb-2 d-flex align-items-center gap-1">
+                                    <i class="bi bi-bank"></i>
+                                    Transferencia / SPEI
+                                </div>
                                 <div class="small">
                                     <div><span class="text-muted">Banco:</span> <strong>BBVA</strong></div>
                                     <div><span class="text-muted">CLABE:</span> <strong>012 345 678 901 234 56</strong></div>
@@ -65,7 +68,10 @@
                         </div>
                         <div class="col-md-6">
                             <div class="p-3 rounded-3 h-100" style="background: #fff8e1; border: 1px solid #ffe082;">
-                                <div class="fw-semibold mb-2">🏪 Pago en OXXO</div>
+                                <div class="fw-semibold mb-2 d-flex align-items-center gap-1">
+                                    <i class="bi bi-shop"></i>
+                                    Pago en OXXO
+                                </div>
                                 <div class="small">
                                     <p>Solicita el servicio <strong>OXXO Pay</strong> y proporciona tu referencia:</p>
                                     <div class="font-monospace fw-bold fs-6 text-center py-2"
@@ -90,10 +96,10 @@
                                     id="metodo_pago" name="metodo_pago" required>
                                 <option value="">Selecciona...</option>
                                 <option value="transferencia" @selected(old('metodo_pago') === 'transferencia')>
-                                    🏦 Transferencia bancaria / SPEI
+                                    Transferencia bancaria / SPEI
                                 </option>
                                 <option value="oxxo" @selected(old('metodo_pago') === 'oxxo')>
-                                    🏪 OXXO
+                                    Pago en OXXO
                                 </option>
                             </select>
                             @error('metodo_pago')
@@ -118,8 +124,9 @@
 
                         <div class="d-flex justify-content-between align-items-center">
                             <a href="{{ route('comercial.formulario') }}" class="btn btn-link text-muted">← Volver</a>
-                            <button type="submit" class="btn btn-primary px-5">
-                                Ya pagué, enviar solicitud ✓
+                            <button type="submit" class="btn btn-primary px-5 d-inline-flex align-items-center gap-2">
+                                <span>Ya pagué, enviar solicitud</span>
+                                <i class="bi bi-check-lg"></i>
                             </button>
                         </div>
 

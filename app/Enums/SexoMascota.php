@@ -20,9 +20,9 @@ enum SexoMascota: string
     public function icono(): string
     {
         return match ($this) {
-            self::Macho => '♂️',
-            self::Hembra => '♀️',
-            self::Desconocido => '❓',
+            self::Macho => 'bi-gender-male',
+            self::Hembra => 'bi-gender-female',
+            self::Desconocido => 'bi-question-circle',
         };
     }
 }

@@ -215,9 +215,9 @@ class Mascota extends Model
     public function getIconoTipoAttribute(): string
     {
         return match ($this->tipo) {
-            'perro' => '🐕',
-            'gato' => '🐈',
-            default => '🐾',
+            'perro' => 'bi-paw',
+            'gato' => 'bi-heart',
+            default => 'bi-question-circle',
         };
     }
 }

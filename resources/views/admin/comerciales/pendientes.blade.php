@@ -30,7 +30,7 @@
 
     @if($perfiles->count() === 0)
         <div class="text-center py-5">
-            <div style="font-size: 3rem;">✅</div>
+            <i class="bi bi-emoji-smile display-4 text-success" aria-hidden="true"></i>
             <h5 class="mt-3 text-muted">No hay solicitudes pendientes</h5>
         </div>
     @else
@@ -61,7 +61,14 @@
                             <div class="col-md-4">
                                 <div class="fw-semibold">{{ $perfil->nombre_negocio }}</div>
                                 <div class="small text-muted">
-                                    {{ $perfil->tipo_negocio?->icono() }} {{ $perfil->tipo_negocio?->etiqueta() }}
+                                    @if($perfil->tipo_negocio)
+                                        <span class="d-inline-flex align-items-center gap-2">
+                                            <i class="bi {{ $perfil->tipo_negocio->icono() }}" aria-hidden="true"></i>
+                                            <span>{{ $perfil->tipo_negocio->etiqueta() }}</span>
+                                        </span>
+                                    @else
+                                        —
+                                    @endif
                                 </div>
                                 <div class="small text-muted">
                                     {{ $perfil->usuario->nombres ?? '—' }}
@@ -110,8 +117,9 @@
                                       action="{{ route('admin.aprobar', $perfil) }}"
                                       onsubmit="return confirm('¿Aprobar a {{ addslashes($perfil->nombre_negocio) }} como socio comercial?')">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-success">
-                                        ✓ Aprobar
+                                    <button type="submit" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                        <span>Aprobar</span>
                                     </button>
                                 </form>
 
@@ -119,7 +127,10 @@
                                         class="btn btn-sm btn-outline-danger"
                                         data-bs-toggle="modal"
                                         data-bs-target="#modalRechazar{{ $perfil->id }}">
-                                    ✗ Rechazar
+                                    <span class="d-inline-flex align-items-center gap-1">
+                                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                        <span>Rechazar</span>
+                                    </span>
                                 </button>
                             </div>
                         </div>

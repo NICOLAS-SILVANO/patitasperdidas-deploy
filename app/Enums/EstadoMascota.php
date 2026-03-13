@@ -35,11 +35,11 @@ enum EstadoMascota: string
     public function icono(): string
     {
         return match ($this) {
-            self::Registrada => '🏠',
-            self::Perdida => '🔍',
-            self::Encontrada => '✅',
-            self::EnAdopcion => '💙',
-            self::Adoptada => '🎉',
+            self::Registrada => 'bi-house-door',
+            self::Perdida => 'bi-search',
+            self::Encontrada => 'bi-check-circle',
+            self::EnAdopcion => 'bi-heart',
+            self::Adoptada => 'bi-stars',
         };
     }
 }

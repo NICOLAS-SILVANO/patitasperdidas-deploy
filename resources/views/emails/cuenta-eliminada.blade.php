@@ -53,7 +53,7 @@ Tu cuenta ha sido eliminada
     @if(!$porAdmin)
     <p style="margin:0 0 16px;font-size:15px;color:#2f1c12;line-height:1.6;">
         Si eliminaste tu cuenta por error o si cambias de opinión, puedes registrarte
-        nuevamente en cualquier momento. Las mascotas te necesitan 🐾
+        nuevamente en cualquier momento. Las mascotas te necesitan y siempre serás bienvenido.
     </p>
     @endif
 

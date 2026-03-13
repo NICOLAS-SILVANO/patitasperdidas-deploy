@@ -501,7 +501,7 @@
             contador.textContent += ` — faltan ${faltan} para el mínimo`;
         } else {
             contador.style.color = 'var(--pp-sage)';
-            contador.textContent += ' ✓';
+            contador.textContent += ' — requisito cumplido';
         }
         
         fotosSeleccionadas.forEach((file, index) => {

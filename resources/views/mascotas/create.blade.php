@@ -283,7 +283,7 @@ function previewFotos(input) {
         contador.textContent = archivos.length + ' foto(s) seleccionada(s). Faltan ' + faltan + ' para el mínimo requerido.';
     } else {
         contador.style.color = 'var(--pp-sage)';
-        contador.textContent = archivos.length + ' foto(s) seleccionada(s). ✓';
+        contador.textContent = archivos.length + ' foto(s) seleccionada(s). Requisito cumplido.';
     }
 }
 </script>

@@ -66,7 +66,14 @@
                     <dl class="row mb-0">
                         <dt class="col-sm-5 text-muted">Tipo</dt>
                         <dd class="col-sm-7">
-                            {{ $perfil->tipo_negocio?->icono() }} {{ $perfil->tipo_negocio?->etiqueta() }}
+                            @if($perfil->tipo_negocio)
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <i class="bi {{ $perfil->tipo_negocio->icono() }}" aria-hidden="true"></i>
+                                    <span>{{ $perfil->tipo_negocio->etiqueta() }}</span>
+                                </span>
+                            @else
+                                —
+                            @endif
                         </dd>
 
                         @if($perfil->eslogan)
@@ -181,8 +188,9 @@
                                 @else
                                     <a href="{{ asset('storage/' . $comprobante) }}"
                                        target="_blank"
-                                       class="btn btn-sm btn-outline-secondary">
-                                        📄 Ver comprobante (PDF)
+                                       class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2">
+                                        <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                                        <span>Ver comprobante (PDF)</span>
                                     </a>
                                 @endif
                             </div>
@@ -205,8 +213,9 @@
                               action="{{ route('admin.aprobar', $perfil) }}"
                               onsubmit="return confirm('¿Aprobar a {{ addslashes($perfil->nombre_negocio) }} como socio comercial?')">
                             @csrf
-                            <button type="submit" class="btn btn-success w-100">
-                                ✓ Aprobar solicitud
+                            <button type="submit" class="btn btn-success w-100 d-inline-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                <span>Aprobar solicitud</span>
                             </button>
                         </form>
 
@@ -214,7 +223,10 @@
                                 class="btn btn-outline-danger w-100"
                                 data-bs-toggle="modal"
                                 data-bs-target="#modalRechazar">
-                            ✗ Rechazar solicitud
+                            <span class="d-inline-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                <span>Rechazar solicitud</span>
+                            </span>
                         </button>
 
                     </div>

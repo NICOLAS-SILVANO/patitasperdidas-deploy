@@ -23,8 +23,11 @@
                      style="width: 100%; height: 100%; object-fit: cover;">
             @endif
             <div style="position: absolute; top: 12px; right: 16px; display: flex; gap: 8px;">
-                <a href="{{ route('comercial.editar') }}"
-                   class="btn btn-sm btn-light">✏️ Editar perfil</a>
+                     <a href="{{ route('comercial.editar') }}"
+                         class="btn btn-sm btn-light">
+                          <i class="bi bi-pencil-square me-1"></i>
+                          Editar perfil
+                     </a>
             </div>
         </div>
 
@@ -46,20 +49,30 @@
             <div class="flex-grow-1">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     <h2 class="fw-bold mb-0">{{ $perfil->nombre_negocio }}</h2>
-                    <span class="badge" style="background: var(--pp-sage);">
-                        ✓ Verificado
+                    <span class="badge d-inline-flex align-items-center gap-1" style="background: var(--pp-sage);">
+                        <i class="bi bi-patch-check-fill"></i>
+                        Verificado
                     </span>
                 </div>
                 @if($perfil->eslogan)
                     <p class="text-muted mb-1">{{ $perfil->eslogan }}</p>
                 @endif
                 <div class="d-flex gap-3 flex-wrap small text-muted">
-                    <span>{{ $perfil->tipo_negocio?->icono() }} {{ $perfil->tipo_negocio?->etiqueta() }}</span>
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <i class="bi {{ $perfil->tipo_negocio?->icono() }}"></i>
+                        {{ $perfil->tipo_negocio?->etiqueta() }}
+                    </span>
                     @if($perfil->telefono_negocio)
-                        <span>📞 {{ $perfil->telefono_negocio }}</span>
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-telephone"></i>
+                            {{ $perfil->telefono_negocio }}
+                        </span>
                     @endif
                     @if($perfil->correo_negocio)
-                        <span>✉️ {{ $perfil->correo_negocio }}</span>
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-envelope"></i>
+                            {{ $perfil->correo_negocio }}
+                        </span>
                     @endif
                 </div>
             </div>
@@ -72,13 +85,19 @@
             <div class="p-3 rounded-3 h-100" style="background: #f0f7f4; border: 1px solid #b2dfdb;">
                 <div class="text-muted small mb-1">Suscripción</div>
                 @if($suscripcion && $suscripcion->estaActiva())
-                    <div class="fw-bold text-success fs-5">● Activa</div>
+                    <div class="fw-bold text-success fs-5 d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Activa
+                    </div>
                     <div class="small text-muted">
                         Vence el {{ $suscripcion->periodo_fin->format('d/m/Y') }}
                         · {{ $suscripcion->diasRestantes() }} días restantes
                     </div>
                 @else
-                    <div class="fw-bold text-danger fs-5">● Vencida</div>
+                    <div class="fw-bold text-danger fs-5 d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        Vencida
+                    </div>
                     <div class="small text-muted">Renueva para mantener tu perfil activo</div>
                     <a href="{{ route('comercial.pago', $perfil) }}" class="btn btn-sm btn-warning mt-2">
                         Renovar ahora
@@ -90,14 +109,20 @@
             <div class="p-3 rounded-3 h-100" style="background: #f8f9fa; border: 1px solid #dee2e6;">
                 <div class="text-muted small mb-1">Productos publicados</div>
                 <div class="fw-bold fs-3">{{ $productos->total() ?? $productos->count() }}</div>
-                <a href="#" class="small text-primary">Gestionar productos →</a>
+                <a href="#" class="small text-primary d-inline-flex align-items-center gap-1">
+                    Gestionar productos
+                    <i class="bi bi-arrow-right"></i>
+                </a>
             </div>
         </div>
         <div class="col-md-4">
             <div class="p-3 rounded-3 h-100" style="background: #f8f9fa; border: 1px solid #dee2e6;">
                 <div class="text-muted small mb-1">Servicios publicados</div>
                 <div class="fw-bold fs-3">{{ $servicios->total() ?? $servicios->count() }}</div>
-                <a href="#" class="small text-primary">Gestionar servicios →</a>
+                <a href="#" class="small text-primary d-inline-flex align-items-center gap-1">
+                    Gestionar servicios
+                    <i class="bi bi-arrow-right"></i>
+                </a>
             </div>
         </div>
     </div>
@@ -108,7 +133,7 @@
             <div class="p-4 rounded-3 text-center h-100 d-flex flex-column align-items-center justify-content-center"
                  style="border: 2px dashed var(--bs-border-color, #dee2e6); cursor: pointer;"
                  onclick="alert('Próximamente: módulo de productos')">
-                <span style="font-size: 2.5rem;">📦</span>
+                <i class="bi bi-box-seam" style="font-size: 2.5rem;"></i>
                 <div class="fw-semibold mt-2">Agregar producto</div>
                 <div class="text-muted small">Publica artículos con precio, stock e imágenes</div>
             </div>
@@ -117,7 +142,7 @@
             <div class="p-4 rounded-3 text-center h-100 d-flex flex-column align-items-center justify-content-center"
                  style="border: 2px dashed var(--bs-border-color, #dee2e6); cursor: pointer;"
                  onclick="alert('Próximamente: módulo de servicios')">
-                <span style="font-size: 2.5rem;">🔧</span>
+                <i class="bi bi-tools" style="font-size: 2.5rem;"></i>
                 <div class="fw-semibold mt-2">Agregar servicio</div>
                 <div class="text-muted small">Publica tus servicios con precios y modalidad</div>
             </div>

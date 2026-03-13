@@ -34,11 +34,11 @@ Implementa navegación responsive con Bootstrap y estados activos
             'routes' => ['servicios', 'servicios/*', 'mi-negocio', 'mi-negocio/*', 'unirse-como-socio', 'unirse-como-socio/*'],
             'items' => [
                 Auth::check() && Auth::user()->rol?->esComercial()
-                    ? ['label' => '🏪 Mi Negocio', 'url' => route('comercial.dashboard')]
-                    : ['label' => 'Unirse como Socio', 'url' => Auth::check() ? route('comercial.formulario') : route('login')],
-                ['label' => 'Consultas veterinarias', 'url' => '#'],
-                ['label' => 'Alianzas', 'url' => '#'],
-                ['label' => 'Donaciones', 'url' => '#'],
+                    ? ['label' => 'Mi Negocio', 'url' => route('comercial.dashboard'), 'icon' => 'bi-shop']
+                    : ['label' => 'Actualizar a Perfil Comercial', 'url' => Auth::check() ? route('comercial.formulario') : route('login'), 'icon' => 'bi-shop-window'],
+                ['label' => 'Consultas veterinarias', 'url' => '#', 'icon' => 'bi-heart-pulse'],
+                ['label' => 'Alianzas', 'url' => '#', 'icon' => 'bi-people'],
+                ['label' => 'Donaciones', 'url' => '#', 'icon' => 'bi-gift'],
             ],
         ],
         [
@@ -121,10 +121,15 @@ Implementa navegación responsive con Bootstrap y estados activos
                             @foreach ($navItem['items'] as $subItem)
                                 <li>
                                     <a 
-                                        class="dropdown-item site-navbar__dropdown-item {{ $isActive($subItem['url']) ? 'active' : '' }}" 
+                                        class="dropdown-item site-navbar__dropdown-item {{ $isActive($subItem['url']) ? 'active' : '' }} {{ ($subItem['highlight'] ?? false) ? 'fw-semibold text-primary' : '' }}" 
                                         href="{{ $subItem['url'] }}"
                                     >
-                                        {{ $subItem['label'] }}
+                                        <span class="d-inline-flex align-items-center gap-2">
+                                            @if(!empty($subItem['icon']))
+                                                <i class="bi {{ $subItem['icon'] }}" aria-hidden="true"></i>
+                                            @endif
+                                            <span>{{ $subItem['label'] }}</span>
+                                        </span>
                                     </a>
                                 </li>
                             @endforeach

@@ -6,6 +6,7 @@ use App\Enums\BusinessType;
 use App\Models\Pago;
 use App\Models\PerfilComercial;
 use App\Models\Suscripcion;
+use App\Models\Ubicacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -50,8 +51,22 @@ class PerfilComercialController extends Controller
             'sitio_web' => 'nullable|url|max:500',
             'logo' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
             'banner' => 'nullable|image|mimes:jpeg,jpg,png|max:4096',
+            // Campos de ubicación
+            'calle' => 'nullable|string|max:200',
+            'colonia' => 'nullable|string|max:150',
+            'municipio' => 'nullable|string|max:150',
+            'ciudad' => 'required|string|max:100',
+            'estado_rep' => 'required|string|max:100',
+            'codigo_postal' => 'nullable|string|max:10',
+            'referencias' => 'nullable|string|max:500',
+            'latitud' => 'nullable|numeric|between:-90,90',
+            'longitud' => 'nullable|numeric|between:-180,180',
+            'google_place_id' => 'nullable|string|max:300',
+            'google_maps_url' => 'nullable|url|max:700',
         ], [
             'tipo_negocio.in' => 'Selecciona un tipo de negocio válido.',
+            'ciudad.required' => 'La ciudad es obligatoria.',
+            'estado_rep.required' => 'El estado es obligatorio.',
         ]);
 
         $logoPath = null;
@@ -64,24 +79,50 @@ class PerfilComercialController extends Controller
             $bannerPath = $request->file('banner')->store('comerciales/banners', 'public');
         }
 
-        $perfil = PerfilComercial::create([
-            'usuario_id' => $usuario->id,
-            'nombre_negocio' => $validated['nombre_negocio'],
-            'tipo_negocio' => $validated['tipo_negocio'],
-            'descripcion' => $validated['descripcion'] ?? null,
-            'eslogan' => $validated['eslogan'] ?? null,
-            'rfc' => $validated['rfc'] ?? null,
-            'telefono_negocio' => $validated['telefono_negocio'],
-            'correo_negocio' => $validated['correo_negocio'] ?? null,
-            'whatsapp' => $validated['whatsapp'] ?? null,
-            'sitio_web' => $validated['sitio_web'] ?? null,
-            'logo' => $logoPath,
-            'banner' => $bannerPath,
-            'estado' => 'pendiente',
-            'verificado' => false,
-        ]);
+        // Crear ubicación y perfil en una transacción
+        $perfil = DB::transaction(function () use ($usuario, $validated, $logoPath, $bannerPath, $request) {
+            // 1. Crear la ubicación primero
+            $ubicacion = Ubicacion::create([
+                'calle' => $validated['calle'] ?? null,
+                'colonia' => $validated['colonia'] ?? null,
+                'municipio' => $validated['municipio'] ?? null,
+                'ciudad' => $validated['ciudad'],
+                'estado_rep' => $validated['estado_rep'],
+                'pais' => 'México',
+                'codigo_postal' => $validated['codigo_postal'] ?? null,
+                'referencias' => $validated['referencias'] ?? null,
+                'latitud' => $validated['latitud'] ?? null,
+                'longitud' => $validated['longitud'] ?? null,
+                'google_place_id' => $validated['google_place_id'] ?? null,
+                'google_maps_url' => $validated['google_maps_url'] ?? null,
+                'fuente_geo' => ($validated['latitud'] && $validated['longitud']) ? 'mapa_manual' : 'texto',
+            ]);
 
-        return redirect()->route('comercial.pago', $perfil);
+            // 2. Crear el perfil comercial con la ubicación
+            return PerfilComercial::create([
+                'usuario_id' => $usuario->id,
+                'nombre_negocio' => $validated['nombre_negocio'],
+                'tipo_negocio' => $validated['tipo_negocio'],
+                'descripcion' => $validated['descripcion'] ?? null,
+                'eslogan' => $validated['eslogan'] ?? null,
+                'rfc' => $validated['rfc'] ?? null,
+                'telefono_negocio' => $validated['telefono_negocio'],
+                'correo_negocio' => $validated['correo_negocio'] ?? null,
+                'whatsapp' => $validated['whatsapp'] ?? null,
+                'sitio_web' => $validated['sitio_web'] ?? null,
+                'logo' => $logoPath,
+                'banner' => $bannerPath,
+                'ubicacion_id' => $ubicacion->id,
+                'estado' => 'pendiente',
+                'verificado' => false,
+            ]);
+        });
+
+        // Actualizar el tipo de usuario a comercial
+        $usuario->update(['tipo_usuario' => 'comercial']);
+
+        return redirect()->route('comercial.esperando')
+            ->with('success', '¡Solicitud enviada! Tu perfil está siendo revisado por nuestro equipo.');
     }
 
     // ── Paso 2: instrucciones de pago ────────────────────────────────────

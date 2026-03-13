@@ -28,13 +28,13 @@ enum EspecieMascota: string
     public function icono(): string
     {
         return match ($this) {
-            self::Perro => '🐕',
-            self::Gato => '🐈',
-            self::Ave => '🐦',
-            self::Conejo => '🐰',
-            self::Reptil => '🦎',
-            self::Roedor => '🐭',
-            self::Otro => '🐾',
+            self::Perro => 'bi-paw',
+            self::Gato => 'bi-heart',
+            self::Ave => 'bi-feather',
+            self::Conejo => 'bi-flower3',
+            self::Reptil => 'bi-droplet-half',
+            self::Roedor => 'bi-circle',
+            self::Otro => 'bi-question-circle',
         };
     }
 }
