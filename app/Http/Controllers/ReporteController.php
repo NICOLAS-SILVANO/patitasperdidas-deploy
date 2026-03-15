@@ -13,7 +13,8 @@ class ReporteController extends Controller
     {
         $reportes = ReportePerdida::with(['mascota', 'fotos', 'usuario'])
             ->where('estado', 'activo')
-            ->latest('fecha_perdida')
+            // ordenar por la columna real en BD
+            ->latest('fecha_extravio')
             ->paginate(12);
 
         return view('reportes.index', compact('reportes'));

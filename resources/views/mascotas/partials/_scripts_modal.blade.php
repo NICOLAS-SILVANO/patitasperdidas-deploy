@@ -15,7 +15,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const monto = parseFloat(document.getElementById('montoRecompensa').value) || 0;
         const metodoPago = document.getElementById('metodoPagoRecompensa').value.trim();
         
-        document.getElementById('recompensa').value = monto;
+        document.getElementById('recompensa').value = monto > 0 ? '1' : '0';
+        document.getElementById('montoRecompensaInput').value = monto;
         document.getElementById('metodoPago').value = metodoPago;
         
         if (monto > 0) {
