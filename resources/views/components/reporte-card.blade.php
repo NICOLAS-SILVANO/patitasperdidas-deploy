@@ -17,7 +17,7 @@
         <strong>Error:</strong> Este reporte no tiene una mascota asociada. Por favor, contacta al administrador.
     </div>
 @else
-<div class="card border-0 mb-4" style="max-width: 1200px; margin-left: auto; margin-right: auto; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 30px rgba(204, 85, 68, 0.15); background-color: white;">
+<div class="card border-0 mb-4" style="max-width: 800x; margin-left: auto; margin-right: auto; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 30px rgba(204, 85, 68, 0.15); background-color: white;">
     <div class="row g-0">
         {{-- Columna de imágenes con carrusel --}}
         <div class="col-md-5" style="position: relative; min-height: 450px;">
@@ -166,7 +166,7 @@
                             {{ $reporte->ubicacion_perdida ?? 'Ubicación no especificada' }}
                         </span>
                         <span style="color: var(--pp-terracotta); font-size: 0.95rem; font-weight: 700;">
-                            {{ $reporte->fecha_perdida->diffForHumans() }}
+                            {{ $reporte->fecha_perdida ? $reporte->fecha_perdida->diffForHumans() : 'Fecha no especificada' }}
                         </span>
                     </div>
                 </div>

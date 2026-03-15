@@ -243,9 +243,10 @@ class MascotaController extends Controller
             'fecha_extravio' => 'required|date|before_or_equal:today',
             'hora_aproximada' => 'nullable|date_format:H:i',
             'circunstancias' => 'nullable|string|max:500',
-            'lleva_collar' => 'boolean',
+            'lleva_collar' => 'nullable|in:0,1',
             'descripcion_collar' => 'nullable|string|max:200',
-            'recompensa' => 'boolean',
+            'radio_busqueda_km' => 'nullable|numeric|min:0',
+            'recompensa' => 'in:0,1',
             'monto_recompensa' => 'nullable|numeric|min:0|required_if:recompensa,1',
             'metodo_pago_recomp' => 'nullable|string|max:80',
             'contacto_nombre' => 'nullable|string|max:200',
@@ -260,6 +261,7 @@ class MascotaController extends Controller
             'fotos.*.image' => 'Cada archivo debe ser una imagen válida.',
             'fotos.*.mimes' => 'Las fotos deben ser JPG o PNG.',
             'fotos.*.max' => 'Cada foto no puede superar 5MB.',
+            'monto_recompensa.required_if' => 'El monto de la recompensa es obligatorio cuando ofreces recompensa.',
         ]);
 
         // Crear el reporte de pérdida
@@ -273,9 +275,10 @@ class MascotaController extends Controller
             'fecha_extravio' => $validated['fecha_extravio'],
             'hora_aproximada' => $validated['hora_aproximada'] ?? null,
             'circunstancias' => $validated['circunstancias'] ?? null,
+            'radio_busqueda_km' => $validated['radio_busqueda_km'] ?? null,
             'lleva_collar' => $request->boolean('lleva_collar'),
             'descripcion_collar' => $validated['descripcion_collar'] ?? null,
-            'recompensa' => $request->boolean('recompensa'),
+            'recompensa' => $validated['recompensa'],
             'monto_recompensa' => $validated['monto_recompensa'] ?? null,
             'metodo_pago_recomp' => $validated['metodo_pago_recomp'] ?? null,
             'contacto_nombre' => $validated['contacto_nombre'] ?? null,
@@ -307,6 +310,10 @@ class MascotaController extends Controller
     /**
      * Marcar mascota como recuperada
      */
+    public function darAdopcion(Mascota $mascota)
+{
+    return view('mascotas.adopcion', compact('mascota'));
+} 
     public function marcarRecuperada(Mascota $mascota)
     {
         // Verificar que la mascota pertenece al usuario
@@ -319,6 +326,7 @@ class MascotaController extends Controller
             return redirect()->route('mascotas.index')
                 ->with('error', 'Esta mascota no está reportada como perdida.');
         }
+        
 
         // Marcar como recuperada
         $mascota->marcarComoEncontrada();

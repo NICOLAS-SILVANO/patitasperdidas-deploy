@@ -84,17 +84,13 @@
                 {{-- Card de reporte de pérdida --}}
                 <div class="auth-card">
                     <div class="auth-card__header">
-                        <h1 class="auth-card__title d-flex align-items-center gap-2">
-                            <i class="bi bi-megaphone-fill text-primary" aria-hidden="true"></i>
-                            <span>Reportar Mascota Perdida</span>
-                        </h1>
+                        <h1 class="auth-card__title">Reportar Mascota Perdida</h1>
                         <p class="text-muted mb-0">Completa la información para publicar el reporte de pérdida</p>
                     </div>
 
                     {{-- Información de la mascota (context) --}}
-                    <div class="perfil-alert perfil-alert--success mb-4 d-flex align-items-start gap-3" role="status" aria-live="polite">
-                        <i class="bi bi-info-circle-fill text-success fs-4" aria-hidden="true"></i>
-                        <div class="d-flex align-items-center gap-3 flex-grow-1">
+                    <div class="perfil-alert perfil-alert--success mb-4">
+                        <div class="d-flex align-items-center gap-3">
                             @if($mascota->foto_principal)
                                 <img src="{{ $mascota->foto_url }}" 
                                      alt="{{ $mascota->nombre }}" 
@@ -113,16 +109,13 @@
 
                     {{-- Errores de validación --}}
                     @if($errors->any())
-                        <div class="perfil-alert perfil-alert--danger d-flex align-items-start gap-2" role="alert">
-                            <i class="bi bi-exclamation-octagon-fill text-danger" aria-hidden="true"></i>
-                            <div>
-                                <strong>Por favor corrige los siguientes errores:</strong>
-                                <ul class="mb-0 mt-2">
-                                    @foreach($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
+                        <div class="perfil-alert perfil-alert--danger">
+                            <strong>Por favor corrige los siguientes errores:</strong>
+                            <ul class="mb-0 mt-2">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
                         </div>
                     @endif
 
@@ -172,14 +165,11 @@
                             <label for="fotos" class="form-label">
                                 Fotos del lugar del extravío <span class="text-danger">*</span>
                             </label>
-                            <div class="text-muted small mb-2 d-flex align-items-start gap-2">
-                                <i class="bi bi-camera" aria-hidden="true"></i>
-                                <span>Sube entre 3 y 5 fotos para ayudar en la búsqueda (máx. 5MB por foto).</span>
-                            </div>
-                            <div class="text-muted small mb-2 d-flex align-items-start gap-2">
-                                <i class="bi bi-lightbulb" aria-hidden="true"></i>
-                                <span><strong>Tip:</strong> Selecciona todas a la vez con <kbd>Ctrl</kbd> (Windows) o <kbd>Cmd</kbd> (Mac).</span>
-                            </div>
+                            <p class="text-muted small mb-2">
+                                Sube entre 3 y 5 fotos para ayudar en la búsqueda (máx. 5MB por foto)<br>
+                                <strong>Tip:</strong> Selecciona todas a la vez con <kbd>Ctrl</kbd> (Windows) o <kbd>Cmd</kbd> (Mac)
+                            </p>
+                            </p>
                             
                             {{-- Área de drag and drop --}}
                             <div id="drop-area" 
@@ -194,8 +184,7 @@
                                     Haz clic aquí o arrastra las fotos
                                 </p>
                                 <p class="mb-0 small text-muted">
-                                    Selecciona entre 3 y 5 imágenes (JPG, PNG) •
-                                    <span id="fotos-contador" style="font-weight:600;" role="status" aria-live="polite">0 / mín. 3</span>
+                                    Selecciona entre 3 y 5 imágenes (JPG, PNG) • <span id="fotos-contador" style="font-weight:600;">0 / mín. 3</span>
                                 </p>
                             </div>
                             
@@ -248,33 +237,26 @@
                                 Ubicación Exacta en el Mapa <span class="text-danger">*</span>
                             </h5>
                             
-                            <div class="map-info d-flex align-items-start gap-3">
-                                <i class="bi bi-geo-alt-fill text-warning fs-3" aria-hidden="true"></i>
-                                <div>
-                                    <strong>IMPORTANTE: Debes marcar la ubicación exacta</strong>
-                                    <p class="mb-2 mt-2 small">
-                                        <strong>Opción 1:</strong> Haz clic en "Obtener Mi Ubicación Actual" para usar el GPS de tu dispositivo<br>
-                                        <strong>Opción 2:</strong> Haz clic directamente en el mapa donde se perdió tu mascota
-                                    </p>
-                                </div>
+                            <div class="map-info">
+                                <strong>IMPORTANTE: Debes marcar la ubicación exacta</strong>
+                                <p class="mb-2 mt-2 small">
+                                    <strong>Opción 1:</strong> Haz clic en "Obtener Mi Ubicación Actual" para usar el GPS de tu dispositivo<br>
+                                    <strong>Opción 2:</strong> Haz clic directamente en el mapa donde se perdió tu mascota
+                                </p>
                             </div>
 
                             <div class="mb-3">
                                 <button type="button" 
                                         id="obtenerUbicacion" 
-                                        class="btn w-100 mb-3 d-flex align-items-center justify-content-center gap-2"
+                                        class="btn w-100 mb-3"
                                         style="background-color: var(--pp-sage); color: white; font-weight: 600; border: none; padding: 0.9rem; border-radius: 10px; font-size: 1.05rem;">
-                                    <i class="bi bi-crosshair" aria-hidden="true"></i>
-                                    <span>Obtener Mi Ubicación Actual</span>
+                                    Obtener Mi Ubicación Actual
                                 </button>
                             </div>
 
-                            <div id="ubicacionStatus" class="alert d-flex align-items-start gap-2" style="background-color: #fff8e6; border-left: 4px solid var(--pp-honey); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;" role="status" aria-live="polite">
-                                <i class="bi bi-clock-history text-warning" aria-hidden="true"></i>
-                                <div>
-                                    <strong style="color: var(--pp-coffee-dark);">Esperando ubicación...</strong>
-                                    <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: var(--pp-coffee-mid);">Haz clic en el botón de arriba o directamente en el mapa</p>
-                                </div>
+                            <div id="ubicacionStatus" class="alert" style="background-color: #fff8e6; border-left: 4px solid var(--pp-honey); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                                <strong style="color: var(--pp-coffee-dark);">Esperando ubicación...</strong>
+                                <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: var(--pp-coffee-mid);">Haz clic en el botón de arriba o directamente en el mapa</p>
                             </div>
 
                             <div id="map"></div>
@@ -301,24 +283,61 @@
                             @enderror
                         </div>
 
+                        {{-- Collar y radio de búsqueda --}}
+                        <div class="mb-4">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" value="1"
+                                       id="lleva_collar_checkbox" name="lleva_collar" {{ old('lleva_collar') ? 'checked' : '' }}>
+                                <label class="form-check-label" for="lleva_collar_checkbox">
+                                    Lleva collar
+                                </label>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="descripcion_collar" class="form-label">
+                                    Descripción del collar (opcional)
+                                </label>
+                                <input type="text"
+                                       class="form-control @error('descripcion_collar') is-invalid @enderror"
+                                       id="descripcion_collar" name="descripcion_collar"
+                                       value="{{ old('descripcion_collar') }}" maxlength="200">
+                                @error('descripcion_collar')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="radio_busqueda_km" class="form-label">
+                                    Radio de búsqueda (km, opcional)
+                                </label>
+                                <input type="number"
+                                       class="form-control @error('radio_busqueda_km') is-invalid @enderror"
+                                       id="radio_busqueda_km" name="radio_busqueda_km"
+                                       value="{{ old('radio_busqueda_km') }}" step="0.1" min="0">
+                                @error('radio_busqueda_km')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
                         {{-- Botón de Recompensa --}}
                         <div class="mb-4">
                             <button type="button" 
                                     id="btnAbrirRecompensa" 
-                                    class="btn w-100 d-flex align-items-center justify-content-center gap-2"
-                                    style="background-color: var(--pp-honey); color: white; font-weight: 600; border: none; padding: 1rem; border-radius: 10px;">
-                                <i class="bi bi-gift-fill" aria-hidden="true"></i>
+                                    class="btn w-100"
+                                    style="background-color: var(--pp-honey); color: white; font-weight: 600; border: none; padding: 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="white" viewBox="0 0 16 16">
+                                    <path d="M4 10.781c.148 1.667 1.513 2.85 3.591 3.003V15h1.043v-1.216c2.27-.179 3.678-1.438 3.678-3.3 0-1.59-.947-2.51-2.956-3.028l-.722-.187V3.467c1.122.11 1.879.714 2.07 1.616h1.47c-.166-1.6-1.54-2.748-3.54-2.875V1H7.591v1.233c-1.939.23-3.27 1.472-3.27 3.156 0 1.454.966 2.483 2.661 2.917l.61.162v4.031c-1.149-.17-1.94-.8-2.131-1.718H4zm3.391-3.836c-1.043-.263-1.6-.825-1.6-1.616 0-.944.704-1.641 1.8-1.828v3.495l-.2-.05zm1.591 1.872c1.287.323 1.852.859 1.852 1.769 0 1.097-.826 1.828-2.2 1.939V8.73l.348.086z"/>
+                                </svg>
                                 <span id="btnRecompensaTexto">Ofrecer Recompensa (Opcional)</span>
                             </button>
                             <input type="hidden" id="recompensa" name="recompensa" value="0">
+                            <input type="hidden" id="montoRecompensaInput" name="monto_recompensa" value="0">
                             <input type="hidden" id="metodoPago" name="metodo_pago_recomp" value="">
                             <div id="recompensaActual" class="mt-2 p-3 rounded" style="background-color: #fff8e6; border-left: 4px solid var(--pp-honey); display: none;">
-                                <div class="mb-2 d-flex align-items-center gap-2">
-                                    <i class="bi bi-cash-stack text-warning" aria-hidden="true"></i>
-                                    <div>
-                                        <strong style="color: var(--pp-coffee-dark);">Recompensa Ofrecida:</strong> 
-                                        <span id="recompensaDisplay" style="color: var(--pp-honey); font-size: 1.2rem; font-weight: 700;">$0.00</span>
-                                    </div>
+                                <div class="mb-2">
+                                    <strong style="color: var(--pp-coffee-dark);">Recompensa Ofrecida:</strong> 
+                                    <span id="recompensaDisplay" style="color: var(--pp-honey); font-size: 1.2rem; font-weight: 700;">$0.00</span>
                                 </div>
                                 <div id="metodoPagoDisplay" style="display: none;">
                                     <strong style="color: var(--pp-coffee-dark); font-size: 0.9rem;">Método de pago:</strong> 
@@ -373,28 +392,23 @@
                         </div>
 
                         {{-- Aviso importante --}}
-                        <div class="perfil-alert perfil-alert--danger mb-4 d-flex align-items-start gap-2">
-                            <i class="bi bi-shield-exclamation text-danger" aria-hidden="true"></i>
-                            <div>
-                                <strong>Importante:</strong><br>
-                                Al publicar este reporte, tu mascota será visible públicamente para que otras personas puedan ayudar a encontrarla. 
-                                Tu información de contacto también será visible.
-                            </div>
+                        <div class="perfil-alert perfil-alert--danger mb-4">
+                            <strong>Importante:</strong><br>
+                            Al publicar este reporte, tu mascota será visible públicamente para que otras personas puedan ayudar a encontrarla. 
+                            Tu información de contacto también será visible.
                         </div>
 
                         {{-- Botones de acción --}}
                         <div class="d-flex gap-2">
                             <a href="{{ route('mascotas.index') }}" 
-                               class="btn d-flex align-items-center justify-content-center gap-2" 
+                               class="btn" 
                                style="background-color: var(--pp-clay); color: white; font-weight: 600; border: none; padding: 0.75rem 2rem; border-radius: 50px; flex: 1;">
-                                <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                                <span>Cancelar</span>
+                                Cancelar
                             </a>
                             <button type="submit" 
-                                    class="btn d-flex align-items-center justify-content-center gap-2" 
+                                    class="btn" 
                                     style="background-color: var(--pp-coffee-base); color: white; font-weight: 600; border: none; padding: 0.75rem 2rem; border-radius: 50px; flex: 2;">
-                                <i class="bi bi-flag-fill" aria-hidden="true"></i>
-                                <span>Publicar Reporte de Pérdida</span>
+                                Publicar Reporte de Pérdida
                             </button>
                         </div>
                     </form>
@@ -422,7 +436,6 @@
      */
     document.addEventListener('DOMContentLoaded', function() {
         const dropArea = document.getElementById('drop-area');
-        actualizarEstadoFotos(document.getElementById('fotos-contador'), 0);
         
         // Prevenir comportamiento por defecto
         ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
@@ -513,12 +526,21 @@
         
         if (fotosSeleccionadas.length === 0) {
             preview.style.display = 'none';
-            actualizarEstadoFotos(contador, 0);
+            contador.textContent = '0 fotos seleccionadas';
             return;
         }
         
         preview.style.display = 'flex';
-        actualizarEstadoFotos(contador, fotosSeleccionadas.length);
+        contador.textContent = `${fotosSeleccionadas.length} foto${fotosSeleccionadas.length !== 1 ? 's' : ''} seleccionada${fotosSeleccionadas.length !== 1 ? 's' : ''}`;
+        
+        const faltan = Math.max(0, 3 - fotosSeleccionadas.length);
+        if (faltan > 0) {
+            contador.style.color = 'var(--pp-terracotta)';
+            contador.textContent += ` — faltan ${faltan} para el mínimo`;
+        } else {
+            contador.style.color = 'var(--pp-sage)';
+            contador.textContent += ' ✓';
+        }
         
         fotosSeleccionadas.forEach((file, index) => {
             const reader = new FileReader();
@@ -590,32 +612,6 @@
         
         input.files = dataTransfer.files;
         mostrarPreview();
-    }
-
-    /**
-     * Actualiza el contador de fotos con iconografía accesible
-     */
-    function actualizarEstadoFotos(contador, total) {
-        if (!contador) {
-            return;
-        }
-
-        const faltan = Math.max(0, 3 - total);
-        const plural = total === 1 ? '' : 's';
-
-        if (total === 0) {
-            contador.style.color = 'var(--pp-coffee-mid)';
-            contador.innerHTML = '<i class="bi bi-card-image me-1" aria-hidden="true"></i><span class="visually-hidden">Estado de carga de fotos</span>0 / mín. 3';
-            return;
-        }
-
-        if (faltan > 0) {
-            contador.style.color = 'var(--pp-terracotta)';
-            contador.innerHTML = `<i class="bi bi-exclamation-circle-fill me-1" aria-hidden="true"></i><span class="visualmente-hidden">Estado de carga de fotos</span>${total} foto${plural} seleccionada${plural} · faltan ${faltan} para el mínimo de 3`;
-        } else {
-            contador.style.color = 'var(--pp-sage)';
-            contador.innerHTML = `<i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i><span class="visualmente-hidden">Estado de carga de fotos</span>${total} foto${plural} seleccionada${plural} · requisito cumplido`;
-        }
     }
 </script>
 @endpush

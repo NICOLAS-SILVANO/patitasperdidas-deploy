@@ -26,6 +26,8 @@ Route::get('/inicio', function () {
 // Rutas Públicas de Reportes (visible para todos)
 Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
 Route::get('/reportes/{reporte}', [ReporteController::class, 'show'])->name('reportes.show');
+Route::get('/mascotas/{mascota}/dar-adopcion', [MascotaController::class, 'darAdopcion'])
+    ->name('mascotas.dar-adopcion');
 
 // Google Authentication socialite
 Route::get('auth/google', [GoogleController::class, 'redirectToGoogle'])->name('google.iniciar-sesion');
@@ -63,6 +65,7 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
         Route::get('/comerciales/{perfil}', [AdminController::class, 'verSolicitud'])->name('comerciales.detalle');
         Route::post('/comerciales/{perfil}/aprobar', [AdminController::class, 'aprobar'])->name('aprobar');
         Route::post('/comerciales/{perfil}/rechazar', [AdminController::class, 'rechazar'])->name('rechazar');
+        
     });
 
     // Rutas de Mascotas
@@ -77,6 +80,8 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
     // Ruta para marcar como recuperada
     Route::post('/mascotas/{mascota}/marcar-recuperada', [MascotaController::class, 'marcarRecuperada'])
         ->name('mascotas.marcar-recuperada');
+        Route::post('/mascotas/{mascota}/adopcion', [MascotaController::class, 'guardarAdopcion'])
+    ->name('mascotas.guardar-adopcion');
 });
 
 // Rutas Legales (públicas)

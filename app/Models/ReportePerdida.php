@@ -86,7 +86,7 @@ class ReportePerdida extends Model
      */
     public function fotos(): HasMany
     {
-        return $this->hasMany(FotoReportePerdida::class);
+        return $this->hasMany(FotoReportePerdida::class, 'reporte_id');
     }
 
     /**
@@ -226,7 +226,7 @@ class ReportePerdida extends Model
         $partes = array_filter([
             $this->ultima_ubicacion_vista,
             $this->ciudad,
-            $this->estado,
+            $this->estado?->value,
         ]);
 
         return ! empty($partes) ? implode(', ', $partes) : null;
