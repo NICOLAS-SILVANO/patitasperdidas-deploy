@@ -1,32 +1,93 @@
 /**
- * Variables globales de diseño - PatitasPerdidas
- * Define la paleta de colores y variables semánticas del proyecto
+ * SISTEMA DE COLORES UNIFICADO - PatitasPerdidas
+ * Paleta única y coherente para navbar, fondos, estados, mensajes y sombras
  * 
- * PALETA DE COLORES:
- * - Tonos oscuros (texto): coffee-dark (#2f1c12), coffee-mid (#4b2d1d)
- * - Tono base (primario): coffee-base (#8c5b3d)
- * - Tonos cálidos (acentos): caramel (#c7814f), honey (#e7b478)
- * - Tonos claros (fondos): cream (#f6ede3), foam (#fff8f0)
- * - Colores funcionales: sage (éxito), clay (advertencia), terracotta (error)
+ * ESTRUCTURA:
+ * 1. Paleta principal (13 colores base)
+ * 2. Mapas temáticos por categoría (estados, fondos, texto, bordes, sombras)
+ * 3. Variables CSS para runtime
+ * 4. Sin duplicados ni incompatibilidades
  */
 
 /* =====================================================
-   PALETA DE COLORES PRINCIPAL
+   1. PALETA DE COLORES BASE (13 colores únicos)
    ===================================================== */
 $pp-palette: (
+	// Escala de cafés (primario)
 	'coffee-dark': #2f1c12,      // Texto principal oscuro
-	'coffee-mid': #4b2d1d,       // Encabezados y texto secundario
+	'coffee-mid': #4b2d1d,       // Headers, navbar, botones secundarios
 	'coffee-base': #8c5b3d,      // Color primario (botones, enlaces)
-	'caramel': #c7814f,          // Acento cálido
-	'honey': #e7b478,            // Acento claro/highlights
-	'honey-dark': #d9a05f,       // Honey más oscuro para hover
-	'honey-light': #f5d9b3,      // Honey más claro para fondos
-	'clay': #d89263,             // Advertencia
-	'terracotta': #bb5a3a,       // Error/peligro
-	'terracotta-light': #d47657, // Terracotta más claro para hover
-	'sage': #8f9b7a,             // Éxito
-	'cream': #f6ede3,            // Fondo principal
-	'foam': #fff8f0              // Superficie elevada / cards
+	
+	// Acentos cálidos (honey/oro)
+	'caramel': #c7814f,          // Acento secundario
+	'honey': #e7b478,            // Hover, highlights (navbar, botones)
+	'honey-dark': #d9a05f,       // Variante más oscura de honey para hover
+	'honey-light': #f5d9b3,      // Fondos cálidos, superficies tintadas
+	
+	// Funcionales (advertencia/error/éxito)
+	'clay': #d89263,             // Advertencia (warning)
+	'terracotta': #bb5a3a,       // Error/peligro (danger)
+	'terracotta-light': #d47657, // Error hover/variante
+	'sage': #8f9b7a,             // Éxito (success)
+	
+	// Fondos/surfaces
+	'cream': #f6ede3,            // Fondo principal body
+	'foam': #fff8f0              // Superficie elevada, cards
+);
+
+/* =====================================================
+   2. MAPAS TEMÁTICOS (Estados, Fondos, Bordes, Sombras)
+   ===================================================== */
+// Estados principales con variantes
+$pp-states: (
+	'success': (
+		'base': map-get($pp-palette, 'sage'),           // #8f9b7a
+		'dark': #6b8c5a,
+		'light': #f0f7f4,
+		'text': #155724
+	),
+	'warning': (
+		'base': map-get($pp-palette, 'clay'),           // #d89263
+		'dark': #c1743c,
+		'light': #fff3cd,
+		'text': #856404
+	),
+	'error': (
+		'base': map-get($pp-palette, 'terracotta'),     // #bb5a3a
+		'dark': #9b3f2a,
+		'light': #f8d7da,
+		'text': #721c24
+	),
+	'info': (
+		'base': #17a2b8,
+		'dark': #0c5460,
+		'light': #d1ecf1,
+		'text': #0c5460
+	)
+);
+
+// Fondos por nivel de jerarquía
+$pp-surfaces: (
+	'primary': map-get($pp-palette, 'foam'),       // #fff8f0 - cards, modales
+	'secondary': #fdfbf7,                          // Superficie alternativa muy clara
+	'tertiary': #f8f6f3,                           // Superficie alternativa
+	'sand': #faf3e0                                // Tonos arena (para variaciones)
+);
+
+// Sistema de bordes
+$pp-borders: (
+	'light': rgba(47, 28, 18, 0.08),               // Sutil
+	'normal': rgba(47, 28, 18, 0.12),              // Estándar (default)
+	'strong': rgba(47, 28, 18, 0.25)               // Visible/enfatizado
+);
+
+// Sistema de sombras (5 niveles)
+$pp-shadows: (
+	'xs': 0 2px 4px rgba(47, 28, 18, 0.04),
+	'sm': 0 4px 8px rgba(47, 28, 18, 0.08),
+	'md': 0 8px 16px rgba(47, 28, 18, 0.12),
+	'lg': 0 12px 24px rgba(47, 28, 18, 0.18),
+	'xl': 0 16px 32px rgba(47, 28, 18, 0.25)
 );
 
 /* =====================================================
@@ -87,22 +148,26 @@ $link-hover-color: $color-highlight;
    VARIABLES CSS (Para uso en JavaScript/HTML)
    ===================================================== */
 :root {
-    // Paleta principal
-    --pp-coffee-dark: #{map-get($pp-palette, 'coffee-dark')};
-    --pp-coffee-mid: #{map-get($pp-palette, 'coffee-mid')};
-    --pp-coffee-base: #{map-get($pp-palette, 'coffee-base')};
-    --pp-caramel: #{map-get($pp-palette, 'caramel')};
-    --pp-honey: #{map-get($pp-palette, 'honey')};
-    --pp-honey-dark: #{map-get($pp-palette, 'honey-dark')};
-    --pp-honey-light: #{map-get($pp-palette, 'honey-light')};
-    --pp-clay: #{map-get($pp-palette, 'clay')};
-    --pp-terracotta: #{map-get($pp-palette, 'terracotta')};
-    --pp-terracotta-light: #{map-get($pp-palette, 'terracotta-light')};
-    --pp-sage: #{map-get($pp-palette, 'sage')};
-    --pp-cream: #{map-get($pp-palette, 'cream')};
-    --pp-foam: #{map-get($pp-palette, 'foam')};
+    /* ============================================
+       PALETA PRINCIPAL (13 colores base)
+       ============================================ */
+    --pp-coffee-dark: #{map-get($pp-palette, 'coffee-dark')};      // #2f1c12
+    --pp-coffee-mid: #{map-get($pp-palette, 'coffee-mid')};        // #4b2d1d
+    --pp-coffee-base: #{map-get($pp-palette, 'coffee-base')};      // #8c5b3d
+    --pp-caramel: #{map-get($pp-palette, 'caramel')};              // #c7814f
+    --pp-honey: #{map-get($pp-palette, 'honey')};                  // #e7b478
+    --pp-honey-dark: #{map-get($pp-palette, 'honey-dark')};        // #d9a05f
+    --pp-honey-light: #{map-get($pp-palette, 'honey-light')};      // #f5d9b3
+    --pp-clay: #{map-get($pp-palette, 'clay')};                    // #d89263
+    --pp-terracotta: #{map-get($pp-palette, 'terracotta')};        // #bb5a3a
+    --pp-terracotta-light: #{map-get($pp-palette, 'terracotta-light')}; // #d47657
+    --pp-sage: #{map-get($pp-palette, 'sage')};                    // #8f9b7a
+    --pp-cream: #{map-get($pp-palette, 'cream')};                  // #f6ede3
+    --pp-foam: #{map-get($pp-palette, 'foam')};                    // #fff8f0
     
-    // Semánticos
+    /* ============================================
+       VARIABLES SEMÁNTICAS (Uso en componentes)
+       ============================================ */
     --pp-text: #{$color-text};
     --pp-text-secondary: #{$color-text-secondary};
     --pp-text-muted: #{$color-text-muted};
@@ -113,17 +178,45 @@ $link-hover-color: $color-highlight;
     --pp-background: #{$color-background};
     --pp-surface: #{$color-surface};
     --pp-surface-secondary: #{$color-surface-secondary};
-    --pp-border: #{$color-border};
-    --pp-border-strong: #{$color-border-strong};
     
-    // Estados
+    /* ============================================
+       SUPERFICIES / FONDOS (Surfaces)
+       ============================================ */
+    --pp-sand: #{map-get($pp-surfaces, 'sand')};                   // #faf3e0 - Fondos cálidos
+    --pp-coffee-light: #d4a574;                                    // Variante clara de café
+    --surface-elevated: #{map-get($pp-surfaces, 'primary')};       // #fff8f0 - Superficies/cards
+    
+    /* ============================================
+       BORDES (Borders)
+       ============================================ */
+    --pp-border: #{map-get($pp-borders, 'normal')};
+    --pp-border-light: #{map-get($pp-borders, 'light')};
+    --pp-border-strong: #{map-get($pp-borders, 'strong')};
+    
+    /* ============================================
+       ESTADOS (State colors)
+       ============================================ */
     --pp-success: #{$color-success};
     --pp-warning: #{$color-warning};
     --pp-error: #{$color-error};
     --pp-info: #{$color-info};
     
-    // Sombras (para contraste)
-    --shadow-soft: rgba(47, 28, 18, 0.06);
-    --shadow-medium: rgba(47, 28, 18, 0.12);
-    --shadow-strong: rgba(47, 28, 18, 0.18);
+    // Fondos de estado (para alertas)
+    --pp-success-bg: #f0f7f4;
+    --pp-warning-bg: #fff3cd;
+    --pp-error-bg: #f8d7da;
+    --pp-info-bg: #d1ecf1;
+    
+    /* ============================================
+       SOMBRAS (5 niveles)
+       ============================================ */
+    --shadow-xs: #{map-get($pp-shadows, 'xs')};
+    --shadow-sm: #{map-get($pp-shadows, 'sm')};
+    --shadow-md: #{map-get($pp-shadows, 'md')};
+    --shadow-soft: #{map-get($pp-shadows, 'md')};                  // Alias para legibilidad
+    --shadow-lg: #{map-get($pp-shadows, 'lg')};
+    --shadow-medium: #{map-get($pp-shadows, 'lg')};                // Alias para legibilidad
+    --shadow-xl: #{map-get($pp-shadows, 'xl')};
+    --shadow-strong: #{map-get($pp-shadows, 'xl')};                // Alias para legibilidad
+    --shadow-muted: rgba(47, 28, 18, 0.04);                        // Sombra muy sutil
 }

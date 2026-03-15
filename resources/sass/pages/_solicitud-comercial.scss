@@ -15,7 +15,7 @@
    HERO SECTION - PERFIL COMERCIAL
    ===================================================== */
 .perfil-comercial-hero {
-    background: #4b2d1d;
+    background: var(--pp-coffee-mid);
     color: white;
     padding: 5rem 0 4rem;
     position: relative;
@@ -36,17 +36,19 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--pp-honey);
     backdrop-filter: blur(10px);
     padding: 0.5rem 1.25rem;
     border-radius: 50px;
     font-size: 0.9rem;
     font-weight: 600;
     margin-bottom: 1.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: var(--pp-coffee-dark);
+    border: 1px solid var(--pp-honey-light);
 
     i {
         font-size: 1.1rem;
+        color: var(--pp-coffee-mid);
     }
 }
 
@@ -92,15 +94,16 @@
         display: flex;
         align-items: center;
         gap: 1rem;
-        background: rgba(255, 255, 255, 0.15);
+        background: var(--pp-honey-light);
         backdrop-filter: blur(10px);
         padding: 1rem 1.5rem;
         border-radius: 15px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        border: 1px solid var(--pp-honey);
 
         i {
             font-size: 2rem;
-            opacity: 0.9;
+            opacity: 1;
+            color: var(--pp-coffee-base);
         }
 
         strong {
@@ -108,12 +111,14 @@
             font-size: 1.5rem;
             font-weight: 800;
             line-height: 1;
+            color: var(--pp-coffee-dark);
         }
 
         span {
             display: block;
             font-size: 0.85rem;
-            opacity: 0.9;
+            opacity: 1;
+            color: var(--pp-coffee-mid);
             margin-top: 0.25rem;
         }
     }
@@ -195,18 +200,18 @@
     &:hover {
         transform: translateY(-8px);
         box-shadow: 0 8px 30px rgba(140, 91, 61, 0.15);
-        border-color: #e7b478;
-        background: #f5d9b3;
+        border-color: var(--pp-honey);
+        background: var(--pp-honey-light);
 
         .beneficio-icon {
-            background: #e7b478;
-            color: #2f1c12;
+            background: var(--pp-honey);
+            color: var(--pp-coffee-dark);
             transform: scale(1.15) rotate(5deg);
             box-shadow: 0 6px 20px rgba(199, 129, 79, 0.3);
         }
 
         h3 {
-            color: #2f1c12;
+            color: var(--pp-coffee-dark);
         }
     }
 
@@ -214,7 +219,7 @@
         width: 70px;
         height: 70px;
         border-radius: 50%;
-        background: #4b2d1d;
+        background: var(--pp-coffee-mid);
         color: white;
         display: flex;
         align-items: center;
@@ -231,7 +236,7 @@
     h3 {
         font-size: 1.1rem;
         font-weight: 700;
-        color: #2f1c12;
+        color: var(--pp-coffee-dark);
         margin-bottom: 0.75rem;
     }
 
@@ -379,7 +384,7 @@
 
 .pricing-badge {
     display: inline-block;
-    background: #4b2d1d;
+    background: var(--pp-coffee-mid);
     color: white;
     padding: 0.5rem 1.5rem;
     border-radius: 50px;
@@ -469,14 +474,14 @@
     gap: 0.75rem;
     width: 100%;
     padding: 1.125rem 2rem;
-    background: #4b2d1d;
+    background: var(--pp-coffee-mid);
     color: white;
     font-size: 1.1rem;
     font-weight: 700;
     border-radius: 50px;
     text-decoration: none;
     transition: all 0.3s ease;
-    border: 2px solid #4b2d1d;
+    border: 2px solid var(--pp-coffee-mid);
     box-shadow: 0 4px 15px rgba(140, 91, 61, 0.2);
 
     i {
@@ -485,9 +490,9 @@
     }
 
     &:hover {
-        background: #e7b478;
-        color: #2f1c12;
-        border-color: #e7b478;
+        background: var(--pp-honey);
+        color: var(--pp-coffee-dark);
+        border-color: var(--pp-honey);
         transform: translateY(-3px);
         box-shadow: 0 6px 20px rgba(199, 129, 79, 0.35);
 
@@ -525,7 +530,7 @@
         width: 80px;
         height: 80px;
         margin: 0 auto 1.5rem;
-        background: #4b2d1d;
+        background: var(--pp-coffee-mid);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -615,7 +620,7 @@
 
     .paso-item.active {
         .paso-numero {
-            background: #4b2d1d;
+            background: var(--pp-coffee-mid);
             color: white;
             box-shadow: 0 4px 15px rgba(140, 91, 61, 0.4);
             transform: scale(1.1);
@@ -828,14 +833,14 @@
     }
 
     &--primary {
-        background: #4b2d1d;
+        background: var(--pp-coffee-mid);
         color: white;
-        border: 2px solid #4b2d1d;
+        border: 2px solid var(--pp-coffee-mid);
 
         &:hover {
-            background: #e7b478;
-            color: #2f1c12;
-            border-color: #e7b478;
+            background: var(--pp-honey);
+            color: var(--pp-coffee-dark);
+            border-color: var(--pp-honey);
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(199, 129, 79, 0.3);
 
@@ -852,13 +857,13 @@
 
     &--secondary {
         background: white;
-        color: #4b2d1d;
-        border: 2px solid #4b2d1d;
+        color: var(--pp-coffee-mid);
+        border: 2px solid var(--pp-coffee-mid);
 
         &:hover {
-            background: #e7b478;
-            color: #2f1c12;
-            border-color: #e7b478;
+            background: var(--pp-honey);
+            color: var(--pp-coffee-dark);
+            border-color: var(--pp-honey);
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(199, 129, 79, 0.3);
 

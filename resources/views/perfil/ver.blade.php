@@ -240,13 +240,13 @@
                     </div>
                     @else
                     {{-- Usuarios OAuth: informar que no necesitan contraseña --}}
-                    <div class="perfil-alert perfil-alert--info mb-3 d-flex align-items-start gap-2">
-                        <i class="bi bi-info-circle-fill text-primary" aria-hidden="true"></i>
-                        <div>
+                    <!-- <div class="perfil-alert perfil-alert--info mb-3 d-flex align-items-start gap-2">
+                        <i class="bi bi-info-circle-fill text-primary" aria-hidden="true"></i> -->
+                        <!-- <div>
                             Tu cuenta está vinculada con <strong>{{ ucfirst(Auth::user()->proveedor->value) }}</strong>.
                             No se requiere contraseña para continuar.
-                        </div>
-                    </div>
+                        </div> -->
+                    <!-- </div> -->
                     @endif
 
                     <div class="mb-3">

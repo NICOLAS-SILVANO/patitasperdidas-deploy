@@ -30,7 +30,7 @@
 
                     <section class="legal-section">
                         <h2>2. Datos Personales que Recabamos</h2>
-                        <!-- <p>
+                        <p>
                             Para cumplir con las finalidades de este Aviso de Privacidad, recabamos las siguientes 
                             categorías de datos personales:
                         </p>
@@ -448,7 +448,7 @@
                         <p>
                             Para cualquier duda, aclaración o solicitud relacionada con este Aviso de Privacidad, 
                             puede contactarnos en:
-                        </p> -->
+                        </p>
                         <ul class="contact-list">
                             <li><strong>Email:</strong> <a href="https://mail.google.com/mail/?view=cm&fs=1&to=ing.developer.patitas@gmail.com&su=Privacidad%20y%20Protección%20de%20Datos" target="_blank" rel="noopener noreferrer" title="Enviar correo">ing.developer.patitas@gmail.com</a></li>
                             <li><strong>Asunto:</strong> "Privacidad y Protección de Datos"</li>
