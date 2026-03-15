@@ -125,16 +125,16 @@
 
 /* Bootstrap overrides */
 .card {
-    border: 1px solid var(--pp-border);
+    border: 3px solid var(--pp-caramel);
     box-shadow: 0 4px 12px var(--shadow-soft);
-    border-radius: 16px;
+    border-radius: 25px;
 
     .card-header {
         background-color: var(--pp-primary);
         color: #fff;
         font-weight: 600;
         border-bottom: 2px solid var(--pp-accent);
-        border-radius: 16px 16px 0 0 !important;
+        border-radius: 22px 22px 0 0 !important;
     }
 }
 

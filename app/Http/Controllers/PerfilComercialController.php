@@ -18,7 +18,7 @@ class PerfilComercialController extends Controller
 
     // ── Paso 1: formulario de solicitud ─────────────────────────────────
 
-    public function formulario()
+    public function index()
     {
         $usuario = Auth::user();
 
@@ -27,8 +27,9 @@ class PerfilComercialController extends Controller
         }
 
         $tipos = BusinessType::cases();
+        $googleMapsApiKey = config('services.google_maps.api_key');
 
-        return view('perfil-comercial.solicitud', compact('usuario', 'tipos'));
+        return view('perfil-comercial.index', compact('usuario', 'tipos', 'googleMapsApiKey'));
     }
 
     public function guardar(Request $request)
@@ -42,22 +43,19 @@ class PerfilComercialController extends Controller
         $validated = $request->validate([
             'nombre_negocio' => 'required|string|max:200',
             'tipo_negocio' => 'required|in:'.implode(',', array_column(BusinessType::cases(), 'value')),
-            'descripcion' => 'nullable|string|max:1000',
-            'eslogan' => 'nullable|string|max:300',
+            'descripcion' => 'required|string|max:1000',
             'rfc' => 'nullable|string|max:20',
             'telefono_negocio' => 'required|string|max:20',
-            'correo_negocio' => 'nullable|email|max:255',
-            'whatsapp' => 'nullable|string|max:20',
-            'sitio_web' => 'nullable|url|max:500',
+            'correo_negocio' => 'required|email|max:255',
+            'whatsapp' => 'required|string|max:20',
+            'facebook_negocio' => 'nullable|url|max:500',
+            'horarios' => 'required|string|max:1000',
             'logo' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
             'banner' => 'nullable|image|mimes:jpeg,jpg,png|max:4096',
             // Campos de ubicación
-            'calle' => 'nullable|string|max:200',
-            'colonia' => 'nullable|string|max:150',
-            'municipio' => 'nullable|string|max:150',
-            'ciudad' => 'required|string|max:100',
+            'calle' => 'required|string|max:200',
+            'colonia' => 'required|string|max:150',
             'estado_rep' => 'required|string|max:100',
-            'codigo_postal' => 'nullable|string|max:10',
             'referencias' => 'nullable|string|max:500',
             'latitud' => 'nullable|numeric|between:-90,90',
             'longitud' => 'nullable|numeric|between:-180,180',
@@ -65,8 +63,11 @@ class PerfilComercialController extends Controller
             'google_maps_url' => 'nullable|url|max:700',
         ], [
             'tipo_negocio.in' => 'Selecciona un tipo de negocio válido.',
-            'ciudad.required' => 'La ciudad es obligatoria.',
             'estado_rep.required' => 'El estado es obligatorio.',
+            'horarios.required' => 'Los horarios de atención son obligatorios.',
+            'calle.required' => 'La calle y número son obligatorios.',
+            'colonia.required' => 'La colonia es obligatoria.',
+            'colonia.required' => 'La colonia es obligatoria.',
         ]);
 
         $logoPath = null;
@@ -80,16 +81,13 @@ class PerfilComercialController extends Controller
         }
 
         // Crear ubicación y perfil en una transacción
-        $perfil = DB::transaction(function () use ($usuario, $validated, $logoPath, $bannerPath, $request) {
+        $perfil = DB::transaction(function () use ($usuario, $validated, $logoPath, $bannerPath) {
             // 1. Crear la ubicación primero
             $ubicacion = Ubicacion::create([
-                'calle' => $validated['calle'] ?? null,
-                'colonia' => $validated['colonia'] ?? null,
-                'municipio' => $validated['municipio'] ?? null,
-                'ciudad' => $validated['ciudad'],
+                'calle' => $validated['calle'],
+                'colonia' => $validated['colonia'],
                 'estado_rep' => $validated['estado_rep'],
                 'pais' => 'México',
-                'codigo_postal' => $validated['codigo_postal'] ?? null,
                 'referencias' => $validated['referencias'] ?? null,
                 'latitud' => $validated['latitud'] ?? null,
                 'longitud' => $validated['longitud'] ?? null,
@@ -103,16 +101,16 @@ class PerfilComercialController extends Controller
                 'usuario_id' => $usuario->id,
                 'nombre_negocio' => $validated['nombre_negocio'],
                 'tipo_negocio' => $validated['tipo_negocio'],
-                'descripcion' => $validated['descripcion'] ?? null,
-                'eslogan' => $validated['eslogan'] ?? null,
+                'descripcion' => $validated['descripcion'],
                 'rfc' => $validated['rfc'] ?? null,
                 'telefono_negocio' => $validated['telefono_negocio'],
-                'correo_negocio' => $validated['correo_negocio'] ?? null,
-                'whatsapp' => $validated['whatsapp'] ?? null,
-                'sitio_web' => $validated['sitio_web'] ?? null,
+                'correo_negocio' => $validated['correo_negocio'],
+                'whatsapp' => $validated['whatsapp'],
+                'facebook_negocio' => $validated['facebook_negocio'] ?? null,
                 'logo' => $logoPath,
                 'banner' => $bannerPath,
                 'ubicacion_id' => $ubicacion->id,
+                'horarios' => $validated['horarios'],
                 'estado' => 'pendiente',
                 'verificado' => false,
             ]);
@@ -123,6 +121,74 @@ class PerfilComercialController extends Controller
 
         return redirect()->route('comercial.esperando')
             ->with('success', '¡Solicitud enviada! Tu perfil está siendo revisado por nuestro equipo.');
+    }
+
+    // ── AJAX: Obtener ubicación en tiempo real ──────────────────────────
+
+    public function obtenerUbicacion(Request $request)
+    {
+        $validated = $request->validate([
+            'calle' => 'required|string|max:200',
+            'colonia' => 'required|string|max:150',
+            'estado_rep' => 'required|string|max:100',
+        ]);
+
+        // Construir address para Google Places Geocoding
+        $address = "{$validated['calle']}, {$validated['colonia']}, {$validated['estado_rep']}, México";
+
+        try {
+            // Obtener API Key
+            $apiKey = env('GOOGLE_MAPS_API_KEY');
+            $encodedAddress = urlencode($address);
+            $url = "https://maps.googleapis.com/maps/api/geocode/json?address={$encodedAddress}&key={$apiKey}";
+
+            $response = file_get_contents($url);
+            $result = json_decode($response, true);
+
+            if ($result['status'] !== 'OK' || empty($result['results'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se encontró la ubicación. Verifica los datos e intenta de nuevo.',
+                ], 400);
+            }
+
+            $location = $result['results'][0];
+            $geometry = $location['geometry'];
+            $placeId = $location['place_id'] ?? null;
+            $addressComponents = $location['address_components'] ?? [];
+
+            $latitude = $geometry['location']['lat'];
+            $longitude = $geometry['location']['lng'];
+            $mapsUrl = "https://www.google.com/maps/search/?api=1&query={$latitude},{$longitude}";
+
+            // Intentar obtener información adicional con Place Details
+            $placeDetails = null;
+            if ($placeId) {
+                $detailsUrl = "https://maps.googleapis.com/maps/api/place/details/json?place_id={$placeId}&key={$apiKey}&fields=formatted_phone_number,website,opening_hours";
+                $detailsResponse = @file_get_contents($detailsUrl);
+                if ($detailsResponse) {
+                    $placeDetails = json_decode($detailsResponse, true);
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'latitud' => $latitude,
+                'longitud' => $longitude,
+                'google_place_id' => $placeId,
+                'google_maps_url' => $mapsUrl,
+                'formatted_address' => $location['formatted_address'] ?? $address,
+                'address_components' => $addressComponents,
+                'telefono' => $placeDetails['result']['formatted_phone_number'] ?? null,
+                'website' => $placeDetails['result']['website'] ?? null,
+                'horarios' => $placeDetails['result']['opening_hours']['weekday_text'] ?? null,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al obtener la ubicación: '.$e->getMessage(),
+            ], 500);
+        }
     }
 
     // ── Paso 2: instrucciones de pago ────────────────────────────────────
@@ -204,7 +270,7 @@ class PerfilComercialController extends Controller
         $perfil = $usuario->perfilComercial;
 
         if (! $perfil) {
-            return redirect()->route('comercial.formulario');
+            return redirect()->route('comercial.index');
         }
 
         if ($perfil->verificado && $perfil->estado === 'activo') {
@@ -242,7 +308,7 @@ class PerfilComercialController extends Controller
         $perfil = $usuario->perfilComercial;
 
         if (! $perfil) {
-            return redirect()->route('comercial.formulario');
+            return redirect()->route('comercial.index');
         }
 
         $tipos = BusinessType::cases();
@@ -261,15 +327,14 @@ class PerfilComercialController extends Controller
 
         $validated = $request->validate([
             'nombre_negocio' => 'required|string|max:200',
-            'descripcion' => 'nullable|string|max:1000',
-            'eslogan' => 'nullable|string|max:300',
+            'tipo_negocio' => 'required|in:'.implode(',', array_column(BusinessType::cases(), 'value')),
+            'descripcion' => 'required|string|max:1000',
             'rfc' => 'nullable|string|max:20',
             'telefono_negocio' => 'required|string|max:20',
-            'correo_negocio' => 'nullable|email|max:255',
-            'whatsapp' => 'nullable|string|max:20',
-            'sitio_web' => 'nullable|url|max:500',
-            'facebook_negocio' => 'nullable|string|max:300',
-            'instagram_negocio' => 'nullable|string|max:300',
+            'correo_negocio' => 'required|email|max:255',
+            'whatsapp' => 'required|string|max:20',
+            'facebook_negocio' => 'nullable|url|max:500',
+            'horarios' => 'required|string|max:1000',
             'logo' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
             'banner' => 'nullable|image|mimes:jpeg,jpg,png|max:4096',
         ]);

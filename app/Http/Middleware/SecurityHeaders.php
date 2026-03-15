@@ -28,8 +28,8 @@ class SecurityHeaders
         $response->headers->set('X-XSS-Protection', '1; mode=block');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
-        // Restringir permisos del navegador (cámara, micrófono, geolocalización)
-        $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+        // Permitir geolocalización en el sitio, restringir cámara y micrófono
+        $response->headers->set('Permissions-Policy', 'geolocation=(self), microphone=(), camera=()');
 
         // Content Security Policy (CSP) - solo en producción para no afectar desarrollo
         if (app()->environment('production')) {

@@ -35,7 +35,7 @@ Implementa navegación responsive con Bootstrap y estados activos
             'items' => [
                 Auth::check() && Auth::user()->rol?->esComercial()
                     ? ['label' => 'Mi Negocio', 'url' => route('comercial.dashboard'), 'icon' => 'bi-shop']
-                    : ['label' => 'Actualizar a Perfil Comercial', 'url' => Auth::check() ? route('comercial.formulario') : route('login'), 'icon' => 'bi-shop-window'],
+                    : ['label' => 'Actualizar a Perfil Comercial', 'url' => Auth::check() ? route('comercial.index') : route('login'), 'icon' => 'bi-shop-window'],
                 ['label' => 'Consultas veterinarias', 'url' => '#', 'icon' => 'bi-heart-pulse'],
                 ['label' => 'Alianzas', 'url' => '#', 'icon' => 'bi-people'],
                 ['label' => 'Donaciones', 'url' => '#', 'icon' => 'bi-gift'],

@@ -123,7 +123,7 @@
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center">
-                            <a href="{{ route('comercial.formulario') }}" class="btn btn-link text-muted">← Volver</a>
+                            <a href="{{ route('comercial.index') }}" class="btn btn-link text-muted">← Volver</a>
                             <button type="submit" class="btn btn-primary px-5 d-inline-flex align-items-center gap-2">
                                 <span>Ya pagué, enviar solicitud</span>
                                 <i class="bi bi-check-lg"></i>

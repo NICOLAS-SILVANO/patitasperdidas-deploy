@@ -94,11 +94,11 @@
         display: flex;
         align-items: center;
         gap: 1rem;
-        background: var(--pp-honey-light);
+        background: var(--pp-honey);
         backdrop-filter: blur(10px);
         padding: 1rem 1.5rem;
-        border-radius: 15px;
-        border: 1px solid var(--pp-honey);
+        border-radius: 50px;
+        border: 1px solid var(--pp-honey-light);
 
         i {
             font-size: 2rem;
@@ -511,11 +511,12 @@
    FORMULARIO SECTION
    ===================================================== */
 #formulario {
-    padding: 4rem 0;
+    padding: 4rem 1.5rem;
+    background: var(--pp-foam);
     scroll-margin-top: 80px;
 
     @media (max-width: 768px) {
-        padding: 3rem 0;
+        padding: 3rem 1rem;
     }
 }
 
@@ -651,8 +652,9 @@
    ===================================================== */
 .solicitud-card {
     background: white;
-    border-radius: 20px;
+    border-radius: 25px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    border: 3px solid var(--pp-caramel);
     overflow: hidden;
 }
 

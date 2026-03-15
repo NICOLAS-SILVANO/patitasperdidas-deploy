@@ -16,10 +16,10 @@ Archivo: resources/views/perfil/editar.blade.php
 /* Card del formulario */
 .editar-perfil-card {
     background: var(--pp-surface);
-    border-radius: 24px;
+    border-radius: 25px;
     padding: 2.5rem;
     box-shadow: 0 8px 32px var(--shadow-medium);
-    border: 1px solid var(--pp-border);
+    border: 3px solid var(--pp-caramel);
 }
 
 /* Header del formulario */

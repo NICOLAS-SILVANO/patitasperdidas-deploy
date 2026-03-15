@@ -46,8 +46,9 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
     Route::delete('/perfil/eliminar', [PerfilController::class, 'eliminarDefinitivamente'])->name('perfil.eliminar');
 
     // Rutas de Perfil Comercial (solicitud - para usuarios sin perfil comercial)
-    Route::get('/unirse-como-socio', [PerfilComercialController::class, 'formulario'])->name('comercial.formulario');
+    Route::get('/unirse-como-socio', [PerfilComercialController::class, 'index'])->name('comercial.index');
     Route::post('/unirse-como-socio', [PerfilComercialController::class, 'guardar'])->name('comercial.guardar');
+    Route::post('/comercial/obtener-ubicacion', [PerfilComercialController::class, 'obtenerUbicacion'])->name('comercial.obtener-ubicacion');
     Route::get('/unirse-como-socio/{perfil}/pago', [PerfilComercialController::class, 'mostrarPago'])->name('comercial.pago');
     Route::post('/unirse-como-socio/{perfil}/pago', [PerfilComercialController::class, 'procesarPago'])->name('comercial.procesar-pago');
     Route::get('/unirse-como-socio/esperando', [PerfilComercialController::class, 'esperando'])->name('comercial.esperando');

@@ -14,8 +14,8 @@ Incluye hero section, formularios y botones OAuth
 
 .auth-hero {
     background: rgba(140, 91, 61, 0.08);
-    border: 1px solid rgba(140, 91, 61, 0.18);
-    border-radius: 24px;
+    border: 3px solid var(--pp-caramel);
+    border-radius: 25px;
     padding: 2.5rem;
     color: var(--pp-text);
     position: relative;
@@ -66,10 +66,10 @@ Incluye hero section, formularios y botones OAuth
 
 .auth-card {
     background: white;
-    border-radius: 24px;
+    border-radius: 25px;
     padding: 2.5rem;
     box-shadow: 0 25px 50px var(--shadow-strong);
-    border: 1px solid var(--pp-border);
+    border: 3px solid var(--pp-caramel);
 }
 
 .auth-card__header {
