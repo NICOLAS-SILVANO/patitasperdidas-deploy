@@ -28,7 +28,7 @@ function loadGoogleMapsAPI() {
         script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=geocoding,places`;
         script.async = true;
         script.onload = () => {
-            console.log('✓ Google Maps API cargado exitosamente');
+            console.log('Google Maps API cargado exitosamente');
             resolve();
         };
         script.onerror = (error) => {
@@ -74,7 +74,7 @@ function initMap() {
     // Cargar coordenadas existentes
     loadExistingCoordinates();
 
-    console.log('✓ Mapa inicializado correctamente');
+    console.log('Mapa inicializado correctamente');
 }
 
 // ── Cargar coordenadas existentes
@@ -86,7 +86,7 @@ function loadExistingCoordinates() {
         const position = { lat: parseFloat(lat), lng: parseFloat(lng) };
         marker.setPosition(position);
         map.setCenter(position);
-        console.log('✓ Coordenadas existentes cargadas');
+        console.log('Coordenadas existentes cargadas');
     }
 }
 
@@ -133,7 +133,7 @@ function saveCoordinatesToForm(position) {
     document.getElementById('google_maps_url').value = 
         `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
     
-    console.log('📍 Coordenadas guardadas:', lat, lng);
+    console.log('Coordenadas guardadas:', lat, lng);
 }
 
 // ── Procesar click del mapa (buscar dirección si campos están llenos)
@@ -144,7 +144,7 @@ async function processLocationClick() {
 
     // Si TODOS los campos esenciales están llenos, validar en backend
     if (calle && colonia && estado_rep) {
-        console.log('📨 Campos completos. Validando con backend...');
+        console.log('Campos completos. Validando con backend...');
         await callBackendForLocation(calle, colonia, estado_rep);
     } else {
         // Si faltan campos, mostrar mensaje instructivo
@@ -208,7 +208,7 @@ async function callBackendForLocation(calle, colonia, estado_rep) {
                 `<i class="bi bi-check-circle"></i> ¡Ubicación verificada!<br>
                 <small class="text-muted">${data.formatted_address}</small>`
             );
-            console.log('✓ Ubicación validada por backend');
+            console.log('Ubicación validada por backend');
         } else {
             showStatus('error', 
                 `<i class="bi bi-geo-slash"></i> ${data.message || 'Ubicación no encontrada'}`
@@ -239,7 +239,7 @@ async function obtenerUbicacionDelUsuario() {
                 const lat = position.coords.latitude;
                 const lng = position.coords.longitude;
                 const accuracy = position.coords.accuracy;
-                console.log('✓ GPS capturado:', lat, lng, '(precisión: ' + accuracy.toFixed(0) + 'm)');
+                console.log('GPS capturado:', lat, lng, '(precisión: ' + accuracy.toFixed(0) + 'm)');
                 await procesarUbicacionCapturada(lat, lng);
             },
             (error) => {
@@ -253,7 +253,7 @@ async function obtenerUbicacionDelUsuario() {
             { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
         );
     } else {
-        console.warn('⚠️ Geolocation no soportado');
+        console.warn('Geolocation no soportado');
         usarIPGeolocation();
     }
 }
@@ -267,7 +267,7 @@ async function usarIPGeolocation() {
         
         if (data.latitude && data.longitude) {
             const city = data.city || data.region_code || '';
-            console.log('✓ IP ubicación:', data.latitude, data.longitude, city);
+            console.log('IP ubicación:', data.latitude, data.longitude, city);
             showStatus('info', 
                 `<i class="bi bi-info-circle"></i> Ubicación detectada por IP: ${city}<br>
                 <small>Esta es una ubicación aproximada. Para mayor precisión, autoriza el acceso a GPS</small>`
@@ -314,7 +314,7 @@ async function procesarUbicacionCapturada(lat, lng) {
 // ── Reverse geocoding
 async function reverseGeocodeLocation(location) {
     return new Promise((resolve) => {
-        console.log('🔍 Reverse geocoding:', location);
+        console.log('Reverse geocoding:', location);
         
         geocoder.geocode({ location: location }, (results, status) => {
             if (status === 'OK' && results.length > 0) {
@@ -332,7 +332,7 @@ async function reverseGeocodeLocation(location) {
                     `<i class="bi bi-check-circle"></i> ¡Ubicación capturada!<br>
                     <small class="text-muted">${formatted}</small>`
                 );
-                console.log('✓ Ubicación procesada exitosamente');
+                console.log('Ubicación procesada exitosamente');
             } else {
                 console.warn('Reverse geocoding sin resultados:', status);
                 // Obtener las coordenadas guardadas
@@ -391,7 +391,7 @@ function parseAddressComponents(addressComponents) {
     });
 
     components.calle = components.calle.trim().replace(/\s+/g, ' ');
-    console.log('📍 Components finales extraídos:', components);
+    console.log('Componentes finales extraídos:', components);
     return components;
 }
 
@@ -403,21 +403,21 @@ function fillFormFields(components) {
         const input = document.getElementById('calle');
         if (input) {
             input.value = components.calle;
-            console.log('✓ Calle:', components.calle);
+            console.log('Calle:', components.calle);
         }
     }
     if (components.colonia) {
         const input = document.getElementById('colonia');
         if (input) {
             input.value = components.colonia;
-            console.log('✓ Colonia:', components.colonia);
+            console.log('Colonia:', components.colonia);
         }
     }
     if (components.estado) {
         const input = document.getElementById('estado_rep');
         if (input) {
             input.value = components.estado;
-            console.log('✓ Estado:', components.estado);
+            console.log('Estado:', components.estado);
         }
     }
 }
@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     try {
         await loadGoogleMapsAPI();
-        console.log('✓ Google Maps API cargado');
+        console.log('Google Maps API cargado');
 
         initMap();
         console.log('✓ Mapa inicializado');

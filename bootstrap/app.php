@@ -39,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'prevent.back' => \App\Http\Middleware\PreventBackHistory::class,
             'es.comercial' => \App\Http\Middleware\EsComercial::class,
             'es.admin' => \App\Http\Middleware\EsAdmin::class,
+            'es.super.admin' => \App\Http\Middleware\EsSuperAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

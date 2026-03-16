@@ -1,14 +1,14 @@
 <?php
 
-use App\Http\Controllers\AdminController;
-// usando el controlador de google proporcionado por laravel socialite
 use App\Http\Controllers\Auth\FacebookController;
+// usando el controlador de google proporcionado por laravel socialite
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\PerfilComercialController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\SuperAdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -60,13 +60,19 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
         Route::put('/mi-negocio', [PerfilComercialController::class, 'actualizar'])->name('comercial.actualizar');
     });
 
-    // Panel de administración
+    // Panel de administración (SuperAdmin + Admin con permisos diferenciados)
     Route::middleware('es.admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/comerciales/pendientes', [AdminController::class, 'perfilesPendientes'])->name('pendientes');
-        Route::get('/comerciales/{perfil}', [AdminController::class, 'verSolicitud'])->name('comerciales.detalle');
-        Route::post('/comerciales/{perfil}/aprobar', [AdminController::class, 'aprobar'])->name('aprobar');
-        Route::post('/comerciales/{perfil}/rechazar', [AdminController::class, 'rechazar'])->name('rechazar');
-        
+        Route::get('/', [SuperAdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/solicitud/{perfil}', [SuperAdminController::class, 'verSolicitud'])->name('solicitud.detalle');
+
+        // Acciones exclusivas de SuperAdmin
+        Route::middleware('es.super.admin')->group(function () {
+            Route::post('/perfil/{perfil}/aprobar', [SuperAdminController::class, 'aprobar'])->name('aprobar');
+            Route::post('/perfil/{perfil}/rechazar', [SuperAdminController::class, 'rechazar'])->name('rechazar');
+            Route::post('/perfil/{perfil}/suspender', [SuperAdminController::class, 'suspender'])->name('suspender');
+            Route::post('/perfil/{perfil}/activar', [SuperAdminController::class, 'activar'])->name('activar');
+            Route::delete('/perfil/{perfil}/eliminar', [SuperAdminController::class, 'eliminar'])->name('eliminar');
+        });
     });
 
     // Rutas de Mascotas
@@ -81,8 +87,8 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
     // Ruta para marcar como recuperada
     Route::post('/mascotas/{mascota}/marcar-recuperada', [MascotaController::class, 'marcarRecuperada'])
         ->name('mascotas.marcar-recuperada');
-        Route::post('/mascotas/{mascota}/adopcion', [MascotaController::class, 'guardarAdopcion'])
-    ->name('mascotas.guardar-adopcion');
+    Route::post('/mascotas/{mascota}/adopcion', [MascotaController::class, 'guardarAdopcion'])
+        ->name('mascotas.guardar-adopcion');
 });
 
 // Rutas Legales (públicas)
