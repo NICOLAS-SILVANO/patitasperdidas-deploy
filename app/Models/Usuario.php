@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\AuthProvider;
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,11 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class Usuario extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    /** @use HasFactory<\Database\Factories\UsurioFactory> */
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     /**
      * La tabla asociada con el modelo.
@@ -23,6 +23,22 @@ class Usuario extends Authenticatable
      * @var string
      */
     protected $table = 'usuarios';
+
+    /**
+     * La clave primaria asociada con la tabla.
+     *
+     * @var string
+     */
+    protected $primaryKey = 'id';
+
+    /**
+     * Los atributos que deberían usarse para timestamps.
+     *
+     * @var array
+     */
+    const CREATED_AT = 'fecha_registro';
+
+    const UPDATED_AT = 'fecha_actualizacion';
 
     const DELETED_AT = 'eliminado_en';
 
@@ -36,24 +52,18 @@ class Usuario extends Authenticatable
         'apellidos',
         'telefono',
         'correo_electronico',
-        'contrasena',
-        'correo_verificado',
-        'token_verificacion',
-        'token_verificacion_exp',
+        'contraseña',
         'id_google',
         'id_facebook',
         'proveedor',
         'proveedor_id',
         'proveedor_token',
-        'rol',
+        'tipo_usuario',
         'estado',
-        'ubicacion_id',
         'biografia',
         'foto_perfil',
         'avatar_url',
         'razon_suspension',
-        'suspendido_por',
-        'eliminado_por',
         'terminos_aceptados',
         'terminos_aceptados_en',
         'ultimo_acceso',
@@ -65,18 +75,18 @@ class Usuario extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
-        'contrasena',
+        'contraseña',
         'remember_token',
-        'token_verificacion',
     ];
 
     /**
      * Obtener la contraseña para el usuario.
-     * Retorna cadena vacía para usuarios OAuth (no tienen contraseña local).
+     *
+     * @return string
      */
-    public function getAuthPassword(): string
+    public function getAuthPassword()
     {
-        return $this->contrasena ?? '';
+        return $this->contraseña;
     }
 
     /**
@@ -87,17 +97,15 @@ class Usuario extends Authenticatable
     protected function casts(): array
     {
         return [
-            'contrasena' => 'hashed',
-            'correo_verificado' => 'boolean',
-            'token_verificacion_exp' => 'datetime',
+            'contraseña' => 'hashed',
+            'fecha_registro' => 'datetime',
+            'fecha_actualizacion' => 'datetime',
             'suspendido_en' => 'datetime',
-            'eliminado_en' => 'datetime',
             'terminos_aceptados' => 'boolean',
             'terminos_aceptados_en' => 'datetime',
             'ultimo_acceso' => 'datetime',
             'proveedor' => AuthProvider::class,
             'estado' => UserStatus::class,
-            'rol' => UserRole::class,
         ];
     }
 
@@ -106,7 +114,7 @@ class Usuario extends Authenticatable
      */
     public function perfilComercial(): HasOne
     {
-        return $this->hasOne(PerfilComercial::class, 'usuario_id');
+        return $this->hasOne(PerfilComercial::class, 'usuario_id', 'id_usuario');
     }
 
     /**
@@ -114,7 +122,7 @@ class Usuario extends Authenticatable
      */
     public function mascotas(): HasMany
     {
-        return $this->hasMany(Mascota::class, 'usuario_id');
+        return $this->hasMany(Mascota::class, 'usuario_id', 'id_usuario');
     }
 
     /**
@@ -122,7 +130,7 @@ class Usuario extends Authenticatable
      */
     public function reportesPerdidas(): HasMany
     {
-        return $this->hasMany(ReportePerdida::class, 'reportado_por');
+        return $this->hasMany(ReportePerdida::class, 'usuario_id', 'id_usuario');
     }
 
     /**
@@ -130,55 +138,7 @@ class Usuario extends Authenticatable
      */
     public function avistamientos(): HasMany
     {
-        return $this->hasMany(Avistamiento::class, 'reportado_por');
-    }
-
-    /**
-     * Relación: Notificaciones del usuario.
-     */
-    public function notificaciones(): HasMany
-    {
-        return $this->hasMany(Notificacion::class, 'usuario_id');
-    }
-
-    /**
-     * Relación: Mensajes enviados en el chat global.
-     */
-    public function mensajes(): HasMany
-    {
-        return $this->hasMany(Mensaje::class, 'remitente_id');
-    }
-
-    /**
-     * Relación: Historias felices publicadas por el usuario.
-     */
-    public function historiasAutor(): HasMany
-    {
-        return $this->hasMany(HistoriaFeliz::class, 'autor_id');
-    }
-
-    /**
-     * Relación: Adopciones publicadas por el usuario.
-     */
-    public function adopcionesOfrecidas(): HasMany
-    {
-        return $this->hasMany(Adopcion::class, 'ofrecida_por');
-    }
-
-    /**
-     * Relación: Solicitudes de adopción enviadas por el usuario.
-     */
-    public function solicitudesAdopcion(): HasMany
-    {
-        return $this->hasMany(SolicitudAdopcion::class, 'solicitante_id');
-    }
-
-    /**
-     * Notificaciones no leídas del usuario.
-     */
-    public function notificacionesNoLeidas(): HasMany
-    {
-        return $this->notificaciones()->where('leida', false);
+        return $this->hasMany(Avistamiento::class, 'usuario_id', 'id_usuario');
     }
 
     /**
@@ -191,16 +151,12 @@ class Usuario extends Authenticatable
 
     /**
      * Suspender la cuenta del usuario.
-     *
-     * @param  int|null  $suspendidoPorId  ID de quien suspende (propio usuario o admin)
      */
-    public function suspender(?string $razon = null, ?int $suspendidoPorId = null): void
+    public function suspender(?string $razon = null): void
     {
         $this->update([
-            'estado' => UserStatus::Suspendido,
             'suspendido_en' => now(),
             'razon_suspension' => $razon,
-            'suspendido_por' => $suspendidoPorId,
         ]);
     }
 
@@ -210,22 +166,9 @@ class Usuario extends Authenticatable
     public function reactivar(): void
     {
         $this->update([
-            'estado' => UserStatus::Activo,
             'suspendido_en' => null,
             'razon_suspension' => null,
         ]);
-    }
-
-    /**
-     * Marcar cuenta como eliminada (estado + soft delete).
-     */
-    public function marcarEliminada(?int $eliminadoPorId = null): void
-    {
-        $this->update([
-            'estado' => UserStatus::Eliminado,
-            'eliminado_por' => $eliminadoPorId,
-        ]);
-        $this->delete();
     }
 
     /**
@@ -233,7 +176,7 @@ class Usuario extends Authenticatable
      */
     public function esAdministrador(): bool
     {
-        return $this->rol === UserRole::Admin || $this->rol === UserRole::SuperAdmin;
+        return $this->tipo_usuario === 'administrador';
     }
 
     /**
@@ -241,15 +184,15 @@ class Usuario extends Authenticatable
      */
     public function esComercial(): bool
     {
-        return $this->rol === UserRole::SocioComercial;
+        return $this->tipo_usuario === 'comercial';
     }
 
     /**
-     * Verificar si el usuario es super admin.
+     * Verificar si el usuario es normal.
      */
-    public function esSuperAdmin(): bool
+    public function esNormal(): bool
     {
-        return $this->rol === UserRole::SuperAdmin;
+        return $this->tipo_usuario === 'normal';
     }
 
     /**
@@ -281,7 +224,7 @@ class Usuario extends Authenticatable
      */
     public function convertirAComercial(): void
     {
-        $this->update(['rol' => UserRole::SocioComercial]);
+        $this->update(['tipo_usuario' => 'comercial']);
     }
 
     /**
@@ -302,15 +245,5 @@ class Usuario extends Authenticatable
     public function getEmailAttribute()
     {
         return $this->correo_electronico;
-    }
-
-    /**
-     * Overrideamos el envío del email de reset para usar nuestra
-     * plantilla personalizada con el diseño de la plataforma.
-     */
-    public function sendPasswordResetNotification($token)
-    {
-        \Illuminate\Support\Facades\Mail::to($this->correo_electronico)
-            ->queue(new \App\Mail\RecuperarContrasenaMail($this, $token));
     }
 }
