@@ -22,13 +22,11 @@ class MascotaResource extends JsonResource
             'color_primario' => $this->color_primario,
             'color_secundario' => $this->color_secundario,
             'sexo' => $this->sexo?->value,
-            'edad' => $this->edad?->value,
-            'tamaño' => $this->tamaño?->value,
-            'peso_aproximado' => $this->peso_aproximado,
             'descripcion' => $this->descripcion,
             'tiene_collar' => $this->tiene_collar,
             'descripcion_collar' => $this->descripcion_collar,
-            'foto_principal' => $this->foto_principal ? asset('storage/'.$this->foto_principal) : null,
+            'foto_url' => $this->foto_url,
+            'foto_principal' => $this->foto_url,
         ];
     }
 }

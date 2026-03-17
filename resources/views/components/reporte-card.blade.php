@@ -9,6 +9,7 @@
     $fotos = $reporte->fotos;
     $idCarrusel = 'carrusel-' . $reporte->id;
     $tieneUbicacion = $reporte->latitud && $reporte->longitud;
+    $ubicacionTexto = $reporte->ubicacion_perdida;
 @endphp
 
 {{-- Si no hay mascota asociada, no mostrar el card --}}
@@ -21,13 +22,13 @@
     <div class="row g-0">
         {{-- Columna de imágenes con carrusel --}}
         <div class="col-md-5" style="position: relative; min-height: 450px;">
-            @if($mascota->foto_principal || $fotos->count() > 0)
+            @if($mascota->foto_url || $fotos->count() > 0)
                 {{-- Carrusel con todas las fotos --}}
                 <div id="{{ $idCarrusel }}" class="carousel slide h-100" data-bs-ride="carousel">
                     <div class="carousel-inner h-100">
                         {{-- Foto principal de la mascota primero --}}
                         <div class="carousel-item active h-100">
-                            @if($mascota->foto_principal)
+                            @if($mascota->foto_url)
                                 <img src="{{ $mascota->foto_url }}" 
                                      alt="{{ $mascota->nombre }}"
                                      style="width: 100%; height: 100%; object-fit: cover;">
@@ -53,34 +54,21 @@
                         {{-- Mapa de ubicación donde se perdió --}}
                         @if($tieneUbicacion && $fotos->count() < 4)
                             <div class="carousel-item h-100">
-                                <div style="width: 100%; height: 100%; position: relative;">
-                                    @if(config('services.google_maps.api_key'))
-                                        <iframe 
-                                            width="100%" 
-                                            height="100%" 
-                                            frameborder="0" 
-                                            style="border:0"
-                                            referrerpolicy="no-referrer-when-downgrade"
-                                            src="https://www.google.com/maps/embed/v1/place?key={{ config('services.google_maps.api_key') }}&q={{ $reporte->latitud }},{{ $reporte->longitud }}&zoom=15"
-                                            allowfullscreen>
-                                        </iframe>
-                                    @else
-                                        {{-- Mapa estático sin API key --}}
-                                        <div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--pp-sage) 0%, var(--pp-clay) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem;">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="white" opacity="0.8" viewBox="0 0 16 16">
-                                                <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
-                                            </svg>
-                                            <p style="color: white; font-size: 1.2rem; font-weight: 600; margin-top: 1rem; text-align: center;">Ubicación registrada</p>
-                                            <p style="color: rgba(255,255,255,0.9); font-size: 0.9rem; margin: 0; text-align: center;">{{ $reporte->ubicacion_perdida }}</p>
-                                        </div>
-                                    @endif
-                                    <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%); padding: 1.5rem; color: white;">
-                                        <strong style="font-size: 0.9rem;">
-                                            <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>
-                                            Última ubicación vista
-                                        </strong>
-                                        <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem;">{{ $reporte->ubicacion_perdida }}</p>
+                                <div style="width: 100%; height: 100%; position: relative; background: linear-gradient(135deg, var(--pp-sage) 0%, var(--pp-clay) 100%); display: flex; flex-direction: column; justify-content: center; padding: 2rem; color: white;">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 1.1rem; font-weight: 700;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
+                                        </svg>
+                                        Última ubicación registrada
                                     </div>
+                                    <p style="margin: 1rem 0 0 0; font-size: 1rem; line-height: 1.5; color: rgba(255,255,255,0.9);">
+                                        {{ $ubicacionTexto ?? 'Sin detalle disponible' }}
+                                    </p>
+                                    <div style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Coordenadas aproximadas</div>
+                                    <p style="margin: 0.25rem 0 0 0; font-size: 0.95rem;">
+                                        Lat {{ number_format($reporte->latitud, 5) }} • Lng {{ number_format($reporte->longitud, 5) }}
+                                    </p>
+                                    <div style="position: absolute; inset: 0; background: radial-gradient(circle at top, rgba(255,255,255,0.15), transparent 55%); pointer-events: none;"></div>
                                 </div>
                             </div>
                         @endif
@@ -127,10 +115,10 @@
             </div>
 
             {{-- Badge de recompensa --}}
-            @if($reporte->ofrece_recompensa && $reporte->monto_recompensa > 0)
+            @if($reporte->recompensa && $reporte->monto_recompensa)
                 <div style="position: absolute; top: 20px; left: 20px; z-index: 10;">
                     <span class="badge" style="background-color: var(--pp-honey); color: white; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.2rem; border-radius: 25px; box-shadow: 0 4px 12px rgba(227, 181, 89, 0.4);">
-                        Recompensa: ${{ number_format($reporte->monto_recompensa, 0) }}
+                        Recompensa: ${{ number_format($reporte->monto_recompensa, 2) }}
                     </span>
                 </div>
             @endif
@@ -139,7 +127,7 @@
             @if($fotos->count() > 0 || $tieneUbicacion)
                 <div style="position: absolute; bottom: 20px; right: 20px; z-index: 10;">
                     <span class="badge" style="background-color: rgba(255, 255, 255, 0.95); color: var(--pp-coffee-base); font-size: 0.8rem; font-weight: 600; padding: 0.5rem 1rem; border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">
-                        @if($mascota->foto_principal)
+                        @if($mascota->foto_url)
                             {{ min($fotos->count() + 1, 5) }} {{ $tieneUbicacion ? '+ mapa' : '' }}
                         @else
                             {{ min($fotos->count(), 4) }} {{ $tieneUbicacion ? '+ mapa' : '' }}
@@ -163,10 +151,10 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                 <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
                             </svg>
-                            {{ $reporte->ubicacion_perdida ?? 'Ubicación no especificada' }}
+                            {{ $ubicacionTexto ?? 'Ubicación no especificada' }}
                         </span>
                         <span style="color: var(--pp-terracotta); font-size: 0.95rem; font-weight: 700;">
-                            {{ $reporte->fecha_perdida ? $reporte->fecha_perdida->diffForHumans() : 'Fecha no especificada' }}
+                            {{ $reporte->fecha_extravio ? $reporte->fecha_extravio->diffForHumans() : 'Fecha no especificada' }}
                         </span>
                     </div>
                 </div>
@@ -174,77 +162,75 @@
                 {{-- Datos principales en grid --}}
                 <div class="mb-4">
                     <h5 style="color: var(--pp-caramel); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem;">
-                        Datos para Identificar
+                        Detalles del reporte
                     </h5>
                     
                     <div class="row g-3">
                         <div class="col-6 col-md-4">
                             <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-caramel);">
-                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Tipo</small>
+                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Fecha del extravío</small>
                                 <div style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">
-                                    {{ $mascota->especie ? ucfirst($mascota->especie->value) : 'N/E' }}
-                                </div>
-                            </div>
-                        </div>
-                        
-                        @if($mascota->raza)
-                            <div class="col-6 col-md-4">
-                                <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-honey);">
-                                    <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Raza</small>
-                                    <div style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">
-                                        {{ Str::limit($mascota->raza, 20) }}
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
-                        
-                        <div class="col-6 col-md-4">
-                            <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-sage);">
-                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Color</small>
-                                <div style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">
-                                    {{ ucfirst($mascota->color_primario) }}
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="col-6 col-md-4">
-                            <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-clay);">
-                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Sexo</small>
-                                <div style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">
-                                    {{ $mascota->sexo ? ucfirst($mascota->sexo->value) : 'N/E' }}
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="col-6 col-md-4">
-                            <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-terracotta);">
-                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Tamaño</small>
-                                <div style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">
-                                    {{ $mascota->tamaño ? ucfirst($mascota->tamaño->value) : 'N/E' }}
+                                    {{ optional($reporte->fecha_extravio)->format('d/m/Y') ?? 'Sin dato' }}
                                 </div>
                             </div>
                         </div>
 
                         <div class="col-6 col-md-4">
-                            <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-honey);">
-                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Edad</small>
+                            <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-caramel);">
+                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Lleva collar</small>
                                 <div style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">
-                                    {{ $mascota->edad ? ucfirst($mascota->edad->value) : 'N/E' }}
+                                    {{ $reporte->lleva_collar ? 'Sí' : 'No' }}
                                 </div>
+                                <small style="color: var(--pp-coffee-mid); font-size: 0.75rem;">
+                                    {{ $reporte->descripcion_collar ?? 'Sin descripción adicional' }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-4">
+                            <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-honey);">
+                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Recompensa</small>
+                                <div style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">
+                                    {{ $reporte->recompensa ? '$' . number_format($reporte->monto_recompensa ?? 0, 2) : 'Sin recompensa' }}
+                                </div>
+                                @if($reporte->recompensa)
+                                    <small style="color: var(--pp-coffee-mid); font-size: 0.75rem;">Método: {{ $reporte->metodo_pago_recomp ?? 'No especificado' }}</small>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-clay);">
+                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Método de pago sugerido</small>
+                                <div style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">
+                                    {{ $reporte->metodo_pago_recomp ?? 'No especificado' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="p-3" style="background: linear-gradient(135deg, var(--pp-sand) 0%, rgba(250, 241, 233, 0.5) 100%); border-radius: 12px; border-left: 4px solid var(--pp-terracotta);">
+                                <small style="color: var(--pp-coffee-mid); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 4px;">Contacto</small>
+                                <div style="color: var(--pp-coffee-base); font-weight: 700; font-size: 1rem;">
+                                    {{ $reporte->contacto_nombre ?? 'Sin nombre' }}
+                                </div>
+                                <a href="mailto:{{ $reporte->contacto_correo ?? '' }}" style="color: var(--pp-coffee-mid); font-weight: 600; text-decoration: underline;">
+                                    {{ $reporte->contacto_correo ?? 'Sin correo' }}
+                                </a>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {{-- Descripción --}}
-                @if($reporte->descripcion_momento)
+                @if($reporte->descripcion)
                     <div class="mb-4">
                         <div class="p-3" style="background-color: rgba(245, 224, 215, 0.3); border-left: 4px solid var(--pp-terracotta); border-radius: 10px;">
                             <small style="color: var(--pp-terracotta); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 6px;">
                                 ¿Cómo se perdió?
                             </small>
                             <p class="mb-0" style="color: var(--pp-coffee-base); font-size: 0.95rem; line-height: 1.6;">
-                                {{ Str::limit($reporte->descripcion_momento, 150) }}
+                                {{ Str::limit($reporte->descripcion, 180) }}
                             </p>
                         </div>
                     </div>
@@ -254,8 +240,11 @@
                 <div class="row g-3">
                     <div class="col-md-4">
                         <div class="p-3 text-center" style="background: linear-gradient(135deg, var(--pp-caramel) 0%, var(--pp-honey) 100%); color: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(215, 154, 98, 0.3);">
-                            <small style="font-size: 0.75rem; display: block; opacity: 0.9; font-weight: 600;">Contacto</small>
-                            <strong style="font-size: 1.2rem; font-weight: 700;">{{ $reporte->telefono_contacto_emergencia }}</strong>
+                            <small style="font-size: 0.75rem; display: block; opacity: 0.9; font-weight: 600;">Contacto principal</small>
+                            <strong style="font-size: 1.05rem; font-weight: 700; display: block;">{{ $reporte->contacto_nombre ?? 'Sin nombre' }}</strong>
+                            <a href="mailto:{{ $reporte->contacto_correo ?? '' }}" style="color: white; opacity: 0.9; text-decoration: underline; font-weight: 600;">
+                                {{ $reporte->contacto_correo ?? 'Sin correo' }}
+                            </a>
                         </div>
                     </div>
                     <div class="col-md-4">

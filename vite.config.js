@@ -8,6 +8,7 @@ export default defineConfig({
                 'resources/sass/app.scss',
                 'resources/js/app.js',
                 'resources/js/map/comercial-map.js',
+                'resources/js/map/highlight-maps.js',
             ],
             refresh: true,
         }),

@@ -2,11 +2,9 @@
 
 namespace App\Models;
 
-use App\Enums\EdadMascota;
 use App\Enums\EspecieMascota;
 use App\Enums\EstadoMascota;
 use App\Enums\SexoMascota;
-use App\Enums\TamanoMascota;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,13 +32,7 @@ class Mascota extends Model
         'color_primario',
         'color_secundario',
         'sexo',
-        'edad',
-        'tamanio',
-        'peso_aproximado',
         'estado_actual',
-        'tiene_collar',
-        'descripcion_collar',
-        'foto_principal',
     ];
 
     /**
@@ -52,8 +44,6 @@ class Mascota extends Model
             'tiene_collar' => 'boolean',
             'especie' => EspecieMascota::class,
             'sexo' => SexoMascota::class,
-            'edad' => EdadMascota::class,
-            'tamanio' => TamanoMascota::class,
             'estado_actual' => EstadoMascota::class,
         ];
     }
@@ -79,15 +69,15 @@ class Mascota extends Model
      */
     public function fotos(): HasMany
     {
-        return $this->hasMany(FotoMascota::class)->orderBy('orden');
+        return $this->hasMany(FotoMascota::class)->latest('created_at');
     }
 
     /**
-     * Foto marcada como principal en la tabla fotos_mascotas
+     * Foto más reciente asociada a la mascota.
      */
     public function fotoPrincipal(): HasOne
     {
-        return $this->hasOne(FotoMascota::class)->where('es_principal', true);
+        return $this->hasOne(FotoMascota::class)->latestOfMany('created_at');
     }
 
     /**
@@ -202,11 +192,15 @@ class Mascota extends Model
      */
     public function getFotoUrlAttribute(): ?string
     {
-        if ($this->foto_principal) {
-            return asset('storage/'.$this->foto_principal);
+        $foto = $this->relationLoaded('fotoPrincipal')
+            ? $this->fotoPrincipal
+            : $this->fotoPrincipal()->first();
+
+        if (! $foto) {
+            return null;
         }
 
-        return null;
+        return asset('storage/'.$foto->url_foto);
     }
 
     /**

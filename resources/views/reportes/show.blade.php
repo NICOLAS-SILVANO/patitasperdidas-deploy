@@ -2,6 +2,20 @@
 
 @section('title', $reporte->mascota->nombre . ' - Reporte de Pérdida - ' . config('app.name'))
 
+@if($reporte->latitud && $reporte->longitud)
+    @push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+          crossorigin="" />
+    <style>
+        #mapaReporte {
+            border-radius: 0;
+            border: none;
+        }
+    </style>
+    @endpush
+@endif
+
 @section('content')
 <div class="auth-shell">
     <div class="container">
@@ -22,7 +36,7 @@
                 {{-- Alert importante --}}
                 <div class="perfil-alert perfil-alert--danger mb-4">
                     <strong>MASCOTA PERDIDA</strong><br>
-                    Si tienes información sobre {{ $reporte->mascota->nombre }}, contacta inmediatamente al número de emergencia.
+                    Si tienes información sobre {{ $reporte->mascota->nombre }}, comunícate de inmediato con el contacto publicado en este reporte.
                 </div>
 
                 {{-- Card principal --}}
@@ -38,7 +52,7 @@
                         <div class="carousel-inner">
                             {{-- Foto principal --}}
                             <div class="carousel-item active">
-                                @if($reporte->mascota->foto_principal)
+                                @if($reporte->mascota->foto_url)
                                     <img src="{{ $reporte->mascota->foto_url }}" 
                                          alt="{{ $reporte->mascota->nombre }}"
                                          style="width: 100%; height: 500px; object-fit: cover;">
@@ -55,7 +69,7 @@
                             {{-- Fotos adicionales --}}
                             @foreach($fotos as $foto)
                                 <div class="carousel-item">
-                                    <img src="{{ asset('storage/' . $foto->ruta_foto) }}" 
+                                    <img src="{{ asset('storage/' . $foto->url_foto) }}" 
                                          alt="{{ $foto->descripcion_foto ?? 'Foto de ' . $reporte->mascota->nombre }}"
                                          style="width: 100%; height: 500px; object-fit: cover;">
                                 </div>
@@ -102,9 +116,11 @@
 
                                 {{-- Fecha y ubicación --}}
                                 <p class="text-muted mb-4" style="font-size: 1.1rem;">
-                                    {{ $reporte->ciudad }}, {{ $reporte->estado }} • 
-                                    Perdida el {{ $reporte->fecha_perdida->format('d/m/Y') }} 
-                                    ({{ $reporte->fecha_perdida->diffForHumans() }})
+                                    {{ $reporte->ubicacion_perdida ?? 'Ubicación no disponible' }} •
+                                    Perdida el {{ optional($reporte->fecha_extravio)->format('d/m/Y') ?? 'Sin fecha' }}
+                                    @if($reporte->fecha_extravio)
+                                        ({{ $reporte->fecha_extravio->diffForHumans() }})
+                                    @endif
                                 </p>
 
                                 {{-- Descripción del momento --}}
@@ -113,7 +129,7 @@
                                         ¿Cómo se perdió?
                                     </h4>
                                     <p style="color: var(--pp-coffee-mid); line-height: 1.8; font-size: 1rem;">
-                                        {{ $reporte->descripcion_momento }}
+                                        {{ $reporte->descripcion }}
                                     </p>
                                 </div>
 
@@ -123,8 +139,72 @@
                                         Última ubicación conocida
                                     </h4>
                                     <p style="color: var(--pp-coffee-mid); font-size: 1rem;">
-                                        {{ $reporte->ultima_ubicacion_vista }}
+                                        {{ $reporte->ubicacion_perdida ?? 'Sin información detallada' }}
                                     </p>
+                                    @if($reporte->direccion_manual)
+                                        <ul class="list-unstyled text-muted small mb-0">
+                                            @if($reporte->calle)
+                                                <li><strong>Calle:</strong> {{ $reporte->calle }}</li>
+                                            @endif
+                                            @if($reporte->colonia)
+                                                <li><strong>Colonia:</strong> {{ $reporte->colonia }}</li>
+                                            @endif
+                                            @if($reporte->estado_rep)
+                                                <li><strong>Estado:</strong> {{ $reporte->estado_rep }}</li>
+                                            @endif
+                                        </ul>
+                                    @endif
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-sage);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Fecha del extravío</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                {{ optional($reporte->fecha_extravio)->format('d/m/Y') ?? 'Sin dato' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Lleva collar</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                {{ $reporte->lleva_collar ? 'Sí' : 'No' }}
+                                            </div>
+                                            <small style="color: var(--pp-coffee-mid);">{{ $reporte->descripcion_collar ?? 'Sin descripción adicional' }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-honey);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Recompensa</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                {{ $reporte->recompensa ? 'Sí ofrece' : 'Sin recompensa' }}
+                                            </div>
+                                            @if($reporte->recompensa)
+                                                <small style="color: var(--pp-coffee-mid);">${{ number_format($reporte->monto_recompensa ?? 0, 2) }}</small>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-clay);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Método de pago sugerido</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.05rem;">
+                                                {{ $reporte->metodo_pago_recomp ?? 'No especificado' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-terracotta);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Contacto principal</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700;">{{ $reporte->contacto_nombre }}</div>
+                                            <a href="mailto:{{ $reporte->contacto_correo }}" style="color: var(--pp-coffee-mid); text-decoration: underline; font-weight: 600;">
+                                                {{ $reporte->contacto_correo }}
+                                            </a>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 {{-- Datos de la mascota --}}
@@ -144,17 +224,9 @@
                                         </div>
                                         <div class="col-md-6">
                                             <div class="p-3 rounded" style="background-color: var(--pp-sand); border-left: 4px solid var(--pp-honey);">
-                                                <small style="color: #8b7355; font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Sexo y Edad</small>
+                                                <small style="color: #8b7355; font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Sexo</small>
                                                 <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">
-                                                    {{ $reporte->mascota->sexo ? ucfirst($reporte->mascota->sexo->value) : 'N/E' }} - {{ $reporte->mascota->edad ? ucfirst($reporte->mascota->edad->value) : 'N/E' }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="p-3 rounded" style="background-color: var(--pp-sand); border-left: 4px solid var(--pp-sage);">
-                                                <small style="color: #8b7355; font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 0.4rem;">Tamaño</small>
-                                                <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">
-                                                    {{ $reporte->mascota->tamaño ? ucfirst(str_replace('pequeno', 'pequeño', $reporte->mascota->tamaño->value)) : 'N/E' }}
+                                                    {{ $reporte->mascota->sexo ? ucfirst($reporte->mascota->sexo->value) : 'N/E' }}
                                                 </div>
                                             </div>
                                         </div>
@@ -180,28 +252,30 @@
                                             Contacto de Emergencia
                                         </h5>
                                         <div class="mb-3">
-                                            <small style="opacity: 0.9;">TELÉFONO</small>
+                                            <small style="opacity: 0.9;">RESPONSABLE</small>
                                             <div style="font-size: 1.3rem; font-weight: 700;">
-                                                {{ $reporte->telefono_contacto_emergencia }}
+                                                {{ $reporte->contacto_nombre }}
                                             </div>
                                         </div>
                                         <div>
                                             <small style="opacity: 0.9;">EMAIL</small>
                                             <div style="font-size: 0.95rem; font-weight: 600; word-break: break-all;">
-                                                {{ $reporte->email_contacto_emergencia }}
+                                                <a href="mailto:{{ $reporte->contacto_correo }}" style="color: white; text-decoration: underline;">
+                                                    {{ $reporte->contacto_correo }}
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                @if($reporte->ofrece_recompensa && $reporte->monto_recompensa > 0)
+                                @if($reporte->recompensa)
                                     <div class="card border-0 mb-3" style="background-color: var(--pp-honey); color: white; border-radius: 12px;">
                                         <div class="card-body p-4">
                                             <h5 style="font-weight: 700; margin-bottom: 0.5rem; color: white;">
                                                 Recompensa Ofrecida
                                             </h5>
                                             <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">
-                                                ${{ number_format($reporte->monto_recompensa, 0) }}
+                                                ${{ number_format($reporte->monto_recompensa ?? 0, 2) }}
                                             </div>
                                             @if($reporte->metodo_pago_recomp)
                                                 <small style="opacity: 0.9;">{{ $reporte->metodo_pago_recomp }}</small>
@@ -213,12 +287,9 @@
                                 {{-- Mapa --}}
                                 @if($reporte->latitud && $reporte->longitud)
                                     <div class="card border-0" style="border-radius: 12px; overflow: hidden;">
-                                        <img 
-                                            src="https://maps.googleapis.com/maps/api/staticmap?center={{ $reporte->latitud }},{{ $reporte->longitud }}&zoom=15&size=400x300&markers=color:red%7Clabel:P%7C{{ $reporte->latitud }},{{ $reporte->longitud }}&key={{ config('services.google_maps.api_key') }}"
-                                            alt="Mapa de ubicación"
-                                            style="width: 100%; display: block;">
+                                        <div id="mapaReporte" style="width: 100%; height: 300px;"></div>
                                         <div class="p-3 text-center" style="background-color: var(--pp-coffee-dark); color: white; font-weight: 600;">
-                                            Ver en Google Maps
+                                            Lat: {{ number_format($reporte->latitud, 6) }} • Lng: {{ number_format($reporte->longitud, 6) }}
                                         </div>
                                     </div>
                                 @endif
@@ -232,3 +303,25 @@
     </div>
 </div>
 @endsection
+
+@if($reporte->latitud && $reporte->longitud)
+    @push('scripts')
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const lat = {{ $reporte->latitud }};
+            const lng = {{ $reporte->longitud }};
+            const map = L.map('mapaReporte').setView([lat, lng], 16);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            const popupTexto = `{{ $reporte->mascota->nombre }} - Última ubicación registrada`;
+            L.marker([lat, lng]).addTo(map).bindPopup(popupTexto).openPopup();
+        });
+    </script>
+    @endpush
+@endif

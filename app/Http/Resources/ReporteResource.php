@@ -35,7 +35,6 @@ class ReporteResource extends JsonResource
                     return [
                         'id' => $foto->id,
                         'url' => asset('storage/'.$foto->ruta_foto),
-                        'es_principal' => $foto->es_principal,
                     ];
                 });
             }),

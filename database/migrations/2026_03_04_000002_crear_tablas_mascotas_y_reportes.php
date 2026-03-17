@@ -18,9 +18,6 @@ return new class extends Migration
             $table->string('color_primario', 80);
             $table->string('color_secundario', 200)->nullable();
             $table->enum('sexo', ['macho', 'hembra', 'desconocido'])->default('desconocido');
-            $table->string('edad', 50)->nullable();
-            $table->enum('tamanio', ['muy_pequenio', 'pequenio', 'mediano', 'grande', 'muy_grande'])->nullable();
-            $table->string('peso_aproximado', 30)->nullable();
             $table->tinyInteger('esterilizado')->nullable();
             $table->tinyInteger('vacunas_al_dia')->nullable();
             $table->text('condicion_medica')->nullable();
@@ -28,7 +25,6 @@ return new class extends Migration
             $table->text('senas_particulares')->nullable();
             $table->tinyInteger('tiene_collar')->default(0);
             $table->string('descripcion_collar', 200)->nullable();
-            $table->string('foto_principal', 500)->nullable();
             $table->enum('estado_actual', ['registrada', 'perdida', 'encontrada', 'en_adopcion', 'adoptada'])->default('registrada');
             $table->timestamps();
             $table->softDeletes('deleted_at');
@@ -44,11 +40,9 @@ return new class extends Migration
             $table->foreignId('mascota_id')->constrained('mascotas')->cascadeOnDelete();
             $table->string('url_foto', 500);
             $table->tinyInteger('orden')->default(1);
-            $table->boolean('es_principal')->default(false);
             $table->timestamp('created_at')->useCurrent();
 
             $table->index('mascota_id', 'idx_fm_mascota');
-            $table->index('es_principal', 'idx_fm_principal');
         });
 
         // ── 11. reportes_perdidos ────────────────────────────────────────

@@ -1,15 +1,161 @@
 /**
- * comercial-map.js - VERSIÓN ROBUSTA
- * Mapa interactivo para formulario de perfil comercial
- * Flujo: Click en mapa → guardar coords → llenar campos
+ * comercial-map.js
+ * Script de Google Maps reutilizable para el perfil comercial y reportes de pérdida.
  */
+
+const MAP_CONTEXTS = {
+    comercial: {
+        key: 'comercial',
+        mapElementId: 'mapContainer',
+        statusElementId: 'ubicacionStatus',
+        latInputId: 'latitud',
+        lngInputId: 'longitud',
+        direccionInputId: null,
+        direccionDisplayId: null,
+        methodInputId: null,
+        methodBadgeId: null,
+        precisionInputId: null,
+        precisionDisplayId: null,
+        coordenadasWrapperId: null,
+        latDisplayId: null,
+        lngDisplayId: null,
+        googlePlaceInputId: 'google_place_id',
+        mapsUrlInputId: 'google_maps_url',
+        requiresAddressFields: true,
+        addressFieldIds: ['calle', 'colonia', 'estado_rep'],
+        backendButtonId: 'btnObtenerUbicacion',
+    },
+    'reporte-perdida': {
+        key: 'reporte-perdida',
+        mapElementId: 'mapContainer',
+        statusElementId: 'ubicacionStatus',
+        latInputId: 'latitud',
+        lngInputId: 'longitud',
+        direccionInputId: 'direccion_formateada',
+        direccionDisplayId: 'direccionFormateadaTexto',
+        methodInputId: 'metodo_ubicacion',
+        methodBadgeId: 'metodoUbicacionBadge',
+        precisionInputId: 'precision_metros',
+        precisionDisplayId: 'precisionUbicacionTexto',
+        coordenadasWrapperId: 'coordenadasDisplay',
+        latDisplayId: 'latDisplay',
+        lngDisplayId: 'lonDisplay',
+        googlePlaceInputId: null,
+        mapsUrlInputId: null,
+        requiresAddressFields: false,
+        addressFieldIds: ['calle', 'colonia', 'estado_rep'],
+        backendButtonId: 'btnObtenerUbicacion',
+    },
+};
+
+const ADDRESS_LABELS = {
+    calle: 'calle',
+    colonia: 'colonia',
+    estado: 'estado',
+    estado_rep: 'estado',
+};
+
+const ADDRESS_CANONICAL_KEYS = {
+    estado_rep: 'estado',
+};
+
+const LOCALHOST_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]'];
 
 let map;
 let marker;
 let geocoder;
-let autocompleteService;
+let contextKey = 'comercial';
+let contextConfig = MAP_CONTEXTS.comercial;
+let dom = {};
 
-// ── Cargar Google Maps API
+// ── Utilidades de contexto ───────────────────────────────────────────────
+function resolveContextKey() {
+    const key = window.MAP_CONTEXT;
+    if (key && MAP_CONTEXTS[key]) {
+        return key;
+    }
+    return 'comercial';
+}
+
+function getElement(id) {
+    return id ? document.getElementById(id) : null;
+}
+
+function collectDomReferences(cfg) {
+    return {
+        mapElement: getElement(cfg.mapElementId),
+        statusElement: getElement(cfg.statusElementId),
+        latInput: getElement(cfg.latInputId),
+        lngInput: getElement(cfg.lngInputId),
+        direccionInput: getElement(cfg.direccionInputId),
+        direccionDisplay: getElement(cfg.direccionDisplayId),
+        methodInput: getElement(cfg.methodInputId),
+        methodBadge: getElement(cfg.methodBadgeId),
+        precisionInput: getElement(cfg.precisionInputId),
+        precisionDisplay: getElement(cfg.precisionDisplayId),
+        coordsWrapper: getElement(cfg.coordenadasWrapperId),
+        latDisplay: getElement(cfg.latDisplayId),
+        lngDisplay: getElement(cfg.lngDisplayId),
+        googlePlaceInput: getElement(cfg.googlePlaceInputId),
+        mapsUrlInput: getElement(cfg.mapsUrlInputId),
+        locationButton: getElement(cfg.backendButtonId),
+        addressFields: (cfg.addressFieldIds || []).map((fieldId) => ({
+            id: fieldId,
+            input: getElement(fieldId),
+        })),
+    };
+}
+
+function canonicalAddressKey(fieldId) {
+    return ADDRESS_CANONICAL_KEYS[fieldId] || fieldId;
+}
+
+function getAddressPayload() {
+    return (dom.addressFields || []).reduce((payload, field) => {
+        payload[field.id] = field.input?.value?.trim() || '';
+        return payload;
+    }, {});
+}
+
+function missingAddressFieldIds() {
+    return (dom.addressFields || [])
+        .filter(({ input }) => !input || !input.value?.trim())
+        .map(({ id }) => id);
+}
+
+function buildAddressStringFromFields() {
+    if (!dom.addressFields || dom.addressFields.length === 0) {
+        return '';
+    }
+
+    const payload = getAddressPayload();
+    const canonicalOrder = ['calle', 'colonia', 'estado'];
+
+    const parts = canonicalOrder
+        .map((key) => {
+            if (key === 'estado') {
+                return payload.estado_rep || payload.estado || '';
+            }
+            return payload[key] || '';
+        })
+        .filter((value) => value.length > 0);
+
+    return parts.join(', ');
+}
+
+function canUseDeviceGeolocation() {
+    if (!navigator.geolocation) {
+        return false;
+    }
+
+    if (window.isSecureContext) {
+        return true;
+    }
+
+    return LOCALHOST_HOSTNAMES.includes(window.location.hostname);
+}
+
+// ── Carga de Google Maps ────────────────────────────────────────────────
 function loadGoogleMapsAPI() {
     return new Promise((resolve, reject) => {
         if (window.google && window.google.maps) {
@@ -17,43 +163,48 @@ function loadGoogleMapsAPI() {
             return;
         }
 
-        const apiKey = getGoogleMapsApiKey();
+        const apiKey = window.GOOGLE_MAPS_API_KEY;
         if (!apiKey) {
-            console.error('API Key no encontrada');
-            reject(new Error('API Key missing'));
+            reject(new Error('API Key no configurada en window.GOOGLE_MAPS_API_KEY'));
             return;
         }
 
         const script = document.createElement('script');
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=geocoding,places`;
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`;
         script.async = true;
-        script.onload = () => {
-            console.log('Google Maps API cargado exitosamente');
-            resolve();
-        };
-        script.onerror = (error) => {
-            console.error('Error cargando Google Maps:', error);
-            reject(error);
-        };
+        script.onload = resolve;
+        script.onerror = reject;
         document.head.appendChild(script);
     });
 }
 
-// ── Obtener API Key desde window global
-function getGoogleMapsApiKey() {
-    const key = window.GOOGLE_MAPS_API_KEY;
-    if (!key) {
-        console.error('API Key no configurada en window.GOOGLE_MAPS_API_KEY');
-        return '';
+// ── Inicialización ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+    contextKey = resolveContextKey();
+    contextConfig = MAP_CONTEXTS[contextKey] ?? MAP_CONTEXTS.comercial;
+    dom = collectDomReferences(contextConfig);
+
+    if (!dom.mapElement) {
+        console.warn(`[map] No se encontró el contenedor para el contexto "${contextKey}"`);
+        return;
     }
-    return key;
-}
 
-// ── Inicializar mapa
+    try {
+        await loadGoogleMapsAPI();
+        geocoder = new google.maps.Geocoder();
+        initMap();
+        attachEventListeners();
+        showInitialStatus();
+    } catch (error) {
+        console.error('[map] Error al cargar Google Maps:', error);
+        showStatus('error', '<i class="bi bi-exclamation-circle"></i> No se pudo cargar el mapa.');
+    }
+});
+
 function initMap() {
-    const defaultCenter = { lat: 25.6866, lng: -100.3161 }; // Monterrey
+    const defaultCenter = { lat: 25.6866, lng: -100.3161 };
 
-    map = new google.maps.Map(document.getElementById('mapContainer'), {
+    map = new google.maps.Map(dom.mapElement, {
         zoom: 15,
         center: defaultCenter,
         mapTypeId: 'roadmap',
@@ -65,113 +216,167 @@ function initMap() {
         draggable: true,
     });
 
-    geocoder = new google.maps.Geocoder();
-
-    // Event listeners
     marker.addListener('dragend', onMarkerDragEnd);
     map.addListener('click', onMapClick);
 
-    // Cargar coordenadas existentes
     loadExistingCoordinates();
-
-    console.log('Mapa inicializado correctamente');
 }
 
-// ── Cargar coordenadas existentes
-function loadExistingCoordinates() {
-    const lat = document.getElementById('latitud')?.value;
-    const lng = document.getElementById('longitud')?.value;
-
-    if (lat && lng) {
-        const position = { lat: parseFloat(lat), lng: parseFloat(lng) };
-        marker.setPosition(position);
-        map.setCenter(position);
-        console.log('Coordenadas existentes cargadas');
+function attachEventListeners() {
+    if (dom.locationButton) {
+        dom.locationButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            obtenerUbicacionDelUsuario();
+        });
     }
 }
 
-// ── Cuando se arrastra el marcador
+function showInitialStatus() {
+    const message = contextKey === 'reporte-perdida'
+        ? '<i class="bi bi-geo-alt"></i> Usa el GPS o toca el mapa para fijar el punto exacto.'
+        : '<i class="bi bi-geo-alt"></i> Completa calle, colonia y estado para validar automáticamente.';
+    showStatus('info', message);
+}
+
+// ── Gestión de coordenadas ─────────────────────────────────────────────
+function loadExistingCoordinates() {
+    const lat = parseFloat(dom.latInput?.value);
+    const lng = parseFloat(dom.lngInput?.value);
+
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        const position = { lat, lng };
+        marker.setPosition(position);
+        map.setCenter(position);
+        updateCoordinateDisplay(lat, lng);
+    }
+}
+
+function saveCoordinatesToForm(position) {
+    const latValue = typeof position.lat === 'function' ? position.lat() : position.lat;
+    const lngValue = typeof position.lng === 'function' ? position.lng() : position.lng;
+
+    if (dom.latInput) {
+        dom.latInput.value = Number(latValue).toFixed(6);
+    }
+    if (dom.lngInput) {
+        dom.lngInput.value = Number(lngValue).toFixed(6);
+    }
+    if (dom.mapsUrlInput) {
+        dom.mapsUrlInput.value = `https://www.google.com/maps/search/?api=1&query=${latValue},${lngValue}`;
+    }
+
+    updateCoordinateDisplay(latValue, lngValue);
+}
+
+function updateCoordinateDisplay(lat, lng) {
+    if (dom.latDisplay) {
+        dom.latDisplay.textContent = Number(lat).toFixed(6);
+    }
+    if (dom.lngDisplay) {
+        dom.lngDisplay.textContent = Number(lng).toFixed(6);
+    }
+    if (dom.coordsWrapper) {
+        dom.coordsWrapper.style.display = 'block';
+    }
+}
+
+function updateDireccionFormateada(text) {
+    if (dom.direccionInput) {
+        dom.direccionInput.value = text || '';
+    }
+    if (dom.direccionDisplay) {
+        dom.direccionDisplay.textContent = text || 'Sin dirección referenciada';
+    }
+}
+
+function setMetodoUbicacion(method, accuracy = null) {
+    if (!dom.methodInput) {
+        return;
+    }
+    dom.methodInput.value = method;
+
+    if (dom.methodBadge) {
+        const isGps = method === 'gps';
+        dom.methodBadge.textContent = isGps ? 'GPS del dispositivo' : 'Marcador manual';
+        dom.methodBadge.className = isGps
+            ? 'badge bg-success-subtle text-success-emphasis'
+            : 'badge bg-secondary-subtle text-secondary-emphasis';
+    }
+
+    if (dom.precisionInput) {
+        dom.precisionInput.value = accuracy && Number.isFinite(accuracy)
+            ? Number(accuracy).toFixed(2)
+            : '';
+    }
+
+    if (dom.precisionDisplay) {
+        if (method === 'gps' && accuracy && Number.isFinite(accuracy)) {
+            dom.precisionDisplay.textContent = `Precisión estimada ±${Number(accuracy).toFixed(2)} m`;
+        } else if (method === 'gps') {
+            dom.precisionDisplay.textContent = 'Precisión estimada por GPS del dispositivo.';
+        } else {
+            dom.precisionDisplay.textContent = 'Precisión manual: ajusta el marcador hasta el punto exacto.';
+        }
+    }
+}
+
+// ── Eventos del mapa ───────────────────────────────────────────────────
 async function onMarkerDragEnd() {
     const position = marker.getPosition();
     map.setCenter(position);
-
     saveCoordinatesToForm(position);
-    await processLocationClick();
+    handleManualSelection();
 }
 
-// ── Cuando se hace click en el mapa
 async function onMapClick(event) {
     const position = event.latLng;
     marker.setPosition(position);
     map.setCenter(position);
-
-    saveCoordinatesToForm(position);
-    await processLocationClick();
-
-    // Efecto visual
     marker.setAnimation(google.maps.Animation.BOUNCE);
-    setTimeout(() => marker.setAnimation(null), 750);
+    setTimeout(() => marker.setAnimation(null), 700);
+    saveCoordinatesToForm(position);
+    handleManualSelection();
 }
 
-// ── Guardar coordenadas en inputs hidden
-function saveCoordinatesToForm(position) {
-    // Manejar tanto objetos de Google Maps como números simples
-    let lat, lng;
-    
-    if (typeof position.lat === 'function') {
-        // Es un objeto de Google Maps LatLng
-        lat = position.lat().toFixed(6);
-        lng = position.lng().toFixed(6);
-    } else {
-        // Son números simples
-        lat = parseFloat(position.lat).toFixed(6);
-        lng = parseFloat(position.lng).toFixed(6);
+function handleManualSelection() {
+    if (contextKey === 'reporte-perdida') {
+        setMetodoUbicacion('manual');
     }
-    
-    document.getElementById('latitud').value = lat;
-    document.getElementById('longitud').value = lng;
-    document.getElementById('google_maps_url').value = 
-        `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-    
-    console.log('Coordenadas guardadas:', lat, lng);
+    processLocationClick();
 }
 
-// ── Procesar click del mapa (buscar dirección si campos están llenos)
 async function processLocationClick() {
-    const calle = document.getElementById('calle')?.value?.trim() || '';
-    const colonia = document.getElementById('colonia')?.value?.trim() || '';
-    const estado_rep = document.getElementById('estado_rep')?.value?.trim() || '';
+    if (contextConfig.requiresAddressFields) {
+        const missing = missingAddressFieldIds();
+        if (missing.length === 0) {
+            await callBackendForLocation(getAddressPayload());
+            return;
+        }
 
-    // Si TODOS los campos esenciales están llenos, validar en backend
-    if (calle && colonia && estado_rep) {
-        console.log('Campos completos. Validando con backend...');
-        await callBackendForLocation(calle, colonia, estado_rep);
-    } else {
-        // Si faltan campos, mostrar mensaje instructivo
-        const missing = [];
-        if (!calle) missing.push('calle');
-        if (!colonia) missing.push('colonia');
-        if (!estado_rep) missing.push('estado');
-
-        showStatus('info', 
-            `<i class="bi bi-info-circle"></i> 
-            Completa: ${missing.join(', ')} para detectar automáticamente<br>
-            <small class="text-muted">O las coordenadas ya quedan guardadas</small>`
-        );
-    }
-}
-
-// ── Llamar backend para validar y parsear dirección
-async function callBackendForLocation(calle, colonia, estado_rep) {
-    showStatus('loading', '<i class="bi bi-hourglass-split"></i> Validando ubicación...');
-
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
-    const ajaxUrl = document.getElementById('btnObtenerUbicacion')?.dataset?.url;
-
-    if (!ajaxUrl) {
-        console.warn('URL AJAX no encontrada');
+        const prettyNames = missing.map((field) => ADDRESS_LABELS[field] || field);
+        showStatus('info', `<i class="bi bi-info-circle"></i> Completa ${prettyNames.join(', ')} para validar automáticamente.`);
         return;
     }
+
+    await reverseGeocodeLocation(marker.getPosition());
+}
+
+// ── Backend (solo perfil comercial) ─────────────────────────────────────
+async function callBackendForLocation(addressValues = {}) {
+    const ajaxUrl = dom.locationButton?.dataset?.url;
+    if (!ajaxUrl) {
+        showStatus('error', '<i class="bi bi-exclamation-circle"></i> No se configuró la URL para validar.');
+        return;
+    }
+
+    const payload = {
+        calle: addressValues.calle || '',
+        colonia: addressValues.colonia || '',
+        estado_rep: addressValues.estado_rep || addressValues.estado || '',
+    };
+
+    showStatus('loading', '<i class="bi bi-hourglass-split"></i> Validando ubicación…');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
     try {
         const response = await fetch(ajaxUrl, {
@@ -180,298 +385,231 @@ async function callBackendForLocation(calle, colonia, estado_rep) {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': csrfToken,
             },
-            body: JSON.stringify({
-                calle: calle,
-                colonia: colonia,
-                estado_rep: estado_rep,
-            }),
+            body: JSON.stringify(payload),
         });
 
         const data = await response.json();
-
-        if (data.success) {
-            // Backend confirmó: guardar en hidden fields
-            document.getElementById('latitud').value = data.latitud.toFixed(6);
-            document.getElementById('longitud').value = data.longitud.toFixed(6);
-            document.getElementById('google_place_id').value = data.google_place_id || '';
-            document.getElementById('google_maps_url').value = data.google_maps_url || '';
-
-            // Actualizar mapa (convertir a objeto de Google Maps)
-            const position = new google.maps.LatLng(data.latitud, data.longitud);
-            marker.setPosition(position);
-            map.setCenter(position);
-            marker.setAnimation(google.maps.Animation.BOUNCE);
-            setTimeout(() => marker.setAnimation(null), 750);
-
-            // Mostrar éxito con dirección formateada
-            showStatus('success', 
-                `<i class="bi bi-check-circle"></i> ¡Ubicación verificada!<br>
-                <small class="text-muted">${data.formatted_address}</small>`
-            );
-            console.log('Ubicación validada por backend');
-        } else {
-            showStatus('error', 
-                `<i class="bi bi-geo-slash"></i> ${data.message || 'Ubicación no encontrada'}`
-            );
-            console.warn('Backend rechazó ubicación:', data.message);
+        if (!data.success) {
+            showStatus('error', `<i class="bi bi-geo-slash"></i> ${data.message || 'No se pudo validar la dirección.'}`);
+            return;
         }
-    } catch (error) {
-        console.error('Error en AJAX:', error);
-        showStatus('error', 
-            '<i class="bi bi-exclamation-circle"></i> Error al validar ubicación'
-        );
-    }
-}
 
-// ── Cuando se hace click en "Obtener Ubicación" (intenta GPS, luego IP Geolocation)
-async function obtenerUbicacionDelUsuario() {
-    console.log('Intentando obtener tu ubicación real...');
-    showStatus('loading', 
-        '<i class="bi bi-hourglass-split"></i> Detectando tu ubicación...<br>' +
-        '<small>Es posible que el navegador te pida permiso para acceder a tu ubicación.<br>' +
-        'Selecciona "Permitir mientras estés en este sitio" para obtener mayor precisión</small>'
-    );
+        const position = new google.maps.LatLng(data.latitud, data.longitud);
+        marker.setPosition(position);
+        map.setCenter(position);
+        marker.setAnimation(google.maps.Animation.BOUNCE);
+        setTimeout(() => marker.setAnimation(null), 750);
 
-    // PASO 1: Intentar Geolocation API (GPS)
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            async (position) => {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-                const accuracy = position.coords.accuracy;
-                console.log('GPS capturado:', lat, lng, '(precisión: ' + accuracy.toFixed(0) + 'm)');
-                await procesarUbicacionCapturada(lat, lng);
-            },
-            (error) => {
-                console.warn('GPS bloqueado o rechazado:', error.message);
-                showStatus('info', 
-                    '<i class="bi bi-info-circle"></i> GPS no disponible. Usando ubicación aproximada por IP...'
-                );
-                // PASO 2: Si falla, intentar IP Geolocation
-                usarIPGeolocation();
-            },
-            { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
-        );
-    } else {
-        console.warn('Geolocation no soportado');
-        usarIPGeolocation();
-    }
-}
-
-// ── Usar IP Geolocation como alternativa
-async function usarIPGeolocation() {
-    console.log('Usando IP Geolocation...');
-    try {
-        const response = await fetch('https://ipapi.co/json/');
-        const data = await response.json();
-        
-        if (data.latitude && data.longitude) {
-            const city = data.city || data.region_code || '';
-            console.log('IP ubicación:', data.latitude, data.longitude, city);
-            showStatus('info', 
-                `<i class="bi bi-info-circle"></i> Ubicación detectada por IP: ${city}<br>
-                <small>Esta es una ubicación aproximada. Para mayor precisión, autoriza el acceso a GPS</small>`
-            );
-            await procesarUbicacionCapturada(parseFloat(data.latitude), parseFloat(data.longitude));
-        } else {
-            throw new Error('No coordinates in response');
+        saveCoordinatesToForm(position);
+        if (dom.googlePlaceInput) {
+            dom.googlePlaceInput.value = data.google_place_id || '';
         }
+        if (dom.mapsUrlInput && data.google_maps_url) {
+            dom.mapsUrlInput.value = data.google_maps_url;
+        }
+
+        showStatus('success', `<i class="bi bi-check-circle"></i> ¡Ubicación verificada!<br><small>${data.formatted_address}</small>`);
     } catch (error) {
-        console.error('IP Geolocation falló:', error.message);
-        fallcarAlMapa();
+        console.error('[map] Error llamando al backend:', error);
+        showStatus('error', '<i class="bi bi-exclamation-circle"></i> Error al validar la ubicación.');
     }
 }
 
-// ── Si todo falla, pedir que use el mapa
-function fallcarAlMapa() {
-    showStatus('error', 
-        '<i class="bi bi-exclamation-circle"></i> <strong>No se pudo detectar tu ubicación automáticamente.</strong><br>' +
-        'Por favor:<br>' +
-        '<strong style="color: #d9534f;">1. Haz click en el mapa</strong> donde esté tu negocio, O<br>' +
-        '<strong style="color: #d9534f;">2. Completa los campos manualmente</strong> (calle, colonia, ciudad, estado)<br>' +
-        '<small class="text-muted">Luego haz click en "Obtener Ubicación" de nuevo</small>'
+// ── Geolocalización ────────────────────────────────────────────────────
+function obtenerUbicacionDelUsuario() {
+    showStatus('loading', '<i class="bi bi-hourglass-split"></i> Intentando detectar tu ubicación…');
+
+    if (!canUseDeviceGeolocation()) {
+        showStatus('info', '<i class="bi bi-info-circle"></i> Tu navegador bloqueó el GPS. Intentaremos ubicarte con la dirección escrita.');
+        geocodeManualAddress();
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        async (position) => {
+            const { latitude, longitude, accuracy } = position.coords;
+            await procesarUbicacionCapturada(latitude, longitude, accuracy);
+        },
+        async (error) => {
+            if (error?.code === error.PERMISSION_DENIED) {
+                showStatus('warning', '<i class="bi bi-exclamation-triangle"></i> No autorizaste el acceso al GPS. Puedes ajustar el marcador o usar la dirección manual.');
+            } else {
+                showStatus('warning', '<i class="bi bi-info-circle"></i> No pudimos usar el GPS. Intentaremos con la dirección capturada.');
+            }
+
+            await geocodeManualAddress();
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 },
     );
 }
 
-// ── Procesar ubicación capturada
-async function procesarUbicacionCapturada(lat, lng) {
-    console.log('Procesando ubicación:', lat, lng);
-    
-    // Guardar coordenadas
-    saveCoordinatesToForm({ lat: lat, lng: lng });
-
-    // Posicionar marcador (convertir a objeto de Google Maps)
+async function procesarUbicacionCapturada(lat, lng, accuracy = null) {
     const position = new google.maps.LatLng(lat, lng);
     marker.setPosition(position);
     map.setCenter(position);
     marker.setAnimation(google.maps.Animation.BOUNCE);
     setTimeout(() => marker.setAnimation(null), 750);
 
-    // Hacer reverse geocoding
+    saveCoordinatesToForm(position);
+    if (contextKey === 'reporte-perdida') {
+        setMetodoUbicacion('gps', accuracy);
+    }
     await reverseGeocodeLocation(position);
 }
 
-// ── Reverse geocoding
-async function reverseGeocodeLocation(location) {
+async function geocodeManualAddress() {
+    if (!geocoder || !dom.addressFields || dom.addressFields.length === 0) {
+        return false;
+    }
+
+    const missing = missingAddressFieldIds();
+    if (missing.length > 0) {
+        const prettyNames = missing.map((field) => ADDRESS_LABELS[field] || field);
+        showStatus('info', `<i class="bi bi-info-circle"></i> Completa ${prettyNames.join(', ')} para ubicarte manualmente.`);
+        return false;
+    }
+
+    const addressString = buildAddressStringFromFields();
+    if (!addressString) {
+        showStatus('warning', '<i class="bi bi-info-circle"></i> Ingresa la dirección completa para ubicarte sin GPS.');
+        return false;
+    }
+
+    showStatus('loading', '<i class="bi bi-hourglass-split"></i> Buscando la dirección ingresada…');
+
     return new Promise((resolve) => {
-        console.log('Reverse geocoding:', location);
-        
-        geocoder.geocode({ location: location }, (results, status) => {
-            if (status === 'OK' && results.length > 0) {
+        geocoder.geocode({ address: addressString }, async (results, status) => {
+            if (status === 'OK' && Array.isArray(results) && results.length > 0) {
                 const result = results[0];
-                const formatted = result.formatted_address;
-                
-                console.log('Dirección:', formatted);
-                document.getElementById('google_place_id').value = result.place_id || '';
-                
-                // Extraer y rellenar componentes
+                const position = result.geometry.location;
+
+                marker.setPosition(position);
+                map.setCenter(position);
+                marker.setAnimation(google.maps.Animation.BOUNCE);
+                setTimeout(() => marker.setAnimation(null), 750);
+
+                saveCoordinatesToForm(position);
+                if (contextKey === 'reporte-perdida') {
+                    setMetodoUbicacion('manual');
+                }
+
                 const components = parseAddressComponents(result.address_components);
                 fillFormFields(components);
-                
-                showStatus('success', 
-                    `<i class="bi bi-check-circle"></i> ¡Ubicación capturada!<br>
-                    <small class="text-muted">${formatted}</small>`
-                );
-                console.log('Ubicación procesada exitosamente');
+                updateDireccionFormateada(result.formatted_address);
+
+                showStatus('success', `<i class="bi bi-check-circle"></i> Ubicamos la dirección capturada.<br><small>${result.formatted_address}</small>`);
+                resolve(true);
+                return;
+            }
+
+            showStatus('error', '<i class="bi bi-geo-slash"></i> No encontramos la dirección. Ajusta los datos o mueve el marcador manualmente.');
+            resolve(false);
+        });
+    });
+}
+
+// ── Reverse geocoding ──────────────────────────────────────────────────
+function reverseGeocodeLocation(location) {
+    if (!geocoder) {
+        return Promise.resolve();
+    }
+
+    showStatus('loading', '<i class="bi bi-hourglass-split"></i> Calculando dirección aproximada…');
+    return new Promise((resolve) => {
+        geocoder.geocode({ location }, (results, status) => {
+            if (status === 'OK' && Array.isArray(results) && results.length > 0) {
+                const result = results[0];
+                const formatted = result.formatted_address;
+
+                if (dom.googlePlaceInput) {
+                    dom.googlePlaceInput.value = result.place_id || '';
+                }
+                if (dom.addressFields && dom.addressFields.length > 0) {
+                    const components = parseAddressComponents(result.address_components);
+                    fillFormFields(components);
+                }
+
+                updateDireccionFormateada(formatted);
+                showStatus('success', `<i class="bi bi-check-circle"></i> Ubicación capturada<br><small>${formatted}</small>`);
             } else {
-                console.warn('Reverse geocoding sin resultados:', status);
-                // Obtener las coordenadas guardadas
-                const lat = document.getElementById('latitud')?.value || '';
-                const lng = document.getElementById('longitud')?.value || '';
-                
-                showStatus('warning', 
-                    `<i class="bi bi-exclamation-triangle"></i> <strong>Ubicación guardada, pero detalles incompletos</strong><br>
-                    <small>Coordenadas: ${lat}, ${lng}</small><br>
-                    <small>Por favor completa manualmente: calle, colonia, ciudad y estado</small>`
-                );
+                const lat = dom.latInput?.value || '';
+                const lng = dom.lngInput?.value || '';
+                showStatus('warning', `<i class="bi bi-exclamation-triangle"></i> Ubicación guardada sin dirección.<br><small>Coordenadas: ${lat}, ${lng}</small>`);
             }
             resolve();
         });
     });
 }
 
-// ── Parsear address_components de Google
 function parseAddressComponents(addressComponents) {
-    const components = {
-        calle: '',
-        colonia: '',
-        estado: '',
-    };
+    const components = { calle: '', colonia: '', estado: '' };
+    const coloniaTypes = [
+        'sublocality',
+        'sublocality_level_1',
+        'sublocality_level_2',
+        'sublocality_level_3',
+        'neighborhood',
+        'administrative_area_level_3',
+        'administrative_area_level_2',
+    ];
 
     if (!Array.isArray(addressComponents)) {
-        console.warn('addressComponents no es un array');
         return components;
     }
 
     addressComponents.forEach((component) => {
-        const types = component.types || [];
-        const longName = component.long_name;
-        const shortName = component.short_name;
-
-        // Calle
+        const { types = [], long_name: longName, short_name: shortName } = component;
         if (types.includes('street_number')) {
-            components.calle = longName + (components.calle ? ' ' + components.calle : '');
+            components.calle = longName + (components.calle ? ` ${components.calle}` : '');
         }
         if (types.includes('route')) {
-            components.calle = (components.calle ? components.calle + ' ' : '') + longName;
+            components.calle = components.calle ? `${components.calle} ${longName}` : longName;
         }
-
-        // Colonia/Vecindario
-        if (types.includes('neighborhood')) {
+        if (!components.colonia && coloniaTypes.some((type) => types.includes(type))) {
             components.colonia = longName;
         }
-        if (types.includes('locality') && !components.colonia) {
-            components.colonia = longName;
-        }
-
-        // Estado (administrative_area_level_1)
         if (types.includes('administrative_area_level_1')) {
             components.estado = shortName || longName;
         }
     });
 
     components.calle = components.calle.trim().replace(/\s+/g, ' ');
-    console.log('Componentes finales extraídos:', components);
     return components;
 }
 
-// ── Llenar campos del formulario
 function fillFormFields(components) {
-    console.log('Rellenando campos del formulario:', components);
+    if (!components || !dom.addressFields || dom.addressFields.length === 0) {
+        return;
+    }
 
-    if (components.calle) {
-        const input = document.getElementById('calle');
-        if (input) {
-            input.value = components.calle;
-            console.log('Calle:', components.calle);
+    dom.addressFields.forEach(({ id, input }) => {
+        if (!input) {
+            return;
         }
-    }
-    if (components.colonia) {
-        const input = document.getElementById('colonia');
-        if (input) {
-            input.value = components.colonia;
-            console.log('Colonia:', components.colonia);
+
+        const canonical = canonicalAddressKey(id);
+        const value = components[canonical];
+        if (value) {
+            input.value = value;
         }
-    }
-    if (components.estado) {
-        const input = document.getElementById('estado_rep');
-        if (input) {
-            input.value = components.estado;
-            console.log('Estado:', components.estado);
-        }
-    }
+    });
 }
 
-// ── Mostrar estado (loading, success, error, info)
+// ── UI helpers ─────────────────────────────────────────────────────────
 function showStatus(type, message) {
-    const statusDiv = document.getElementById('ubicacionStatus');
-    if (!statusDiv) return;
+    if (!dom.statusElement) {
+        return;
+    }
 
     const statusClasses = {
-        'loading': 'bg-light border-secondary text-dark',
-        'success': 'bg-success text-white border-success',
-        'error': 'bg-danger text-white border-danger',
-        'warning': 'bg-warning text-dark border-warning',
-        'info': 'bg-info text-white border-info',
+        loading: 'bg-light border-secondary text-dark',
+        success: 'bg-success text-white border-success',
+        error: 'bg-danger text-white border-danger',
+        warning: 'bg-warning text-dark border-warning',
+        info: 'bg-info text-white border-info',
     };
 
-    const classes = statusClasses[type] || 'bg-light border-secondary';
-
-    statusDiv.innerHTML = message;
-    statusDiv.className = `alert alert border-2 ${classes}`;
-    statusDiv.style.display = 'block';
-
-    console.log(`[${type.toUpperCase()}]`, message);
+    dom.statusElement.innerHTML = message;
+    dom.statusElement.className = `alert border-2 ${statusClasses[type] || 'bg-light border-secondary'}`;
+    dom.statusElement.style.display = 'block';
 }
-
-// ── Inicialización cuando el DOM está listo
-document.addEventListener('DOMContentLoaded', async function() {
-    console.log('Inicializando mapa comercial...');
-
-    try {
-        await loadGoogleMapsAPI();
-        console.log('Google Maps API cargado');
-
-        initMap();
-        console.log('✓ Mapa inicializado');
-
-        // Mensaje instructivo
-        showStatus('info', 
-            '<i class="bi bi-geo-alt"></i> Click en <strong>"Obtener Ubicación"</strong> para detectar automáticamente, o haz click en el mapa'
-        );
-
-        // Event listener: Botón "Obtener Ubicación" - intenta GPS primero
-        const btnObtener = document.getElementById('btnObtenerUbicacion');
-        if (btnObtener) {
-            btnObtener.addEventListener('click', function(e) {
-                e.preventDefault();
-                obtenerUbicacionDelUsuario();
-            });
-        }
-    } catch (error) {
-        console.error('Error al inicializar mapa:', error);
-        showStatus('error', 
-            '<i class="bi bi-exclamation-circle"></i> Error al cargar el mapa'
-        );
-    }
-});

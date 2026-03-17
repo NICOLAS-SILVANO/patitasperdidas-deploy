@@ -7,14 +7,41 @@
 <script>
 let map;
 let marker;
+let direccionInput;
+let metodoInput;
+let precisionInput;
+let direccionDisplay;
+let metodoBadge;
+let precisionDisplay;
+let mapElement;
+const MAP_ELEMENT_ID = 'mapaReporte';
 
 // Inicializar mapa con Leaflet
 document.addEventListener('DOMContentLoaded', function() {
+    mapElement = document.getElementById(MAP_ELEMENT_ID);
+    if (! mapElement) {
+        return;
+    }
+
+    direccionInput = document.getElementById('direccion_formateada');
+    metodoInput = document.getElementById('metodo_ubicacion');
+    precisionInput = document.getElementById('precision_metros');
+    direccionDisplay = document.getElementById('direccionFormateadaTexto');
+    metodoBadge = document.getElementById('metodoUbicacionBadge');
+    precisionDisplay = document.getElementById('precisionUbicacionTexto');
+
+    if (precisionDisplay && precisionInput?.value) {
+        const precisionValue = parseFloat(precisionInput.value);
+        if (! Number.isNaN(precisionValue)) {
+            precisionDisplay.textContent = `Precisión estimada ±${precisionValue.toFixed(2)} m`;
+        }
+    }
+
     // Ubicación por defecto (Ciudad de México)
     const defaultLocation = [19.4326, -99.1332];
     
     // Crear mapa
-    map = L.map('map').setView(defaultLocation, 13);
+    map = L.map(mapElement).setView(defaultLocation, 13);
     
     // Forzar recalculo del tamaño del mapa
     setTimeout(function() {
@@ -46,6 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Evento: clic en el mapa para colocar marcador
     map.on('click', function(e) {
+        setMetodoUbicacion('manual');
         placeMarker(e.latlng);
     });
     
@@ -56,20 +84,29 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // NO intentar geolocalización automática (los navegadores la bloquean)
     // El usuario debe hacer clic en el botón explícitamente
+    const latInput = document.getElementById('latitud');
+    const lngInput = document.getElementById('longitud');
+    if (latInput?.value && lngInput?.value) {
+        const latNum = parseFloat(latInput.value);
+        const lngNum = parseFloat(lngInput.value);
+        if (! Number.isNaN(latNum) && ! Number.isNaN(lngNum)) {
+            placeMarker(L.latLng(latNum, lngNum));
+        }
+    }
 });
 
 // Colocar marcador en ubicación
-function placeMarker(latlng) {
+function placeMarker(latlng, options = {}) {
     if (!map.hasLayer(marker)) {
         marker.addTo(map);
     }
     marker.setLatLng(latlng);
     map.panTo(latlng);
-    updateCoordinates(latlng);
+    updateCoordinates(latlng, options);
 }
 
 // Actualizar coordenadas en campos ocultos y display
-function updateCoordinates(latlng) {
+function updateCoordinates(latlng, options = {}) {
     const lat = latlng.lat;
     const lng = latlng.lng;
     
@@ -92,9 +129,72 @@ function updateCoordinates(latlng) {
             </p>
         </div>
     `;
+
+    if (! options.skipReverse) {
+        reverseGeocode(lat, lng);
+    }
 }
 
-// Esta función ya no se usa - la geolocalización requiere interacción del usuario
+function reverseGeocode(lat, lng) {
+    if (! direccionInput) {
+        return;
+    }
+
+    direccionInput.value = '';
+    if (direccionDisplay) {
+        direccionDisplay.textContent = 'Obteniendo dirección precisa…';
+    }
+
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=0&accept-language=es`;
+    fetch(url, {
+        headers: {
+            'Accept-Language': 'es'
+        }
+    })
+        .then(response => response.json())
+        .then(data => {
+            const address = data.display_name || '';
+            direccionInput.value = address;
+            if (direccionDisplay) {
+                direccionDisplay.textContent = address || 'Sin dirección referenciada';
+            }
+        })
+        .catch(() => {
+            if (direccionDisplay) {
+                direccionDisplay.textContent = 'No se pudo obtener la dirección automática';
+            }
+        });
+}
+
+function setMetodoUbicacion(source, accuracy = null) {
+    if (metodoInput) {
+        metodoInput.value = source;
+    }
+    if (precisionInput) {
+        precisionInput.value = accuracy ? accuracy.toFixed(2) : '';
+    }
+
+    if (metodoBadge) {
+        const textos = {
+            gps: 'GPS del dispositivo',
+            manual: 'Marcador manual'
+        };
+        metodoBadge.textContent = textos[source] || 'Sin definir';
+        metodoBadge.className = source === 'gps'
+            ? 'badge bg-success-subtle text-success-emphasis'
+            : 'badge bg-secondary-subtle text-secondary-emphasis';
+    }
+
+    if (precisionDisplay) {
+        if (source === 'gps' && accuracy) {
+            precisionDisplay.textContent = `Precisión estimada ±${accuracy.toFixed(2)} m`;
+        } else if (source === 'gps' && !accuracy) {
+            precisionDisplay.textContent = 'Precisión estimada por GPS';
+        } else {
+            precisionDisplay.textContent = 'Precisión manual: mueve el marcador hasta el punto exacto.';
+        }
+    }
+}
 
 function renderBotonUbicacion(boton, { icon = null, text = '', spinner = false }) {
     if (!boton) {
@@ -113,7 +213,12 @@ function renderBotonUbicacion(boton, { icon = null, text = '', spinner = false }
 
 // Botón: Obtener ubicación actual
 document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('obtenerUbicacion').addEventListener('click', function() {
+    const botonUbicacion = document.getElementById('obtenerUbicacion');
+    if (! botonUbicacion) {
+        return;
+    }
+
+    botonUbicacion.addEventListener('click', function() {
         if (navigator.geolocation) {
             this.disabled = true;
             renderBotonUbicacion(this, { spinner: true, text: 'Obteniendo ubicación...' });
@@ -122,6 +227,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 (position) => {
                     const userLocation = [position.coords.latitude, position.coords.longitude];
                     const accuracy = position.coords.accuracy; // Precisión en metros
+                    setMetodoUbicacion('gps', accuracy);
                     
                     map.setView(userLocation, 17);
                     placeMarker(L.latLng(userLocation[0], userLocation[1]));
@@ -180,14 +286,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Validación antes de enviar formulario
 document.addEventListener('DOMContentLoaded', function() {
-    document.querySelector('form').addEventListener('submit', function(e) {
+    const formulario = document.getElementById('formReportePerdida');
+    if (! formulario) {
+        return;
+    }
+
+    formulario.addEventListener('submit', function(e) {
         const lat = document.getElementById('latitud').value;
         const lng = document.getElementById('longitud').value;
         
         if (!lat || !lng) {
             e.preventDefault();
             alert('Debes seleccionar la ubicación exacta en el mapa antes de continuar.');
-            document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
+            const mapTarget = mapElement || document.getElementById(MAP_ELEMENT_ID);
+            if (mapTarget) {
+                mapTarget.scrollIntoView({ behavior: 'smooth' });
+            }
             return false;
         }
     });

@@ -16,7 +16,7 @@
                     {{-- INFORMACIÓN DE LA MASCOTA --}}
                     <div class="perfil-alert perfil-alert--success mb-4">
                         <div class="d-flex align-items-center gap-3">
-                            @if($mascota->foto_principal)
+                            @if($mascota->foto_url)
                                 <img src="{{ $mascota->foto_url }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:3px solid var(--pp-coffee-base);">
                             @endif
 

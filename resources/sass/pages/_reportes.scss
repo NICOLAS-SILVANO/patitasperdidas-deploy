@@ -1,0 +1,214 @@
+/*
+=================================================================
+VISTA: REPORTES (LISTADO PÚBLICO)
+=================================================================
+Estilos específicos para resources/views/reportes/index.blade.php
+*/
+
+.lost-board {
+    padding: 4rem min(5vw, 3rem) 5rem;
+}
+
+.lost-board__hero {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 2.5rem;
+}
+
+.lost-board__eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.75rem;
+    color: var(--pp-terracotta);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.lost-board__title {
+    font-size: clamp(2rem, 2.6vw, 2.8rem);
+    font-weight: 800;
+    color: var(--pp-coffee-dark);
+    margin-bottom: 0.5rem;
+}
+
+.lost-board__subtitle {
+    color: var(--pp-coffee-mid);
+    font-size: 1.05rem;
+    margin: 0;
+}
+
+.lost-board__alert {
+    max-width: 860px;
+    margin: 0 auto 2rem;
+}
+
+.lost-board__alert-link {
+    color: var(--pp-coffee-dark);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.lost-board__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+}
+
+.lost-board-card {
+    background: #fff9f3;
+    border-radius: 28px;
+    box-shadow: 0 25px 60px rgba(77, 46, 24, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.lost-board-card__media {
+    position: relative;
+    height: 240px;
+    overflow: hidden;
+}
+
+.lost-board-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lost-board-card__badge {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(204, 85, 68, 0.9);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(204, 85, 68, 0.35);
+}
+
+.lost-board-card__badge--reward {
+    right: auto;
+    left: 18px;
+    background: rgba(255, 198, 109, 0.95);
+    color: var(--pp-coffee-dark);
+    box-shadow: 0 10px 25px rgba(255, 198, 109, 0.35);
+}
+
+.lost-board-card__body {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.lost-board-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.lost-board-card__eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.7rem;
+    color: var(--pp-coffee-mid);
+    margin-bottom: 0.35rem;
+}
+
+.lost-board-card__name {
+    margin: 0;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--pp-coffee-dark);
+}
+
+.lost-board-card__location {
+    margin: 0.1rem 0 0;
+    color: var(--pp-coffee-mid);
+    font-size: 0.95rem;
+}
+
+.lost-board-card__time {
+    margin: 0;
+    font-weight: 600;
+    color: var(--pp-terracotta);
+}
+
+.lost-board-card__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin: 0;
+}
+
+.lost-board-card__facts dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--pp-coffee-mid);
+    margin-bottom: 0.15rem;
+}
+
+.lost-board-card__facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--pp-coffee-dark);
+}
+
+.lost-board-card__description {
+    margin: 0;
+    color: var(--pp-coffee-dark);
+    line-height: 1.5;
+}
+
+.lost-board-card__actions {
+    display: flex;
+    gap: 1rem;
+    padding: 0 1.75rem 1.75rem;
+}
+
+.lost-board-card__action {
+    flex: 1;
+    border-radius: 999px;
+    padding: 0.85rem 1.25rem;
+    font-weight: 700;
+    text-align: center;
+    border: none;
+    text-decoration: none;
+}
+
+.lost-board-card__action--primary {
+    background: var(--pp-terracotta);
+    color: #fff;
+    box-shadow: 0 10px 25px rgba(204, 85, 68, 0.25);
+}
+
+.lost-board-card__action--ghost {
+    border: 2px solid rgba(47, 28, 18, 0.2);
+    color: var(--pp-coffee-dark);
+    background: transparent;
+}
+
+.lost-board__pagination {
+    margin-top: 2.5rem;
+    display: flex;
+    justify-content: center;
+}
+
+.lost-board__empty {
+    text-align: center;
+    padding: 4rem 1rem;
+    background: #fffaf5;
+    border-radius: 32px;
+    max-width: 640px;
+    margin: 0 auto;
+    box-shadow: inset 0 0 0 1px rgba(47, 28, 18, 0.05);
+}
+
+.lost-board__empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}

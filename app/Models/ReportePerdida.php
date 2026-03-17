@@ -28,17 +28,20 @@ class ReportePerdida extends Model
         'descripcion',
         'circunstancias',
         'ubicacion_id',
-        'descripcion_zona',
+        'direccion_formateada',
+        'calle',
+        'colonia',
+        'estado_rep',
         'latitud',
         'longitud',
-        'radio_busqueda_km',
         'lleva_collar',
         'descripcion_collar',
         'recompensa',
         'monto_recompensa',
         'metodo_pago_recomp',
+        'metodo_ubicacion',
+        'precision_metros',
         'contacto_nombre',
-        'contacto_telefono',
         'contacto_correo',
         'estado',
         'encontrado_en',
@@ -58,8 +61,8 @@ class ReportePerdida extends Model
             'lleva_collar' => 'boolean',
             'latitud' => 'decimal:7',
             'longitud' => 'decimal:7',
-            'radio_busqueda_km' => 'decimal:2',
             'estado' => EstadoReporte::class,
+            'precision_metros' => 'decimal:2',
             'encontrado_en' => 'datetime',
             'fecha_resolucion' => 'date',
         ];
@@ -82,7 +85,7 @@ class ReportePerdida extends Model
     }
 
     /**
-     * Relación con Fotos del Reporte (hasta 4 fotos)
+     * Relación con Fotos del Reporte (hasta 5 fotos)
      */
     public function fotos(): HasMany
     {
@@ -173,36 +176,6 @@ class ReportePerdida extends Model
     }
 
     /**
-     * Obtener teléfono enmascarado (para privacidad)
-     */
-    public function getTelefonoEnmascaradoAttribute(): string
-    {
-        $telefono = $this->telefono_contacto_emergencia;
-        $longitud = strlen($telefono);
-
-        if ($longitud <= 4) {
-            return $telefono;
-        }
-
-        return substr($telefono, 0, 3).str_repeat('*', $longitud - 6).substr($telefono, -3);
-    }
-
-    /**
-     * Obtener email enmascarado
-     */
-    public function getEmailEnmascaradoAttribute(): ?string
-    {
-        if (! $this->email_contacto_emergencia) {
-            return null;
-        }
-
-        $email = $this->email_contacto_emergencia;
-        [$usuario, $dominio] = explode('@', $email);
-
-        return substr($usuario, 0, 2).'***@'.$dominio;
-    }
-
-    /**
      * Verificar si tiene ubicación
      */
     public function tieneUbicacion(): bool
@@ -223,10 +196,18 @@ class ReportePerdida extends Model
      */
     public function getUbicacionPerdidaAttribute(): ?string
     {
+        return $this->direccion_formateada ?? $this->direccion_manual;
+    }
+
+    /**
+     * Dirección armada únicamente con los campos capturados manualmente
+     */
+    public function getDireccionManualAttribute(): ?string
+    {
         $partes = array_filter([
-            $this->ultima_ubicacion_vista,
-            $this->ciudad,
-            $this->estado?->value,
+            $this->calle,
+            $this->colonia,
+            $this->estado_rep,
         ]);
 
         return ! empty($partes) ? implode(', ', $partes) : null;

@@ -255,11 +255,111 @@ const initNavbarActiveStates = () => {
     });
 };
 
+const initHighlightStripNavigation = () => {
+	const track = document.querySelector('[data-highlight-track]');
+	if (!track) {
+		return;
+	}
+
+	const strip = track.closest('.lost-highlight-strip');
+	if (!strip) {
+		return;
+	}
+
+	const navButtons = Array.from(strip.querySelectorAll('.lost-highlight-strip__nav'));
+	if (!navButtons.length) {
+		return;
+	}
+
+	const getStepSize = () => {
+		const tile = track.querySelector('.lost-highlight-tile');
+		if (!tile) {
+			return Math.round(track.clientWidth * 0.9);
+		}
+
+		const styles = window.getComputedStyle(track);
+		const gapValue = styles.gap || styles.columnGap || '0px';
+		const gap = Number.parseFloat(gapValue) || 0;
+		return tile.getBoundingClientRect().width + gap;
+	};
+
+	const resetScroll = () => {
+		track.scrollLeft = 0;
+	};
+
+	const updateButtons = () => {
+		const scrollable = track.scrollWidth > track.clientWidth + 4;
+		if (!scrollable) {
+			navButtons.forEach((btn) => {
+				btn.hidden = true;
+			});
+			return;
+		}
+
+		navButtons.forEach((btn) => {
+			btn.hidden = false;
+		});
+
+		const atStart = track.scrollLeft <= 1;
+		const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+
+		navButtons.forEach((btn) => {
+			const direction = Number.parseInt(btn.getAttribute('data-direction') || '0', 10);
+			if (direction < 0) {
+				btn.disabled = atStart;
+			} else if (direction > 0) {
+				btn.disabled = atEnd;
+			}
+		});
+	};
+
+	navButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const direction = Number.parseInt(btn.getAttribute('data-direction') || '0', 10);
+			if (!direction) {
+				return;
+			}
+
+			const step = getStepSize() * direction;
+			track.scrollBy({ left: step, behavior: 'smooth' });
+		});
+	});
+
+	let rafId = null;
+	track.addEventListener('scroll', () => {
+		if (rafId) {
+			return;
+		}
+		rafId = window.requestAnimationFrame(() => {
+			rafId = null;
+			updateButtons();
+		});
+	});
+
+	window.addEventListener('resize', updateButtons);
+	resetScroll();
+	window.requestAnimationFrame(resetScroll);
+	setTimeout(resetScroll, 50);
+	window.addEventListener('load', resetScroll, { once: true });
+	window.addEventListener('pageshow', resetScroll);
+
+	const imgs = Array.from(track.querySelectorAll('img'));
+	imgs.forEach((img) => {
+		if (img.complete) {
+			return;
+		}
+		img.addEventListener('load', resetScroll, { once: true });
+	});
+	updateButtons();
+};
+
 // Inicializar estados activos del navbar cuando el DOM esté listo
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initNavbarActiveStates);
 } else {
     initNavbarActiveStates();
 }
+
+document.addEventListener('DOMContentLoaded', initHighlightStripNavigation);
 
 export { bootstrap };

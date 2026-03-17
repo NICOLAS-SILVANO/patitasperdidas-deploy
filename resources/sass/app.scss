@@ -123,6 +123,42 @@
     }
 }
 
+.cta-pill {
+    background-color: var(--pp-coffee-mid);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50px;
+    color: #fff;
+    padding: 0.9rem 2rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+
+.cta-pill:hover,
+.cta-pill:focus,
+.cta-pill:active {
+    background-color: var(--pp-honey);
+    color: var(--pp-coffee-dark);
+    border-color: var(--pp-honey);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(140, 91, 61, 0.25);
+}
+
+.cta-pill--caramel {
+    background-color: var(--pp-caramel);
+}
+
+.cta-pill--caramel:hover,
+.cta-pill--caramel:focus,
+.cta-pill--caramel:active {
+    background-color: var(--pp-honey);
+    color: var(--pp-coffee-dark);
+}
+
 /* Bootstrap overrides */
 .card {
     border: 3px solid var(--pp-caramel);
@@ -204,6 +240,7 @@
 // Vistas públicas (sin autenticación)
 @import 'pages/welcome';                // Vista de aterrizaje/landing
 @import 'pages/home';                   // Estilos home hero (usado por welcome)
+@import 'pages/reportes';               // Listado público de reportes
 
 // Vistas de autenticación
 @import 'pages/iniciar-sesion';         // Login
@@ -214,6 +251,7 @@
 @import 'pages/ver-perfil';             // Ver perfil de usuario
 @import 'pages/editar-perfil';          // Editar perfil
 @import 'pages/perfil-comercial';       // Actualización a perfil comercial
+@import 'pages/mascotas';               // Listado de mascotas
 
 // Vistas comerciales
 @import 'pages/solicitud-comercial';    // Formulario de registro comercial

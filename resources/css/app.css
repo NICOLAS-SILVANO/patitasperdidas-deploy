@@ -11,28 +11,27 @@
 
     /* Paleta de Colores Unificada - PatitasPerdidas */
     /* Estos valores se toman de resources/sass/_variables.scss para consistencia */
-    
-    --color-primary: #8c5b3d;           /* coffee-base */
+    --color-primary: #8c5b3d;
     --color-primary-rgb: 140 91 61;
-    
-    --color-text: #2f1c12;              /* coffee-dark */
+
+    --color-text: #2f1c12;
     --color-text-rgb: 47 28 18;
-    
-    --color-background: #f6ede3;        /* cream */
+
+    --color-background: #f6ede3;
     --color-background-rgb: 246 237 227;
-    
-    --color-warning: #d89263;           /* clay */
+
+    --color-warning: #d89263;
     --color-warning-rgb: 216 146 99;
-    
-    --color-error: #bb5a3a;             /* terracotta */
+
+    --color-error: #bb5a3a;
     --color-error-rgb: 187 90 58;
-    
-    --color-success: #8f9b7a;           /* sage */
+
+    --color-success: #8f9b7a;
     --color-success-rgb: 143 155 122;
-    
-    --color-accent: #c7814f;            /* caramel */
+
+    --color-accent: #c7814f;
     --color-accent-rgb: 199 129 79;
-    
-    --color-neutral: #8c7a6a;           /* Mezcla neutral entre coffee-base y cream */
+
+    --color-neutral: #8c7a6a;
     --color-neutral-rgb: 140 122 106;
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\FacebookController;
 // usando el controlador de google proporcionado por laravel socialite
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MascotaController;
 use App\Http\Controllers\PerfilComercialController;
@@ -11,9 +12,7 @@ use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\SuperAdminController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', LandingController::class)->name('landing');
 
 // Rutas de autenticación con prevención de caché
 Auth::routes();

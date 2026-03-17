@@ -7,6 +7,23 @@
     $reporteActivo = $mascota->reporteActivo();
 @endphp
 
+@if($reporteActivo && $reporteActivo->latitud && $reporteActivo->longitud)
+    @push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+          crossorigin="" />
+    <style>
+        #mapaMascota {
+            width: 100%;
+            height: 360px;
+            border-radius: 16px;
+            border: 2px solid rgba(47, 28, 18, 0.12);
+            box-shadow: 0 12px 25px rgba(47, 28, 18, 0.1);
+        }
+    </style>
+    @endpush
+@endif
+
 @section('content')
 <div class="auth-shell">
     <div class="container">
@@ -39,9 +56,9 @@
                     <div class="card-body" style="padding: 2rem;">
                         
                         {{-- Foto principal --}}
-                        @if($mascota->foto_principal)
+                        @if($mascota->foto_url)
                             <div class="text-center mb-4">
-                                <img src="{{ $mascota->foto_url }}" 
+                                <img id="fotoPrincipalDetalle" src="{{ $mascota->foto_url }}" 
                                      alt="{{ $mascota->nombre }}"
                                      style="width: 100%; max-width: 700px; height: auto; max-height: 400px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
                             </div>
@@ -56,15 +73,15 @@
                                         <img src="{{ Storage::url($foto->url_foto) }}"
                                              alt="Foto {{ $loop->iteration }} de {{ $mascota->nombre }}"
                                              class="rounded"
-                                             style="width: 110px; height: 90px; object-fit: cover; border: 2px solid {{ $foto->es_principal ? 'var(--pp-primary)' : '#ddd' }}; cursor: pointer;"
-                                             onclick="document.querySelector('.card-body img').src=this.src">
+                                             style="width: 110px; height: 90px; object-fit: cover; border: 2px solid rgba(0,0,0,0.1); cursor: pointer;"
+                                             onclick="const principal = document.getElementById('fotoPrincipalDetalle'); if(principal){ principal.src = this.src; }">
                                     @endforeach
                                 </div>
                             </div>
                         @endif
 
                         {{-- Recompensa (si existe) --}}
-                        @if($reporteActivo && $reporteActivo->recompensa && $reporteActivo->recompensa > 0)
+                        @if($reporteActivo && $reporteActivo->recompensa)
                             <div class="alert mb-4" style="background-color: #fff8e6; border: 2px solid var(--pp-honey); border-radius: 12px; padding: 1.25rem;">
                                 <div class="d-flex align-items-center gap-3">
                                     <div style="background-color: var(--pp-honey); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
@@ -74,7 +91,14 @@
                                     </div>
                                     <div>
                                         <h5 class="mb-1" style="color: var(--pp-coffee-dark); font-weight: 700;">Recompensa Ofrecida</h5>
-                                        <p class="mb-0" style="font-size: 1.5rem; font-weight: 700; color: var(--pp-honey);">${{ number_format($reporteActivo->recompensa, 2) }}</p>
+                                        <p class="mb-0" style="font-size: 1.5rem; font-weight: 700; color: var(--pp-honey);">
+                                            ${{ number_format($reporteActivo->monto_recompensa ?? 0, 2) }}
+                                        </p>
+                                        @if($reporteActivo->metodo_pago_recomp)
+                                            <small style="color: var(--pp-coffee-mid); font-weight: 600;">
+                                                Método: {{ $reporteActivo->metodo_pago_recomp }}
+                                            </small>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -109,15 +133,6 @@
                                 </div>
                             </div>
                             
-                            @if($mascota->edad)
-                                <div class="col-md-6">
-                                    <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-clay);">
-                                        <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Edad Aproximada</div>
-                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst($mascota->edad->value) }}</div>
-                                    </div>
-                                </div>
-                            @endif
-                            
                             <div class="col-md-6">
                                 <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-terracotta);">
                                     <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Color Primario</div>
@@ -133,94 +148,108 @@
                                     </div>
                                 </div>
                             @endif
-                            
-                            @if($mascota->tamaño)
-                                <div class="col-md-6">
-                                    <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
-                                        <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Tamaño</div>
-                                        <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ ucfirst(str_replace('pequeno', 'pequeño', $mascota->tamaño->value)) }}</div>
-                                    </div>
-                                </div>
-                            @endif
+
                         </div>
 
                         {{-- Información de Pérdida --}}
                         @if($mascota->estaPerdida() && $reporteActivo)
-                            <div class="row g-3 mb-4">
-                                @if($reporteActivo->descripcion)
-                                    <div class="col-12">
-                                        <div class="p-3 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
-                                            <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px;">Circunstancias de la Pérdida</div>
-                                            <p class="mb-0" style="color: var(--pp-coffee-dark); line-height: 1.7;">{{ $reporteActivo->descripcion }}</p>
-                                        </div>
-                                    </div>
-                                @endif
-
-                                @if($reporteActivo->fecha_perdida)
-                                    <div class="col-md-6">
-                                        <div class="p-3 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
-                                            <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Fecha de Pérdida</div>
-                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $reporteActivo->fecha_perdida->format('d/m/Y') }}</div>
-                                        </div>
-                                    </div>
-                                @endif
-
-                                @if($reporteActivo->lugar_descripcion)
-                                    <div class="col-md-6">
-                                        <div class="p-3 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
-                                            <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Última Ubicación</div>
-                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $reporteActivo->lugar_descripcion }}</div>
-                                        </div>
-                                    </div>
-                                @endif
-
-                                @if($reporteActivo->ciudad || $reporteActivo->estado_provincia)
-                                    <div class="col-md-6">
-                                        <div class="p-3 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
-                                            <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Ciudad / Estado</div>
-                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">
-                                                {{ $reporteActivo->ciudad }}@if($reporteActivo->ciudad && $reporteActivo->estado_provincia), @endif{{ $reporteActivo->estado_provincia }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
+                            <div class="mb-4">
+                                <h4 class="mb-3" style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.3rem; border-bottom: 2px solid var(--pp-cream); padding-bottom: 0.5rem;">
+                                    Reporte de pérdida
+                                </h4>
+                                <div class="p-4 rounded" style="background-color: #fff5f5; border-left: 4px solid var(--pp-terracotta);">
+                                    <small style="font-size: 0.75rem; text-transform: uppercase; color: var(--pp-terracotta); font-weight: 700;">Descripción</small>
+                                    <p class="mb-0" style="color: var(--pp-coffee-dark); line-height: 1.7;">
+                                        {{ $reporteActivo->descripcion }}
+                                    </p>
+                                </div>
                             </div>
 
-                            {{-- Mapa Interactivo de Ubicación --}}
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-sage);">
+                                        <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Fecha del extravío</small>
+                                        <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                            {{ optional($reporteActivo->fecha_extravio)->format('d/m/Y') ?? 'Sin dato' }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
+                                        <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Lleva collar</small>
+                                        <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                            {{ $reporteActivo->lleva_collar ? 'Sí' : 'No' }}
+                                        </div>
+                                        <small style="color: var(--pp-coffee-mid);">{{ $reporteActivo->descripcion_collar ?? 'Sin descripción adicional' }}</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-honey);">
+                                        <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Recompensa</small>
+                                        <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                            {{ $reporteActivo->recompensa ? 'Sí ofrece recompensa' : 'Sin recompensa' }}
+                                        </div>
+                                        @if($reporteActivo->recompensa)
+                                            <small style="color: var(--pp-coffee-mid);">${{ number_format($reporteActivo->monto_recompensa ?? 0, 2) }}</small>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-clay);">
+                                        <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Método de pago sugerido</small>
+                                        <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.05rem;">
+                                            {{ $reporteActivo->metodo_pago_recomp ?? 'No especificado' }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-terracotta);">
+                                        <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Datos de contacto</small>
+                                        <div style="color: var(--pp-coffee-dark); font-weight: 700;">{{ $reporteActivo->contacto_nombre }}</div>
+                                        <a href="mailto:{{ $reporteActivo->contacto_correo }}" style="color: var(--pp-coffee-mid); text-decoration: underline; font-weight: 600;">
+                                            {{ $reporteActivo->contacto_correo }}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
                             @if($reporteActivo->latitud && $reporteActivo->longitud)
                                 <div class="mb-4">
-                                    <h5 class="mb-3" style="color: var(--pp-coffee-base); font-weight: 700;">Ubicación Exacta en el Mapa</h5>
-                                    <div class="rounded overflow-hidden" style="border: 3px solid var(--pp-terracotta); box-shadow: 0 6px 20px rgba(204, 85, 68, 0.15);">
-                                        <div id="mapaMascota" style="width: 100%; height: 400px;"></div>
+                                    <h5 class="mb-3" style="color: var(--pp-coffee-base); font-weight: 700;">Ubicación aproximada</h5>
+                                    <div class="p-3 rounded mb-3" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
+                                        <strong style="color: var(--pp-coffee-dark);">{{ $reporteActivo->ubicacion_perdida ?? 'Sin información disponible' }}</strong>
+                                        @if($reporteActivo->direccion_manual)
+                                            <div class="mt-2 text-muted" style="font-size: 0.9rem;">
+                                                @if($reporteActivo->calle)
+                                                    <div><strong>Calle:</strong> {{ $reporteActivo->calle }}</div>
+                                                @endif
+                                                @if($reporteActivo->colonia)
+                                                    <div><strong>Colonia:</strong> {{ $reporteActivo->colonia }}</div>
+                                                @endif
+                                                @if($reporteActivo->estado_rep)
+                                                    <div><strong>Estado:</strong> {{ $reporteActivo->estado_rep }}</div>
+                                                @endif
+                                            </div>
+                                        @endif
+                                        <div class="d-flex flex-wrap gap-3 mt-2" style="color: var(--pp-coffee-mid); font-size: 0.9rem;">
+                                            <span>
+                                                Método: {{ $reporteActivo->metodo_ubicacion === 'gps' ? 'GPS del dispositivo' : 'Selección manual' }}
+                                            </span>
+                                            @if($reporteActivo->precision_metros)
+                                                <span>Precisión: ±{{ number_format($reporteActivo->precision_metros, 2) }} m</span>
+                                            @endif
+                                            <span>Lat: {{ number_format($reporteActivo->latitud, 6) }}</span>
+                                            <span>Lng: {{ number_format($reporteActivo->longitud, 6) }}</span>
+                                        </div>
                                     </div>
-                                    <div class="mt-2 p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
-                                        <small style="color: var(--pp-coffee-mid);">
-                                            <strong>Coordenadas:</strong> {{ number_format($reporteActivo->latitud, 6) }}, {{ number_format($reporteActivo->longitud, 6) }}
-                                        </small>
+                                    <div class="rounded overflow-hidden">
+                                        <div id="mapaMascota"></div>
                                     </div>
                                 </div>
                             @endif
-
-                            {{-- Contacto --}}
-                            <div class="row g-3 mb-4">
-                                @if($reporteActivo->telefono_contacto)
-                                    <div class="col-md-6">
-                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
-                                            <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Teléfono</div>
-                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $reporteActivo->telefono_contacto }}</div>
-                                        </div>
-                                    </div>
-                                @endif
-                                
-                                @if($reporteActivo->correo_contacto)
-                                    <div class="col-md-6">
-                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-honey);">
-                                            <div style="font-size: 0.75rem; color: var(--pp-coffee-mid); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 4px;">Email</div>
-                                            <div style="color: var(--pp-coffee-dark); font-weight: 600; font-size: 1.1rem;">{{ $reporteActivo->correo_contacto }}</div>
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
                         @endif
 
                         {{-- Botones de acción --}}
@@ -248,46 +277,33 @@
 {{-- Modal de confirmación para eliminar --}}
 <div class="modal fade" id="modalEliminarMascota" tabindex="-1" aria-labelledby="modalEliminarMascotaLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="border-radius: 16px; border: none;">
-            <div class="modal-header" style="background-color: var(--pp-terracotta); color: white; border-radius: 16px 16px 0 0; border: none;">
-                <h5 class="modal-title" id="modalEliminarMascotaLabel" style="font-weight: 700;">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmar Eliminación
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEliminarMascotaLabel">
+                    <i class="bi bi-box-arrow-right me-2"></i>Confirmar Eliminación
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body" style="padding: 2rem;">
+            <div class="modal-body">
                 <div class="text-center mb-3">
-                    <div style="width: 80px; height: 80px; background: #fff5f5; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
-                        <i class="bi bi-trash3" style="font-size: 2.5rem; color: var(--pp-terracotta);"></i>
-                    </div>
-                    <h6 style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.2rem;">¿Estás seguro?</h6>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-warning" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M5.5 5.5A.5.5 0 0 1 6 5h4a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5v-8z"/>
+                        <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3h11V2h-11v1z"/>
+                    </svg>
                 </div>
-                <p style="color: var(--pp-coffee-mid); text-align: center; line-height: 1.6;">
-                    Estás a punto de eliminar a <strong>{{ $mascota->nombre }}</strong>. 
-                    Esta acción no se puede deshacer. 
-                </p>
-                <div class="alert alert-warning" style="background-color: #fff8e6; border: 1px solid var(--pp-honey); border-radius: 8px;">
-                    <i class="bi bi-info-circle-fill me-2" style="color: var(--pp-clay);"></i>
-                    <small style="color: var(--pp-coffee-dark);">
-                        <strong>Nota:</strong> Si esta mascota tiene reportes de pérdida asociados, también serán eliminados.
-                    </small>
+                <h6 class="text-center mb-3">¿Estás seguro?</h6>
+                <p class="text-muted text-center mb-3">Estás a punto de eliminar a <strong>{{ $mascota->nombre }}</strong>. Esta acción no se puede deshacer.</p>
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i>
+                    <small>Nota: Si esta mascota tiene reportes de pérdida asociados, también serán eliminados.</small>
                 </div>
             </div>
-            <div class="modal-footer" style="border: none; padding: 0 2rem 2rem;">
-                <button type="button" 
-                        class="btn" 
-                        data-bs-dismiss="modal"
-                        style="background-color: var(--pp-surface-secondary); color: var(--pp-coffee-dark); font-weight: 600; border: none; padding: 0.75rem 1.5rem; border-radius: 10px;">
-                    Cancelar
-                </button>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancelar</button>
                 <form action="{{ route('mascotas.destroy', $mascota) }}" method="POST" class="d-inline">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" 
-                            class="btn" 
-                            style="background-color: var(--pp-terracotta); color: white; font-weight: 600; border: none; padding: 0.75rem 1.5rem; border-radius: 10px;">
-                        Sí, Eliminar
-                    </button>
+                    <button type="submit" class="btn btn-danger px-4">Sí, Eliminar</button>
                 </form>
             </div>
         </div>
@@ -297,62 +313,22 @@
 {{-- Scripts para el mapa interactivo --}}
 @if($reporteActivo && $reporteActivo->latitud && $reporteActivo->longitud)
     @push('scripts')
-    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMapaMascota" async defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
     <script>
-    function initMapaMascota() {
-        const ubicacion = { lat: {{ $reporteActivo->latitud }}, lng: {{ $reporteActivo->longitud }} };
-        
-        const map = new google.maps.Map(document.getElementById('mapaMascota'), {
-            zoom: 16,
-            center: ubicacion,
-            mapTypeControl: true,
-            streetViewControl: true,
-            fullscreenControl: true,
-            styles: [
-                {
-                    featureType: 'poi',
-                    elementType: 'labels',
-                    stylers: [{ visibility: 'on' }]
-                }
-            ]
+        document.addEventListener('DOMContentLoaded', function () {
+            const lat = {{ $reporteActivo->latitud }};
+            const lng = {{ $reporteActivo->longitud }};
+            const map = L.map('mapaMascota').setView([lat, lng], 16);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            const marker = L.marker([lat, lng]).addTo(map);
+            marker.bindPopup(`Última ubicación aproximada de {{ $mascota->nombre }}`).openPopup();
         });
-        
-        const marker = new google.maps.Marker({
-            position: ubicacion,
-            map: map,
-            title: 'Última ubicación conocida de {{ $mascota->nombre }}',
-            icon: {
-                path: google.maps.SymbolPath.CIRCLE,
-                scale: 12,
-                fillColor: '#cc5544',
-                fillOpacity: 1,
-                strokeColor: '#ffffff',
-                strokeWeight: 3
-            },
-            animation: google.maps.Animation.DROP
-        });
-        
-        const infoWindow = new google.maps.InfoWindow({
-            content: `
-                <div style="padding: 8px; max-width: 200px;">
-                    <strong style="color: var(--pp-coffee-dark); font-size: 1rem;">{{ $mascota->nombre }}</strong><br>
-                    <small style="color: var(--pp-coffee-mid);">Última ubicación conocida</small><br>
-                    @if($reporteActivo->fecha_perdida)
-                        <small style="color: var(--pp-terracotta); font-weight: 600;">Fecha: {{ $reporteActivo->fecha_perdida->format('d/m/Y') }}</small>
-                    @endif
-                </div>
-            `
-        });
-        
-        marker.addListener('click', () => {
-            infoWindow.open(map, marker);
-        });
-        
-        // Abrir info window automáticamente
-        setTimeout(() => {
-            infoWindow.open(map, marker);
-        }, 500);
-    }
     </script>
     @endpush
 @endif
