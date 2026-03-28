@@ -52,7 +52,7 @@ class Usuario extends Authenticatable
         'apellidos',
         'telefono',
         'correo_electronico',
-        'contraseña',
+        'contrasena',
         'id_google',
         'id_facebook',
         'proveedor',
@@ -86,7 +86,7 @@ class Usuario extends Authenticatable
      */
     public function getAuthPassword()
     {
-        return $this->contraseña;
+        return $this->contrasena;
     }
 
     /**
@@ -97,7 +97,7 @@ class Usuario extends Authenticatable
     protected function casts(): array
     {
         return [
-            'contraseña' => 'hashed',
+            'contrasena' => 'hashed',
             'fecha_registro' => 'datetime',
             'fecha_actualizacion' => 'datetime',
             'suspendido_en' => 'datetime',

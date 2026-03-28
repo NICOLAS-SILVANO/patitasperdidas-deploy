@@ -205,7 +205,7 @@ function initMap() {
     const defaultCenter = { lat: 25.6866, lng: -100.3161 };
 
     map = new google.maps.Map(dom.mapElement, {
-        zoom: 15,
+        zoom: 40,
         center: defaultCenter,
         mapTypeId: 'roadmap',
     });

@@ -49,7 +49,7 @@ function initHighlightMaps() {
                 }
 
                 const map = new google.maps.Map(node, {
-                    zoom: 15,
+                    zoom: 40,
                     center: { lat, lng },
                     mapTypeId: 'roadmap',
                     disableDefaultUI: true,

@@ -13,8 +13,8 @@ class ReporteController extends Controller
     {
         $reportes = ReportePerdida::with(['mascota', 'fotos', 'usuario'])
             ->where('es_publico', true)
-            ->where('estado_reporte', 'activo')
-            ->latest('fecha_perdida')
+            ->where('estado', 'activo')
+            ->latest('fecha_extravio')
             ->paginate(12);
 
         return view('reportes.index', compact('reportes'));

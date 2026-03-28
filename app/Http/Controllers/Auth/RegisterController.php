@@ -71,7 +71,7 @@ class RegisterController extends Controller
         // Mapear campo de formulario 'contraseña' → columna DB 'contrasena'
         // (el cast 'hashed' del modelo encripta automáticamente al asignar)
         $datos['contrasena'] = $datos['contraseña'];
-        unset($datos['contraseña']);
+        //unset($datos['contraseña']);
         $datos['terminos_aceptados'] = true;
         $datos['terminos_aceptados_en'] = now();
         $datos['proveedor'] = 'local';

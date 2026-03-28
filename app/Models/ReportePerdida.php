@@ -97,7 +97,7 @@ class ReportePerdida extends Model
      */
     public function avistamientos(): HasMany
     {
-        return $this->hasMany(Avistamiento::class);
+        return $this->hasMany(Avistamiento::class, 'reporte_id');
     }
 
     /**
@@ -130,10 +130,10 @@ class ReportePerdida extends Model
             *,
             (
                 {$earthRadiusKm} * acos(
-                    cos(radians(?)) * 
-                    cos(radians(latitud)) * 
-                    cos(radians(longitud) - radians(?)) + 
-                    sin(radians(?)) * 
+                    cos(radians(?)) *
+                    cos(radians(latitud)) *
+                    cos(radians(longitud) - radians(?)) +
+                    sin(radians(?)) *
                     sin(radians(latitud))
                 )
             ) AS distancia_km

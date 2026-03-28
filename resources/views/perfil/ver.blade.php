@@ -44,7 +44,7 @@
                             {{ strtoupper(substr(auth()->user()->nombres, 0, 1)) }}
                         </div>
                     @endif
-                    
+
                     @if(auth()->user()->correo_verificado)
                         <div class="perfil-badge-verificado" title="Correo verificado">
                             <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
@@ -52,7 +52,7 @@
                         </div>
                     @endif
                 </div>
-                
+
                 <div class="perfil-user-info">
                     <h2>{{ auth()->user()->nombres }} {{ auth()->user()->apellidos }}</h2>
 
@@ -104,7 +104,7 @@
                     <div class="perfil-form-field">
                         <span class="perfil-form-label">Miembro desde</span>
                         <span class="perfil-form-value">
-                            {{ auth()->user()->created_at->locale('es')->translatedFormat('d \d\e F \d\e Y') }}
+                            {{ auth()->user()->fecha_registro->locale('es')->translatedFormat('d \d\e F \d\e Y') }}
                         </span>
                     </div>
 
@@ -132,7 +132,7 @@
                 <i class="bi bi-exclamation-triangle-fill text-danger" aria-hidden="true"></i>
                 <h3 class="mb-0">Zona de Peligro</h3>
             </div>
-            
+
             <div class="perfil-danger-grid">
                 {{-- Suspender cuenta --}}
                 <div class="perfil-danger-item">
@@ -181,10 +181,10 @@
                     <p>¿Estás seguro de que deseas suspender tu cuenta temporalmente?</p>
                     <div class="mb-3">
                         <label for="razon_suspension" class="form-label">Razón (opcional)</label>
-                        <textarea 
-                            class="form-control" 
-                            id="razon_suspension" 
-                            name="razon" 
+                        <textarea
+                            class="form-control"
+                            id="razon_suspension"
+                            name="razon"
                             rows="3"
                             placeholder="¿Por qué deseas suspender tu cuenta?"></textarea>
                     </div>
@@ -228,10 +228,10 @@
                             <span class="text-danger" aria-hidden="true">*</span>
                             <span class="visually-hidden">Campo obligatorio</span>
                         </label>
-                        <input 
-                            type="password" 
-                            class="form-control @error('password') is-invalid @enderror" 
-                            id="contraseña_confirmacion" 
+                        <input
+                            type="password"
+                            class="form-control @error('password') is-invalid @enderror"
+                            id="contraseña_confirmacion"
                             name="password"
                             required>
                         @error('password')
@@ -255,10 +255,10 @@
                             <span class="text-danger" aria-hidden="true">*</span>
                             <span class="visually-hidden">Campo obligatorio</span>
                         </label>
-                        <input 
-                            type="text" 
-                            class="form-control @error('confirmacion') is-invalid @enderror" 
-                            id="confirmacion_texto" 
+                        <input
+                            type="text"
+                            class="form-control @error('confirmacion') is-invalid @enderror"
+                            id="confirmacion_texto"
                             name="confirmacion"
                             required
                             placeholder="ELIMINAR">

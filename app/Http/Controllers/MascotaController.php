@@ -80,6 +80,26 @@ class MascotaController extends Controller
 
         return view('mascotas.show', compact('mascota'));
     }
+     /**
+     * Guardar una solicitud de adopción
+     */
+    public function guardarAdopcion(Request $request, $id)
+    {
+        // Validar los datos del formulario
+        $request->validate([
+            'nombre' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'telefono' => 'required|string|max:20',
+            'mensaje' => 'required|string',
+        ]);
+
+        // Aquí procesas la solicitud de adopción
+        // Por ejemplo: guardar en base de datos, enviar email, etc.
+
+        // Redireccionar con mensaje de éxito
+        return redirect()->back()->with('success', 'Solicitud de adopción enviada correctamente');
+    }
+
 
     /**
      * Show the form for editing the specified resource.

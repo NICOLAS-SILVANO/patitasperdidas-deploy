@@ -1,4 +1,4 @@
-{{-- 
+{{--
 =================================================================
 NAVBAR REUTILIZABLE
 =================================================================
@@ -33,7 +33,7 @@ Implementa navegación responsive con Bootstrap y estados activos
             'url' => '#',
             'routes' => ['servicios', 'servicios/*', 'mi-negocio', 'mi-negocio/*', 'unirse-como-socio', 'unirse-como-socio/*'],
             'items' => [
-                Auth::check() && Auth::user()->rol?->esComercial()
+                Auth::check() && Auth::user()->rol === 'comercial'
                     ? ['label' => 'Mi Negocio', 'url' => route('comercial.dashboard'), 'icon' => 'bi-shop']
                     : ['label' => 'Actualizar a Perfil Comercial', 'url' => Auth::check() ? route('comercial.index') : route('login'), 'icon' => 'bi-shop-window'],
                 ['label' => 'Consultas veterinarias', 'url' => '#', 'icon' => 'bi-heart-pulse'],
@@ -69,12 +69,12 @@ Implementa navegación responsive con Bootstrap y estados activos
 {{-- Barra de navegación principal --}}
 <nav class="navbar navbar-expand-lg site-navbar" role="navigation" aria-label="Navegación principal">
     <div class="container">
-        
+
         {{-- Logo y nombre de la marca --}}
         <a class="navbar-brand site-navbar__brand" href="{{ url('/') }}" aria-label="Ir a inicio">
-            <img 
-                class="brand-logo" 
-                src="{{ asset('images/brand/patitas-logo.jpg') }}" 
+            <img
+                class="brand-logo"
+                src="{{ asset('images/brand/patitas-logo.jpg') }}"
                 alt="Logotipo PatitasPerdidas"
                 width="40"
                 height="40"
@@ -83,13 +83,13 @@ Implementa navegación responsive con Bootstrap y estados activos
         </a>
 
         {{-- Botón hamburguesa para móviles --}}
-        <button 
-            class="navbar-toggler site-navbar__toggler" 
-            type="button" 
-            data-bs-toggle="collapse" 
-            data-bs-target="#navbarMainContent" 
-            aria-controls="navbarMainContent" 
-            aria-expanded="false" 
+        <button
+            class="navbar-toggler site-navbar__toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarMainContent"
+            aria-controls="navbarMainContent"
+            aria-expanded="false"
             aria-label="Abrir menú de navegación"
         >
             <span class="navbar-toggler-icon"></span>
@@ -97,7 +97,7 @@ Implementa navegación responsive con Bootstrap y estados activos
 
         {{-- Contenido colapsable del navbar --}}
         <div class="collapse navbar-collapse" id="navbarMainContent">
-            
+
             {{-- Wrapper para menú y autenticación alineados a la derecha --}}
             <div class="d-flex ms-auto align-items-center" style="gap: 0.5rem;">
                 {{-- Menú principal de navegación --}}
@@ -105,23 +105,23 @@ Implementa navegación responsive con Bootstrap y estados activos
                 @foreach ($navItems as $navItem)
                     <li class="nav-item dropdown site-navbar__item">
                         {{-- Botón principal del menú con dropdown --}}
-                        <a 
-                            class="nav-link dropdown-toggle site-navbar__link {{ $isActive($navItem['routes'] ?? []) ? 'active' : '' }}" 
-                            href="{{ $navItem['url'] }}" 
-                            id="dropdown{{ $loop->index }}" 
-                            role="button" 
+                        <a
+                            class="nav-link dropdown-toggle site-navbar__link {{ $isActive($navItem['routes'] ?? []) ? 'active' : '' }}"
+                            href="{{ $navItem['url'] }}"
+                            id="dropdown{{ $loop->index }}"
+                            role="button"
                             aria-expanded="false"
                             aria-haspopup="true"
                         >
                             {{ $navItem['label'] }}
                         </a>
-                        
+
                         {{-- Menú desplegable con subitems --}}
                         <ul class="dropdown-menu site-navbar__dropdown" aria-labelledby="dropdown{{ $loop->index }}">
                             @foreach ($navItem['items'] as $subItem)
                                 <li>
-                                    <a 
-                                        class="dropdown-item site-navbar__dropdown-item {{ $isActive($subItem['url']) ? 'active' : '' }} {{ ($subItem['highlight'] ?? false) ? 'fw-semibold text-primary' : '' }}" 
+                                    <a
+                                        class="dropdown-item site-navbar__dropdown-item {{ $isActive($subItem['url']) ? 'active' : '' }} {{ ($subItem['highlight'] ?? false) ? 'fw-semibold text-primary' : '' }}"
                                         href="{{ $subItem['url'] }}"
                                     >
                                         <span class="d-inline-flex align-items-center gap-2">
@@ -143,8 +143,8 @@ Implementa navegación responsive con Bootstrap y estados activos
                 @guest
                     {{-- Botones para usuarios no autenticados --}}
                     <li class="nav-item">
-                        <a 
-                            class="btn site-navbar__btn {{ request()->is('login') || request()->is('iniciar-sesion') ? 'active' : '' }}" 
+                        <a
+                            class="btn site-navbar__btn {{ request()->is('login') || request()->is('iniciar-sesion') ? 'active' : '' }}"
                             href="{{ route('login') }}"
                             role="button"
                         >
@@ -152,8 +152,8 @@ Implementa navegación responsive con Bootstrap y estados activos
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a 
-                            class="btn site-navbar__btn {{ request()->is('register') || request()->is('crear-cuenta') || request()->is('registro') ? 'active' : '' }}" 
+                        <a
+                            class="btn site-navbar__btn {{ request()->is('register') || request()->is('crear-cuenta') || request()->is('registro') ? 'active' : '' }}"
                             href="{{ route('register') }}"
                             role="button"
                         >
@@ -163,24 +163,24 @@ Implementa navegación responsive con Bootstrap y estados activos
                 @else
                     {{-- Dropdown de perfil para usuarios autenticados --}}
                     <li class="nav-item dropdown site-navbar__profile">
-                        <a 
-                            class="nav-link dropdown-toggle site-navbar__profile-toggle" 
-                            href="#" 
-                            id="navbarProfileDropdown" 
-                            role="button" 
+                        <a
+                            class="nav-link dropdown-toggle site-navbar__profile-toggle"
+                            href="#"
+                            id="navbarProfileDropdown"
+                            role="button"
                             aria-expanded="false"
                             aria-label="Menú de perfil"
                         >
                             {{-- Avatar pequeño --}}
                             <span class="site-navbar__profile-icon">
                                 @if(Auth::user()->foto_perfil)
-                                    <img src="{{ asset('storage/' . Auth::user()->foto_perfil) }}" 
-                                         alt="Foto de perfil" 
+                                    <img src="{{ asset('storage/' . Auth::user()->foto_perfil) }}"
+                                         alt="Foto de perfil"
                                          class="rounded-circle"
                                          style="width: 32px; height: 32px; object-fit: cover;">
                                 @elseif(Auth::user()->avatar_url)
-                                    <img src="{{ Auth::user()->avatar_url }}" 
-                                         alt="Avatar" 
+                                    <img src="{{ Auth::user()->avatar_url }}"
+                                         alt="Avatar"
                                          class="rounded-circle"
                                          style="width: 32px; height: 32px; object-fit: cover;">
                                 @else
@@ -208,7 +208,7 @@ Implementa navegación responsive con Bootstrap y estados activos
                                     Ver mi perfil
                                 </a>
                             </li>
-                            
+
                             {{-- Editar perfil --}}
                             <li>
                                 <a class="dropdown-item site-navbar__profile-item" href="{{ route('perfil.editar') }}">
@@ -225,7 +225,7 @@ Implementa navegación responsive con Bootstrap y estados activos
 
                     {{-- Botón de Cerrar Sesión FUERA del dropdown --}}
                     <li class="nav-item">
-                        <button 
+                        <button
                             type="button"
                             class="btn site-navbar__btn"
                             data-bs-toggle="modal"
@@ -280,7 +280,7 @@ Implementa navegación responsive con Bootstrap y estados activos
     document.addEventListener('DOMContentLoaded', function() {
         const logoutModal = document.getElementById('logoutModal');
         const logoutButton = document.querySelector('[data-bs-target="#logoutModal"]');
-        
+
         if (logoutModal && logoutButton) {
             // Cuando se cierra el modal, remover cualquier clase activa/focus del botón
             logoutModal.addEventListener('hidden.bs.modal', function () {
