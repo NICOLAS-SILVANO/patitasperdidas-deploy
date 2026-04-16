@@ -3,7 +3,7 @@
 use App\Http\Controllers\Api\MascotaApiController;
 use App\Http\Controllers\Api\AuthApiController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Api\ComentarioApiController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -15,6 +15,10 @@ use Illuminate\Support\Facades\Route;
 
 // ==================== RUTAS PÚBLICAS ====================
 Route::prefix('v1')->group(function () {
+     //comentarios
+    Route::get('/comentarios', [ComentarioApiController::class, 'index']);
+    Route::post('/comentarios', [ComentarioApiController::class, 'store'])->middleware('auth:sanctum');
+
 
     // === RUTAS DE AUTENTICACIÓN (PÚBLICAS) ===
     Route::prefix('auth')->group(function () {
@@ -58,6 +62,11 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('/foto-perfil', [AuthApiController::class, 'actualizarFotoPerfil']);
         Route::delete('/cuenta', [AuthApiController::class, 'eliminarCuenta']);
         //Route::get('/perfil', [AuthApiController::class, 'me']);
+
+        Route::post('/comentarios', [ComentarioApiController::class, 'store']);
+        Route::put('/comentarios/{id}', [ComentarioApiController::class, 'update']);
+        Route::patch('/comentarios/{id}', [ComentarioApiController::class, 'update']);
+        Route::delete('/comentarios/{id}', [ComentarioApiController::class, 'destroy']);
     });
 
     // === RUTAS DE MASCOTAS (PROTEGIDAS) ===
