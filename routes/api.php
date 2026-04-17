@@ -25,13 +25,10 @@ Route::prefix('v1')->group(function () {
     });
 
     // === RUTAS PÚBLICAS DE MASCOTAS PERDIDAS ===
-    // VER TODAS LAS MASCOTAS PERDIDAS
     Route::get('/mascotas-perdidas', [MascotaApiController::class, 'indexPublico']);
-
-    // VER DETALLE DE MASCOTA PERDIDA
     Route::get('/mascotas-perdidas/{id}', [MascotaApiController::class, 'showPublico']);
 
-    // === RUTAS DE REPORTES (PÚBLICAS) - Redirigen a mascotas-perdidas ===
+    // === RUTAS DE REPORTES (PÚBLICAS) ===
     Route::prefix('reportes')->group(function () {
         Route::get('/', [MascotaApiController::class, 'indexPublico']);
         Route::get('/recientes', [MascotaApiController::class, 'indexPublico']);
@@ -48,6 +45,13 @@ Route::prefix('v1')->group(function () {
 
 // ==================== RUTAS PROTEGIDAS ====================
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
+    // === RUTAS DE COMENTARIOS (PROTEGIDAS) ===
+    // Solo usuarios autenticados pueden crear, editar y eliminar
+     Route::get('/comentarios', [ComentarioApiController::class, 'index']);
+    Route::post('/comentarios', [ComentarioApiController::class, 'store']);
+    Route::put('/comentarios/{id}', [ComentarioApiController::class, 'update']);
+    Route::patch('/comentarios/{id}', [ComentarioApiController::class, 'update']);
+    Route::delete('/comentarios/{id}', [ComentarioApiController::class, 'destroy']);
 
     // === RUTAS DE AUTENTICACIÓN (PROTEGIDAS) ===
     Route::prefix('auth')->group(function () {
@@ -62,25 +66,12 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
 
     // === RUTAS DE MASCOTAS (PROTEGIDAS) ===
     Route::prefix('mascotas')->group(function () {
-        // REGISTRAR NUEVA MASCOTA
         Route::post('/', [MascotaApiController::class, 'store']);
-
-        // VER MIS MASCOTAS
         Route::get('/', [MascotaApiController::class, 'index']);
-
-        // VER DETALLE DE MI MASCOTA
         Route::get('/{id}', [MascotaApiController::class, 'show']);
-
-        // EDITAR MASCOTA
         Route::put('/{id}', [MascotaApiController::class, 'update']);
-
-        // ELIMINAR MASCOTA
         Route::delete('/{id}', [MascotaApiController::class, 'destroy']);
-
-        // REPORTAR MASCOTA COMO PERDIDA
         Route::post('/{id}/reportar-perdida', [MascotaApiController::class, 'reportarPerdida']);
-
-        // MARCAR MASCOTA COMO RECUPERADA
         Route::post('/{id}/recuperada', [MascotaApiController::class, 'marcarRecuperada']);
     });
 
