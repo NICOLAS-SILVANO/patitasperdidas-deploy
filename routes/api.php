@@ -3,7 +3,7 @@
 use App\Http\Controllers\Api\MascotaApiController;
 use App\Http\Controllers\Api\AuthApiController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Api\ComentarioApiController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
