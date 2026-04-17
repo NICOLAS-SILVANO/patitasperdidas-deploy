@@ -7,7 +7,7 @@
         <div class="col-md-8 mx-auto">
 
             <div class="text-center mb-4">
-                <h1>💬 Comentarios de la comunidad</h1>
+                <h1>Comunidad</h1>
                 <p class="text-muted">Comparte tu opinión sobre nuestra página de mascotas perdidas</p>
             </div>
 
@@ -96,7 +96,7 @@
                                 <div class="d-flex align-items-center gap-3">
                                     {{-- Avatar con inicial --}}
                                     <div class="avatar-inicial rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                                         style="width: 50px; height: 50px; font-size: 20px; background-color: {{ $comentario->usuario->id % 2 == 0 ? '#0d6efd' : '#198754' }};">
+                                         style="width: 50px; height: 50px; font-size: 20px; background-color: {{ $comentario->usuario->id % 2 == 0 ? '#643e14' : '#198754' }};">
                                         {{ strtoupper(substr($comentario->usuario->name, 0, 1)) }}
                                     </div>
 
@@ -110,9 +110,6 @@
                                                     <i class="fas fa-shield-alt"></i> Admin
                                                 </span>
                                             @endif
-                                            <span class="badge bg-success">
-                                                <i class="fas fa-check-circle"></i> Verificado
-                                            </span>
                                         </div>
                                         <div class="text-muted small mt-1">
                                             <i class="fas fa-calendar-alt"></i>
@@ -164,39 +161,54 @@
                         </div>
                     </div>
 
-                    {{-- MODAL DE ELIMINAR --}}
-                    <div class="modal fade" id="deleteModal{{ $comentario->id }}" tabindex="-1">
+                    {{-- MODAL DE ELIMINAR COMENTARIO --}}
+                    <div class="modal fade" id="deleteModal{{ $comentario->id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ $comentario->id }}" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">
-                                <div class="modal-header bg-danger text-white">
-                                    <h5 class="modal-title">
-                                        <i class="fas fa-exclamation-triangle"></i> Confirmar eliminación
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="deleteModalLabel{{ $comentario->id }}">
+                                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Confirmar eliminación
                                     </h5>
-                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                 </div>
                                 <div class="modal-body">
-                                    <p>¿Estás seguro de que deseas eliminar este comentario?</p>
-                                    <div class="alert alert-light border">
-                                        <strong>{{ $comentario->usuario->name }} dijo:</strong>
-                                        <p class="mb-0 mt-1">{{ Str::limit($comentario->comentario, 150) }}</p>
+                                    <div class="text-center mb-3">
+                                        {{-- Icono de advertencia grande --}}
+                                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 64px;"></i>
                                     </div>
+                                    <h6 class="text-center mb-3">¿Estás seguro de que deseas eliminar este comentario?</h6>
+
+                                    {{-- Comentario a eliminar --}}
+                                    <div class="alert alert-light border mt-3">
+                                        <strong><i class="fas fa-user me-1"></i>{{ $comentario->usuario->name }} dijo:</strong>
+                                        <p class="mb-0 mt-1 text-muted">"{{ Str::limit($comentario->comentario, 150) }}"</p>
+                                    </div>
+
+                                    {{-- Mensaje de advertencia según rol --}}
                                     @if(auth()->user()->is_admin && $comentario->user_id !== auth()->id())
-                                        <p class="text-warning small mb-0">
-                                            <i class="fas fa-shield-alt"></i> Estás eliminando un comentario como administrador.
-                                        </p>
+                                        <div class="text-center mt-3">
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-shield-alt me-1"></i> Eliminando como administrador
+                                            </span>
+                                            <p class="text-warning small mb-0 mt-2">
+                                                <i class="fas fa-info-circle"></i> Esta acción no se puede deshacer.
+                                            </p>
+                                        </div>
                                     @else
-                                        <p class="text-danger small mb-0">
-                                            <i class="fas fa-ban"></i> Esta acción no se puede deshacer.
+                                        <p class="text-danger text-center small mb-0 mt-3">
+                                            <i class="fas fa-ban me-1"></i> Esta acción es irreversible y no se puede deshacer.
                                         </p>
                                     @endif
                                 </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                    <form action="{{ route('comentarios.destroy', $comentario->id) }}" method="POST">
+                                <div class="modal-footer justify-content-center">
+                                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+                                        <i class="fas fa-times me-2"></i>Cancelar
+                                    </button>
+                                    <form action="{{ route('comentarios.destroy', $comentario->id) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger">
-                                            <i class="fas fa-trash-alt"></i> Sí, eliminar
+                                        <button type="submit" class="btn btn-danger px-4">
+                                            <i class="fas fa-trash-alt me-2"></i>Sí, eliminar
                                         </button>
                                     </form>
                                 </div>
@@ -276,7 +288,7 @@
     .comentario-card:hover {
         transform: translateX(8px);
         box-shadow: 0 6px 16px rgba(0,0,0,0.1) !important;
-        border-left-color: #0d6efd;
+        border-left-color: #562f13;
     }
 
     .avatar-inicial {
@@ -299,8 +311,8 @@
     }
 
     .btn-outline-primary:hover {
-        background-color: #0d6efd;
-        border-color: #0d6efd;
+        background-color: #5c360e;
+        border-color: #5c360e;
         color: white;
     }
 
@@ -309,7 +321,7 @@
     }
 
     .modal-header.bg-primary {
-        background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+        background: linear-gradient(135deg, #5c360e, #4a2c0c);
     }
 </style>
 @endpush
