@@ -47,7 +47,7 @@ class Mascota extends Model
             'estado_actual' => EstadoMascota::class,
         ];
     }
-        // En app/Models/Mascota.php, agrega:
+    // En app/Models/Mascota.php, agrega:
 
     /**
      * Alias para reportesPerdidas (si necesitas mantener compatibilidad)
@@ -71,6 +71,14 @@ class Mascota extends Model
     public function reportesPerdidas(): HasMany
     {
         return $this->hasMany(ReportePerdida::class);
+    }
+
+    /**
+     * Relación con Adopción (si está en adopción)
+     */
+    public function adopcion(): HasOne
+    {
+        return $this->hasOne(Adopcion::class, 'mascota_id');
     }
 
     /**

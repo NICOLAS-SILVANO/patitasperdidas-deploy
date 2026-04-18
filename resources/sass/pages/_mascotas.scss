@@ -199,3 +199,40 @@
 .mascota-card__btn--ghost:hover {
     background: var(--pp-cream, #f6ede3);
 }
+
+/* ========================================
+   MODAL DE ADOPCIÓN - Optimizado sin parpadeo
+======================================== */
+.modal {
+    /* Remover transiciones que causan parpadeo */
+    --bs-modal-transition: opacity 0.15s ease-in-out;
+    
+    &.show {
+        opacity: 1;
+    }
+}
+
+.modal-backdrop {
+    /* Transición suave del backdrop sin parpadeos */
+    --bs-backdrop-opacity: 0.5;
+    transition: opacity 0.15s ease-in-out;
+}
+
+.modal-content {
+    /* Asegurar que el contenido no tenga parpadeos */
+    animation: none;
+    transition: none;
+    border: 1px solid rgba(47, 28, 18, 0.1);
+    box-shadow: 0 11px 15px -7px rgba(47, 28, 18, 0.2),
+                0 24px 38px 3px rgba(47, 28, 18, 0.12),
+                0 9px 46px 8px rgba(47, 28, 18, 0.12);
+}
+
+.modal-header {
+    border-bottom: 1px solid rgba(47, 28, 18, 0.08);
+}
+
+.modal-footer {
+    border-top: 1px solid rgba(47, 28, 18, 0.08);
+}
+

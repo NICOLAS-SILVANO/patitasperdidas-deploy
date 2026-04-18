@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\Auth\FacebookController;
+use App\Http\Controllers\AdopcionesController;
 // usando el controlador de google proporcionado por laravel socialite
+use App\Http\Controllers\Auth\FacebookController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\ComentarioController; // 👈 AGREGAR ESTO
 use App\Http\Controllers\LandingController;
@@ -33,6 +34,7 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
     // Dentro del grupo de rutas protegidas
     Route::get('/comentarios/{id}/editar', [ComentarioController::class, 'edit'])->name('comentarios.edit');
     Route::put('/comentarios/{id}', [ComentarioController::class, 'update'])->name('comentarios.update');
+
 });
 
 // Rutas Públicas de Reportes (visible para todos)
@@ -40,6 +42,17 @@ Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.ind
 Route::get('/reportes/{reporte}', [ReporteController::class, 'show'])->name('reportes.show');
 Route::get('/mascotas/{mascota}/dar-adopcion', [MascotaController::class, 'darAdopcion'])
     ->name('mascotas.dar-adopcion');
+Route::get('/adopciones', [AdopcionesController::class, 'index'])
+    ->name('adopciones.index');
+// Formulario para dar en adopción
+Route::get('/adopciones/{mascota}/dar', [AdopcionesController::class, 'darAdopcion'])
+    ->name('adopciones.dar');
+// Guardar adopción
+Route::post('/adopciones/{mascota}', [AdopcionesController::class, 'guardarAdopcion'])
+    ->name('adopciones.guardar');
+// Eliminar adopción
+Route::delete('/adopciones/{mascota}', [AdopcionesController::class, 'eliminarAdopcion'])
+    ->name('adopciones.eliminar');
 
 // Google Authentication socialite
 Route::get('auth/google', [GoogleController::class, 'redirectToGoogle'])->name('google.iniciar-sesion');
@@ -56,15 +69,6 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
     Route::put('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
     Route::post('/perfil/suspender', [PerfilController::class, 'suspender'])->name('perfil.suspender');
     Route::delete('/perfil/eliminar', [PerfilController::class, 'eliminarDefinitivamente'])->name('perfil.eliminar');
-
-    // =============================================
-    // RUTAS DE COMENTARIOS (AGREGADAS)
-    // =============================================
-    Route::get('/comentarios', [ComentarioController::class, 'index'])->name('comentarios.index');
-    Route::post('/comentarios', [ComentarioController::class, 'store'])->name('comentarios.store');
-    Route::get('/comentarios/{id}/editar', [ComentarioController::class, 'edit'])->name('comentarios.edit');
-    Route::put('/comentarios/{id}', [ComentarioController::class, 'update'])->name('comentarios.update');
-    Route::delete('/comentarios/{id}', [ComentarioController::class, 'destroy'])->name('comentarios.destroy');
 
     // Rutas de Perfil Comercial (solicitud - para usuarios sin perfil comercial)
     Route::get('/unirse-como-socio', [PerfilComercialController::class, 'index'])->name('comercial.index');
@@ -99,6 +103,11 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
     // Rutas de Mascotas
     Route::resource('mascotas', MascotaController::class);
 
+    // Rutas de Mascotas
+    Route::resource('mascotas', MascotaController::class);
+
+    // Agrega estas líneas para adopciones
+
     // Ruta para reportar mascota como perdida (GET=formulario, POST=procesar)
     Route::get('/mascotas/{mascota}/reportar-perdida', [MascotaController::class, 'formularioReportePerdida'])
         ->name('mascotas.reportar-perdida');
@@ -108,7 +117,7 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
     // Ruta para marcar como recuperada
     Route::post('/mascotas/{mascota}/marcar-recuperada', [MascotaController::class, 'marcarRecuperada'])
         ->name('mascotas.marcar-recuperada');
-    Route::post('/mascotas/{mascota}/adopcion', [MascotaController::class, 'guardarAdopcion'])
+    Route::post('/mascotas/{mascota}/adopcion', [AdopcionesController::class, 'guardarAdopcion'])
         ->name('mascotas.guardar-adopcion');
 });
 

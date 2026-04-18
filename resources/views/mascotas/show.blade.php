@@ -252,7 +252,114 @@
                             @endif
                         @endif
 
+                        {{-- Información de Adopción --}}
+                        @if($mascota->estaEnAdopcion() && $mascota->adopcion)
+                            <div class="mb-4">
+                                <h4 class="mb-3" style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.3rem; border-bottom: 2px solid var(--pp-cream); padding-bottom: 0.5rem;">
+                                    Información de Adopción
+                                </h4>
+
+                                <div class="p-4 rounded mb-4" style="background-color: #f5f9f6; border-left: 4px solid var(--pp-sage);">
+                                    <small style="font-size: 0.75rem; text-transform: uppercase; color: var(--pp-sage); font-weight: 700;">Motivo</small>
+                                    <p class="mb-0" style="color: var(--pp-coffee-dark); line-height: 1.7;">
+                                        {{ $mascota->adopcion->motivo }}
+                                    </p>
+                                </div>
+
+                                <div class="p-4 rounded mb-4" style="background-color: #f5f9f6; border-left: 4px solid var(--pp-sage);">
+                                    <small style="font-size: 0.75rem; text-transform: uppercase; color: var(--pp-sage); font-weight: 700;">Descripción de la mascota</small>
+                                    <p class="mb-0" style="color: var(--pp-coffee-dark); line-height: 1.7;">
+                                        {{ $mascota->adopcion->descripcion }}
+                                    </p>
+                                </div>
+
+                                <h5 class="mb-3" style="color: var(--pp-coffee-dark); font-weight: 600;">Condiciones del hogar</h5>
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Convive con niños</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                {{ $mascota->adopcion->convive_ninos ? '✓ Sí' : '✗ No' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-caramel);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Convive con otras mascotas</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                {{ $mascota->adopcion->convive_mascotas ? '✓ Sí' : '✗ No' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-honey);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Nivel de actividad</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                {{ ucfirst($mascota->adopcion->nivel_actividad ?? 'No especificado') }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-honey);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Ambiente ideal</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                {{ $mascota->adopcion->ambiente_ideal ?? 'No especificado' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-terracotta);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Requiere patio</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                {{ $mascota->adopcion->requiere_patio ? '✓ Sí' : '✗ No' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-terracotta);">
+                                            <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Requiere experiencia</small>
+                                            <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                {{ $mascota->adopcion->requiere_experiencia ? '✓ Sí' : '✗ No' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if($mascota->adopcion->requisitos_adoptante)
+                                    <div class="p-4 rounded mb-4" style="background-color: #f5f9f6; border-left: 4px solid var(--pp-sage);">
+                                        <small style="font-size: 0.75rem; text-transform: uppercase; color: var(--pp-sage); font-weight: 700;">Requisitos del adoptante</small>
+                                        <p class="mb-0" style="color: var(--pp-coffee-dark); line-height: 1.7;">
+                                            {{ $mascota->adopcion->requisitos_adoptante }}
+                                        </p>
+                                    </div>
+                                @endif
+
+                                @if($mascota->adopcion->fecha_entrega)
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-6">
+                                            <div class="p-3 rounded" style="background-color: #f8f6f3; border-left: 4px solid var(--pp-clay);">
+                                                <small style="color: var(--pp-coffee-mid); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">Fecha estimada de entrega</small>
+                                                <div style="color: var(--pp-coffee-dark); font-weight: 700; font-size: 1.1rem;">
+                                                    {{ $mascota->adopcion->fecha_entrega->format('d/m/Y') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if($mascota->adopcion->notas_entrega)
+                                    <div class="p-4 rounded mb-4" style="background-color: #f5f9f6; border-left: 4px solid var(--pp-sage);">
+                                        <small style="font-size: 0.75rem; text-transform: uppercase; color: var(--pp-sage); font-weight: 700;">Notas de entrega</small>
+                                        <p class="mb-0" style="color: var(--pp-coffee-dark); line-height: 1.7;">
+                                            {{ $mascota->adopcion->notas_entrega }}
+                                        </p>
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+
                         {{-- Botones de acción --}}
+                        @if(!($mascota->estaEnAdopcion() && request('from') === 'adopciones'))
                         <div class="d-flex flex-column flex-md-row gap-2 mt-4 pt-3" style="border-top: 1px solid #e9ecef;">
                             <a href="{{ route('mascotas.edit', $mascota) }}" 
                                class="btn flex-fill"
@@ -267,6 +374,7 @@
                                 Eliminar Mascota
                             </button>
                         </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -275,6 +383,7 @@
 </div>
 
 {{-- Modal de confirmación para eliminar --}}
+@if(!($mascota->estaEnAdopcion() && request('from') === 'adopciones'))
 <div class="modal fade" id="modalEliminarMascota" tabindex="-1" aria-labelledby="modalEliminarMascotaLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -309,6 +418,7 @@
         </div>
     </div>
 </div>
+@endif
 
 {{-- Scripts para el mapa interactivo --}}
 @if($reporteActivo && $reporteActivo->latitud && $reporteActivo->longitud)

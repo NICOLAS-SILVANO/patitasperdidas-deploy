@@ -72,15 +72,18 @@ class MascotaController extends Controller
      * Display the specified resource.
      */
     public function show(Mascota $mascota)
-    {
-        // Verificar que la mascota pertenece al usuario
-        if ($mascota->usuario_id !== Auth::user()->id) {
-            abort(403, 'No autorizado');
-        }
-
-        return view('mascotas.show', compact('mascota'));
+{
+    // Permitir si es tu mascota O si está en adopción
+    if ($mascota->usuario_id !== Auth::id() && ! $mascota->estaEnAdopcion()) {
+        abort(403, 'No autorizado');
     }
-     /**
+
+    $mascota->load('adopcion', 'usuario', 'fotoPrincipal');
+
+    return view('mascotas.show', compact('mascota'));
+}
+
+    /**
      * Guardar una solicitud de adopción
      */
     public function guardarAdopcion(Request $request, $id)
@@ -99,7 +102,6 @@ class MascotaController extends Controller
         // Redireccionar con mensaje de éxito
         return redirect()->back()->with('success', 'Solicitud de adopción enviada correctamente');
     }
-
 
     /**
      * Show the form for editing the specified resource.

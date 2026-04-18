@@ -17,6 +17,7 @@ class Adopcion extends Model
     protected $fillable = [
         'mascota_id',
         'ofrecida_por',
+        'usuario_id',
         'estado',
         'motivo',
         'descripcion',
