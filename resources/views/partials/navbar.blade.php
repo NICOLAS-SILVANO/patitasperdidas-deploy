@@ -17,6 +17,7 @@ Implementa navegación responsive con Bootstrap y estados activos
             'items' => [
                 ['label' => 'Tus Mascotas', 'url' => route('mascotas.index')],
                 ['label' => 'Mis avistamientos', 'url' => '#'],
+                ['label' => 'Adopciones', 'url' => route('adopciones.index')],
             ],
         ],
         [

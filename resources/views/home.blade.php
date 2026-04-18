@@ -13,14 +13,14 @@
         <div class="home-hero__background" style="background-image: url('{{ asset('images/hero-background.jpg') }}');"></div>
         <div class="home-hero__overlay"></div>
         <div class="home-hero__content">
-            <p class="home-hero__eyebrow">Bienvenido A PatitasPerdidas</p>
-            <h1 class="home-hero__title">PatitasPerdidas es una plataforma que une a la comunidad para lograr el rencuentro de mascotas con su familia.</h1>
+            <p class="home-hero__eyebrow">Bienvenido A Patitas Perdidas</p>
+            <h1 class="home-hero__title">Patitas Perdidas es una plataforma que une a la comunidad para lograr el rencuentro de mascotas con su familia.</h1>
             <p class="home-hero__description">
                 Su enfoque se centraliza en reportes, gestión de avistamientos y coordinación de voluntarios desde un solo lugar.
                 Diseñamos esta plataforma para que cada segundo cuente cuando una mascota se pierde.
             </p>
             <div class="home-hero__actions">
-                <a class="home-hero__cta" href="{{ route('reportes.index') }}">Explorar reportes</a>
+                <a class="home-hero__cta" href="{{ route('reportes.index') }}">Macotas Perdidas</a>
                 <a class="home-hero__ghost" href="{{ route('mascotas.create') }}">Registrar un caso</a>
             </div>
         </div>
