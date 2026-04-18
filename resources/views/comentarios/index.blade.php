@@ -7,7 +7,7 @@
         <div class="col-md-8 mx-auto">
 
             <div class="text-center mb-4">
-                <h1>Comunidad </h1>
+                <h1>Comunidad</h1>
                 <p class="text-muted">Comparte tu opinión sobre nuestra página de mascotas perdidas</p>
             </div>
 
@@ -96,7 +96,7 @@
                                 <div class="d-flex align-items-center gap-3">
                                     {{-- Avatar con inicial --}}
                                     <div class="avatar-inicial rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                                         style="width: 50px; height: 50px; font-size: 20px; background-color: {{ $comentario->usuario->id % 2 == 0 ? '#474f5b' : '#198754' }};">
+                                         style="width: 50px; height: 50px; font-size: 20px; background-color: {{ $comentario->usuario->id % 2 == 0 ? '#643e14' : '#198754' }};">
                                         {{ strtoupper(substr($comentario->usuario->name, 0, 1)) }}
                                     </div>
 
@@ -127,12 +127,12 @@
                                     </div>
                                 </div>
 
-                                {{-- Botones de acción (Eliminar y Editar) --}}
+                                {{-- Botones de acción --}}
                                 @auth
-                                    @if($comentario->esPropietario() || auth()->user()->is_admin)
+                                    @if($comentario->user_id === auth()->id() || auth()->user()->is_admin)
                                         <div class="btn-group">
                                             {{-- Botón Editar (solo para el dueño) --}}
-                                            @if($comentario->esPropietario())
+                                            @if($comentario->user_id === auth()->id())
                                                 <button type="button"
                                                         class="btn btn-sm btn-outline-primary"
                                                         data-bs-toggle="modal"
@@ -161,39 +161,54 @@
                         </div>
                     </div>
 
-                    {{-- MODAL DE ELIMINAR --}}
-                    <div class="modal fade" id="deleteModal{{ $comentario->id }}" tabindex="-1">
+                    {{-- MODAL DE ELIMINAR COMENTARIO --}}
+                    <div class="modal fade" id="deleteModal{{ $comentario->id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ $comentario->id }}" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">
-                                <div class="modal-header bg-danger text-white">
-                                    <h5 class="modal-title">
-                                        <i class="fas fa-exclamation-triangle"></i> Confirmar eliminación
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="deleteModalLabel{{ $comentario->id }}">
+                                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Confirmar eliminación
                                     </h5>
-                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                 </div>
                                 <div class="modal-body">
-                                    <p>¿Estás seguro de que deseas eliminar este comentario?</p>
-                                    <div class="alert alert-light border">
-                                        <strong>{{ $comentario->usuario->name }} dijo:</strong>
-                                        <p class="mb-0 mt-1">{{ Str::limit($comentario->comentario, 150) }}</p>
+                                    <div class="text-center mb-3">
+                                        {{-- Icono de advertencia grande --}}
+                                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 64px;"></i>
                                     </div>
-                                    @if(auth()->user()->is_admin && !$comentario->esPropietario())
-                                        <p class="text-warning small mb-0">
-                                            <i class="fas fa-shield-alt"></i> Estás eliminando un comentario como administrador.
-                                        </p>
+                                    <h6 class="text-center mb-3">¿Estás seguro de que deseas eliminar este comentario?</h6>
+
+                                    {{-- Comentario a eliminar --}}
+                                    <div class="alert alert-light border mt-3">
+                                        <strong><i class="fas fa-user me-1"></i>{{ $comentario->usuario->name }} dijo:</strong>
+                                        <p class="mb-0 mt-1 text-muted">"{{ Str::limit($comentario->comentario, 150) }}"</p>
+                                    </div>
+
+                                    {{-- Mensaje de advertencia según rol --}}
+                                    @if(auth()->user()->is_admin && $comentario->user_id !== auth()->id())
+                                        <div class="text-center mt-3">
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-shield-alt me-1"></i> Eliminando como administrador
+                                            </span>
+                                            <p class="text-warning small mb-0 mt-2">
+                                                <i class="fas fa-info-circle"></i> Esta acción no se puede deshacer.
+                                            </p>
+                                        </div>
                                     @else
-                                        <p class="text-danger small mb-0">
-                                            <i class="fas fa-ban"></i> Esta acción no se puede deshacer.
+                                        <p class="text-danger text-center small mb-0 mt-3">
+                                            <i class="fas fa-ban me-1"></i> Esta acción es irreversible y no se puede deshacer.
                                         </p>
                                     @endif
                                 </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                    <form action="{{ route('comentarios.destroy', $comentario->id) }}" method="POST">
+                                <div class="modal-footer justify-content-center">
+                                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+                                        <i class="fas fa-times me-2"></i>Cancelar
+                                    </button>
+                                    <form action="{{ route('comentarios.destroy', $comentario->id) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger">
-                                            <i class="fas fa-trash-alt"></i> Sí, eliminar
+                                        <button type="submit" class="btn btn-danger px-4">
+                                            <i class="fas fa-trash-alt me-2"></i>Sí, eliminar
                                         </button>
                                     </form>
                                 </div>
@@ -201,8 +216,8 @@
                         </div>
                     </div>
 
-                    {{-- MODAL DE EDITAR (solo para dueño) --}}
-                    @if($comentario->esPropietario())
+                    {{-- MODAL DE EDITAR --}}
+                    @if($comentario->user_id === auth()->id())
                     <div class="modal fade" id="editModal{{ $comentario->id }}" tabindex="-1">
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">
@@ -273,7 +288,7 @@
     .comentario-card:hover {
         transform: translateX(8px);
         box-shadow: 0 6px 16px rgba(0,0,0,0.1) !important;
-        border-left-color: #0b3f46;
+        border-left-color: #562f13;
     }
 
     .avatar-inicial {
@@ -296,8 +311,8 @@
     }
 
     .btn-outline-primary:hover {
-        background-color: rgb(110, 52, 23);
-        border-color: rgb(110, 52, 23);
+        background-color: #5c360e;
+        border-color: #5c360e;
         color: white;
     }
 
@@ -306,22 +321,30 @@
     }
 
     .modal-header.bg-primary {
-        background: linear-gradient(135deg, rgb(110, 52, 23); rgb(110, 52, 23););
+        background: linear-gradient(135deg, #5c360e, #4a2c0c);
     }
 </style>
 @endpush
 
 @push('scripts')
+@push('scripts')
 <script>
-    // Auto-dismiss alert after 5 seconds
-    document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(function() {
-            let alerts = document.querySelectorAll('.alert-dismissible');
-            alerts.forEach(function(alert) {
-                let bsAlert = new bootstrap.Alert(alert);
+    function cerrarAlertas() {
+        let alerts = document.querySelectorAll('.alert-dismissible');
+        alerts.forEach(function(alert) {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                let bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
                 bsAlert.close();
-            });
-        }, 5000);
+            } else {
+                alert.style.transition = 'opacity 0.2s ease';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 200);
+            }
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(cerrarAlertas, 2000);
     });
 </script>
+@endpush
 @endpush

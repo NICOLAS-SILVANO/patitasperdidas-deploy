@@ -4,7 +4,7 @@ use App\Http\Controllers\AdopcionesController;
 // usando el controlador de google proporcionado por laravel socialite
 use App\Http\Controllers\Auth\FacebookController;
 use App\Http\Controllers\Auth\GoogleController;
-use App\Http\Controllers\ComentarioController;
+use App\Http\Controllers\ComentarioController; // 👈 AGREGAR ESTO
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MascotaController;
