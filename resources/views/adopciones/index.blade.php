@@ -51,9 +51,6 @@
                                 $colorSecundario = $mascota->color_secundario
                                     ? ucfirst($mascota->color_secundario)
                                     : 'No aplica';
-
-                                // 🔥 FOTO CORREGIDA
-                                $foto = $mascota->fotos->first();
                             @endphp
 
                             <div class="col-md-6 col-lg-4">
@@ -62,10 +59,8 @@
                                     {{-- IMAGEN --}}
                                     <div class="mascota-card__media">
 
-                                        @if($foto && $foto->ruta)
-                                            <img src="{{ Storage::url($foto->ruta) }}"
-                                                 alt="{{ $mascota->nombre }}"
-                                                 loading="lazy">
+                                        @if($mascota->foto_url)
+                                            <img src="{{ $mascota->foto_url }}" alt="{{ $mascota->nombre }}">
                                         @else
                                             <div class="mascota-card__media--placeholder">
                                                 <i class="bi bi-camera"></i>
@@ -121,17 +116,24 @@
                                     {{-- ACCIONES --}}
                                     <div class="mascota-card__actions">
 
-                                        <a href="{{ route('mascotas.show', $mascota) }}"
+                                        <a href="{{ route('mascotas.show', $mascota) }}?from=adopciones"
                                            class="mascota-card__btn mascota-card__btn--primary">
                                             <i class="bi bi-eye"></i>
                                             <span>Ver Detalles</span>
                                         </a>
 
-                                        <a href="{{ route('adopciones.solicitar', $mascota) }}"
-                                           class="mascota-card__btn mascota-card__btn--success mascota-card__btn--full">
+                                        {{-- BOTÓN MODAL--}}
+                                        <button type="button"
+                                            class="mascota-card__btn mascota-card__btn--success mascota-card__btn--full"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalAdopcion"
+                                            data-nombre="{{ $mascota->usuario->name ?? '' }}"
+                                            data-email="{{ $mascota->usuario->email ?? '' }}"
+                                            data-telefono="{{ $mascota->usuario->telefono ?? '' }}">
+                                            
                                             <i class="bi bi-heart-fill"></i>
                                             <span>Solicitar Adopción</span>
-                                        </a>
+                                        </button>
 
                                     </div>
 
@@ -139,7 +141,6 @@
                             </div>
 
                             @endif
-
                         @endforeach
 
                     </div>
@@ -148,7 +149,7 @@
 
                     <div class="text-center py-5">
                         <h3>No hay mascotas en adopción</h3>
-                        <p class="text-muted">Vuelve más tarde o registra una mascota para adopción</p>
+                        <p class="text-muted">Vuelve más tarde o registra una mascota</p>
                     </div>
 
                 @endif
@@ -158,4 +159,64 @@
 
     </div>
 </div>
-@endsection
+
+        {{--  MODAL DE ADOPCIÓN --}}
+        <div class="modal fade" id="modalAdopcion" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-0" style="background-color: var(--color-text); color: white;">
+                    <h5 class="modal-title">
+                        <i class="bi bi-heart-fill"></i> Solicitar adopción
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <input id="modalNombre" class="form-control" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Correo</label>
+                            <input id="modalEmail" class="form-control" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Teléfono</label>
+                            <input id="modalTelefono" class="form-control" readonly>
+                        </div>
+
+                        <div class="alert alert-info mt-3">
+                            Contacta directamente con el responsable para continuar con la adopción.
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cerrar
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        @endsection
+
+        @push('scripts')
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = document.getElementById('modalAdopcion');
+
+            modal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+
+                document.getElementById('modalNombre').value = button.getAttribute('data-nombre');
+                document.getElementById('modalEmail').value = button.getAttribute('data-email');
+                document.getElementById('modalTelefono').value = button.getAttribute('data-telefono');
+            });
+        });
+        </script>
+@endpush

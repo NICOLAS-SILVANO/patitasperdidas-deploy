@@ -8,7 +8,7 @@ Implementa navegación responsive con Bootstrap y estados activos
 
 @php
     // Definición de items del menú de navegación
-    // NOTA: Cambiar los '#' por route('nombre.ruta') cuando las rutas estén definidas en routes/web.php
+    // NOTA: Cambiar los '#' por route('nombre.ruta') cuando la s rutas estén definidas en routes/web.php
     $navItems = [
         [
             'label' => 'Mascotas',

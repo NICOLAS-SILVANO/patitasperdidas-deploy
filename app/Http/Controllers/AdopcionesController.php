@@ -11,7 +11,7 @@ class AdopcionesController extends Controller
 {
     public function index()
     {
-        $adopciones = Adopcion::with('mascota.fotos') // IMPORTANTE
+        $adopciones = Adopcion::with('mascota.usuario', 'mascota.fotoPrincipal') // IMPORTANTE
             ->where('estado', 'disponible')
             ->latest()
             ->get();
@@ -53,7 +53,27 @@ class AdopcionesController extends Controller
             'notas_entrega' => $request->notas_entrega,
         ]);
 
+        // Actualizar el estado de la mascota a "En Adopción"
+        $mascota->marcarComoEnAdopcion();
+
         return redirect()->route('adopciones.index')
             ->with('success', 'Mascota publicada en adopción correctamente');
+    }
+
+    public function eliminarAdopcion(Mascota $mascota)
+    {
+        // Verificar que la mascota pertenece al usuario autenticado
+        if ($mascota->usuario_id !== Auth::id()) {
+            abort(403);
+        }
+
+        // Buscar y eliminar el registro de adopción
+        Adopcion::where('mascota_id', $mascota->id)->delete();
+
+        // Marcar la mascota como registrada (estado En Casa)
+        $mascota->marcarComoRegistrada();
+
+        return redirect()->route('mascotas.index')
+            ->with('success', 'Adopción eliminada correctamente. La mascota vuelve a estado En Casa.');
     }
 }
