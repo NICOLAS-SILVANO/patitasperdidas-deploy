@@ -1,4 +1,5 @@
 <?php
+// app/Http/Controllers/ComentarioController.php
 
 namespace App\Http\Controllers;
 
@@ -8,7 +9,9 @@ use Illuminate\Support\Facades\Validator;
 
 class ComentarioController extends Controller
 {
-    // Mostrar todos los comentarios
+    /**
+     * Mostrar todos los comentarios
+     */
     public function index()
     {
         $comentarios = Comentario::with('usuario')
@@ -18,7 +21,9 @@ class ComentarioController extends Controller
         return view('comentarios.index', compact('comentarios'));
     }
 
-    // Guardar comentario (solo usuarios logueados)
+    /**
+     * Guardar un nuevo comentario
+     */
     public function store(Request $request)
     {
         // Verificar que está logueado
@@ -48,26 +53,12 @@ class ComentarioController extends Controller
             ->with('success', '¡Comentario publicado exitosamente!');
     }
 
-    // Eliminar comentario (dueño del comentario o admin)
-    public function destroy($id)
-    {
-        $comentario = Comentario::findOrFail($id);
-
-        // Verificar si el usuario puede eliminar este comentario
-        if (!$comentario->puedeEliminar()) {
-            abort(403, 'No tienes permiso para eliminar este comentario');
-        }
-
-        $comentario->delete();
-
-        return redirect()->back()
-            ->with('success', 'Comentario eliminado correctamente');
-    }
-
-    // Editar comentario (opcional - solo dueño)
+    /**
+     * Mostrar formulario para editar un comentario
+     */
     public function edit($id)
     {
-        $comentario = Comentario::findOrFail($id);
+        $comentario = Comentario::with('usuario')->findOrFail($id);
 
         // Solo el dueño puede editar
         if (!$comentario->esPropietario()) {
@@ -77,7 +68,9 @@ class ComentarioController extends Controller
         return view('comentarios.edit', compact('comentario'));
     }
 
-    // Actualizar comentario (opcional - solo dueño)
+    /**
+     * Actualizar un comentario
+     */
     public function update(Request $request, $id)
     {
         $comentario = Comentario::findOrFail($id);
@@ -102,5 +95,23 @@ class ComentarioController extends Controller
 
         return redirect()->route('comentarios.index')
             ->with('success', 'Comentario actualizado correctamente');
+    }
+
+    /**
+     * Eliminar un comentario
+     */
+    public function destroy($id)
+    {
+        $comentario = Comentario::findOrFail($id);
+
+        // Verificar si el usuario puede eliminar este comentario
+        if (!$comentario->puedeEliminar()) {
+            abort(403, 'No tienes permiso para eliminar este comentario');
+        }
+
+        $comentario->delete();
+
+        return redirect()->back()
+            ->with('success', 'Comentario eliminado correctamente');
     }
 }

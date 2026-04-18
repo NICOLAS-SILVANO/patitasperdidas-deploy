@@ -3,7 +3,7 @@
 use App\Http\Controllers\Auth\FacebookController;
 // usando el controlador de google proporcionado por laravel socialite
 use App\Http\Controllers\Auth\GoogleController;
-use App\Http\Controllers\ComentarioController;
+use App\Http\Controllers\ComentarioController; // 👈 AGREGAR ESTO
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MascotaController;
@@ -57,7 +57,14 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
     Route::post('/perfil/suspender', [PerfilController::class, 'suspender'])->name('perfil.suspender');
     Route::delete('/perfil/eliminar', [PerfilController::class, 'eliminarDefinitivamente'])->name('perfil.eliminar');
 
-
+    // =============================================
+    // RUTAS DE COMENTARIOS (AGREGADAS)
+    // =============================================
+    Route::get('/comentarios', [ComentarioController::class, 'index'])->name('comentarios.index');
+    Route::post('/comentarios', [ComentarioController::class, 'store'])->name('comentarios.store');
+    Route::get('/comentarios/{id}/editar', [ComentarioController::class, 'edit'])->name('comentarios.edit');
+    Route::put('/comentarios/{id}', [ComentarioController::class, 'update'])->name('comentarios.update');
+    Route::delete('/comentarios/{id}', [ComentarioController::class, 'destroy'])->name('comentarios.destroy');
 
     // Rutas de Perfil Comercial (solicitud - para usuarios sin perfil comercial)
     Route::get('/unirse-como-socio', [PerfilComercialController::class, 'index'])->name('comercial.index');

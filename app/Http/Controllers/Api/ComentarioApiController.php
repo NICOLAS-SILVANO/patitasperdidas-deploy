@@ -1,4 +1,6 @@
 <?php
+// app/Http/Controllers/Api/ComentarioApiController.php
+
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -22,13 +24,13 @@ class ComentarioApiController extends Controller
         $data = $comentarios->map(function($comentario) {
             return [
                 'id' => $comentario->id,
-                'usuario' => $comentario->usuario->nombres . ' ' . $comentario->usuario->apellidos,
+                'usuario' => $comentario->nombre_usuario,
                 'usuario_id' => $comentario->user_id,
                 'comentario' => $comentario->comentario,
                 'hace_cuanto' => $comentario->created_at->diffForHumans(),
                 'created_at' => $comentario->created_at->toISOString(),
                 'updated_at' => $comentario->updated_at->toISOString(),
-                'es_propietario' => Auth::check() ? $comentario->user_id === Auth::id() : false,
+                'es_propietario' => Auth::check() ? $comentario->esPropietario() : false,
                 'puede_eliminar' => Auth::check() ? $comentario->puedeEliminar() : false,
             ];
         });
@@ -38,6 +40,40 @@ class ComentarioApiController extends Controller
             'data' => $data,
             'total' => $comentarios->count(),
             'message' => 'Comentarios obtenidos exitosamente'
+        ]);
+    }
+
+    /**
+     * GET /api/v1/comentarios/{id}
+     * Obtener un comentario específico
+     */
+    public function show($id)
+    {
+        $comentario = Comentario::with('usuario')->find($id);
+
+        if (!$comentario) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Comentario no encontrado'
+            ], 404);
+        }
+
+        $data = [
+            'id' => $comentario->id,
+            'usuario' => $comentario->nombre_usuario,
+            'usuario_id' => $comentario->user_id,
+            'comentario' => $comentario->comentario,
+            'hace_cuanto' => $comentario->created_at->diffForHumans(),
+            'created_at' => $comentario->created_at->toISOString(),
+            'updated_at' => $comentario->updated_at->toISOString(),
+            'es_propietario' => Auth::check() ? $comentario->esPropietario() : false,
+            'puede_eliminar' => Auth::check() ? $comentario->puedeEliminar() : false,
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'message' => 'Comentario obtenido exitosamente'
         ]);
     }
 
@@ -75,7 +111,7 @@ class ComentarioApiController extends Controller
 
         $data = [
             'id' => $comentario->id,
-            'usuario' => $comentario->usuario->nombres . ' ' . $comentario->usuario->apellidos,
+            'usuario' => $comentario->nombre_usuario,
             'usuario_id' => $comentario->user_id,
             'comentario' => $comentario->comentario,
             'hace_cuanto' => $comentario->created_at->diffForHumans(),
@@ -90,40 +126,6 @@ class ComentarioApiController extends Controller
             'data' => $data,
             'message' => 'Comentario publicado exitosamente'
         ], 201);
-    }
-
-    /**
-     * GET /api/v1/comentarios/{id}
-     * Obtener un comentario específico
-     */
-    public function show($id)
-    {
-        $comentario = Comentario::with('usuario')->find($id);
-
-        if (!$comentario) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Comentario no encontrado'
-            ], 404);
-        }
-
-        $data = [
-            'id' => $comentario->id,
-            'usuario' => $comentario->usuario->nombres . ' ' . $comentario->usuario->apellidos,
-            'usuario_id' => $comentario->user_id,
-            'comentario' => $comentario->comentario,
-            'hace_cuanto' => $comentario->created_at->diffForHumans(),
-            'created_at' => $comentario->created_at->toISOString(),
-            'updated_at' => $comentario->updated_at->toISOString(),
-            'es_propietario' => Auth::check() ? $comentario->user_id === Auth::id() : false,
-            'puede_eliminar' => Auth::check() ? $comentario->puedeEliminar() : false,
-        ];
-
-        return response()->json([
-            'success' => true,
-            'data' => $data,
-            'message' => 'Comentario obtenido exitosamente'
-        ]);
     }
 
     /**
@@ -149,7 +151,7 @@ class ComentarioApiController extends Controller
         }
 
         // Verificar que es el dueño del comentario
-        if ($comentario->user_id !== Auth::id()) {
+        if (!$comentario->esPropietario()) {
             return response()->json([
                 'success' => false,
                 'message' => 'No tienes permiso para editar este comentario'
@@ -175,7 +177,7 @@ class ComentarioApiController extends Controller
 
         $data = [
             'id' => $comentario->id,
-            'usuario' => $comentario->usuario->nombres . ' ' . $comentario->usuario->apellidos,
+            'usuario' => $comentario->nombre_usuario,
             'usuario_id' => $comentario->user_id,
             'comentario' => $comentario->comentario,
             'hace_cuanto' => $comentario->created_at->diffForHumans(),
@@ -215,10 +217,7 @@ class ComentarioApiController extends Controller
         }
 
         // Verificar permisos: dueño o admin
-        $esAdmin = Auth::user()->is_admin ?? false;
-        $esPropietario = $comentario->user_id === Auth::id();
-
-        if (!$esPropietario && !$esAdmin) {
+        if (!$comentario->puedeEliminar()) {
             return response()->json([
                 'success' => false,
                 'message' => 'No tienes permiso para eliminar este comentario'
