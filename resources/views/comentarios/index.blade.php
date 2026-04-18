@@ -327,16 +327,24 @@
 @endpush
 
 @push('scripts')
+@push('scripts')
 <script>
-    // Auto-dismiss alert after 5 seconds
-    document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(function() {
-            let alerts = document.querySelectorAll('.alert-dismissible');
-            alerts.forEach(function(alert) {
-                let bsAlert = new bootstrap.Alert(alert);
+    function cerrarAlertas() {
+        let alerts = document.querySelectorAll('.alert-dismissible');
+        alerts.forEach(function(alert) {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                let bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
                 bsAlert.close();
-            });
-        }, 5000);
+            } else {
+                alert.style.transition = 'opacity 0.2s ease';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 200);
+            }
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(cerrarAlertas, 2000);
     });
 </script>
+@endpush
 @endpush
