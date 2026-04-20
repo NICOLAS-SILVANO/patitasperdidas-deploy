@@ -25,7 +25,8 @@ Implementa navegación responsive con Bootstrap y estados activos
             'url' => '#',
             'routes' => ['comunidad', 'comunidad/*', 'comentarios', 'comentarios/*'],
             'items' => [
-                ['label' => 'Foro', 'url' => route('comentarios.index'), 'icon' => 'bi-chat-dots'],
+                ['label' => 'Foro', 'url' => '/comentarios', 'icon' => 'bi-chat-dots'],
+                ['label' => 'Mapa perdidas', 'url' => route('mascotas.mapa-reportes'), 'icon' => 'bi-map-marker-alt'],
                 ['label' => 'Voluntarios', 'url' => '#', 'icon' => 'bi-people'],
                 ['label' => 'Historias felices', 'url' => '#', 'icon' => 'bi-emoji-smile'],
             ],
