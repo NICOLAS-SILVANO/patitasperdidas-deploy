@@ -20,7 +20,11 @@ class MascotaApiController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['indexPublico', 'showPublico', 'mascotasEnAdopcionPublico', 'detalleAdopcionPublico']);
+        $this->middleware('auth:sanctum')->except([
+            'indexPublico',
+            'showPublico',
+            'mascotasEnAdopcionPublico',
+            'detalleAdopcionPublico']);
     }
 
     /**
@@ -552,78 +556,81 @@ class MascotaApiController extends Controller
 
     // ==================== MÉTODOS DE ADOPCIÓN ====================
 
-    /**
-     * LISTAR MASCOTAS EN ADOPCIÓN (Público)
-     * GET /api/v1/mascotas-en-adopcion
-     */
-    public function mascotasEnAdopcionPublico(Request $request): JsonResponse
-    {
-        try {
-            $query = Mascota::with(['fotoPrincipal', 'adopcion', 'usuario'])
-                ->where('estado_actual', 'en_adopcion')
-                ->whereHas('adopcion');
+/**
+ * LISTAR MASCOTAS EN ADOPCIÓN (Público)
+ * GET /api/v1/mascotas-en-adopcion
+ */
+        public function mascotasEnAdopcionPublico(Request $request): JsonResponse
+        {
+            try {
+                // 🔥 Importante: withoutGlobalScopes() para ignorar cualquier filtro oculto
+                $query = Mascota::withoutGlobalScopes()
+                    ->with(['fotoPrincipal', 'adopcion', 'usuario'])
+                    ->where('estado_actual', 'en_adopcion');
 
-            if ($request->has('especie') && $request->especie) {
-                $query->where('especie', $request->especie);
-            }
+                // Filtros opcionales
+                if ($request->has('especie') && $request->especie) {
+                    $query->where('especie', $request->especie);
+                }
 
-            if ($request->has('sexo') && $request->sexo) {
-                $query->where('sexo', $request->sexo);
-            }
+                if ($request->has('sexo') && $request->sexo) {
+                    $query->where('sexo', $request->sexo);
+                }
 
-            if ($request->has('search') && $request->search) {
-                $query->where(function($q) use ($request) {
-                    $q->where('nombre', 'LIKE', '%' . $request->search . '%')
-                      ->orWhere('raza', 'LIKE', '%' . $request->search . '%');
+                if ($request->has('search') && $request->search) {
+                    $query->where(function($q) use ($request) {
+                        $q->where('nombre', 'LIKE', '%' . $request->search . '%')
+                        ->orWhere('raza', 'LIKE', '%' . $request->search . '%');
+                    });
+                }
+
+                $mascotas = $query->latest()->paginate(12);
+
+                $data = $mascotas->map(function($mascota) {
+                    $adopcion = $mascota->adopcion;
+                    $descripcion = $adopcion->descripcion ?? $adopcion->motivo ?? 'Sin descripción';
+
+                    return [
+                        'id' => $mascota->id,
+                        'nombre' => $mascota->nombre,
+                        'especie' => $mascota->especie instanceof \UnitEnum ? $mascota->especie->value : $mascota->especie,
+                        'raza' => $mascota->raza,
+                        'color_primario' => $mascota->color_primario,
+                        'sexo' => $mascota->sexo instanceof \UnitEnum ? $mascota->sexo->value : $mascota->sexo,
+                        'descripcion_adopcion' => $descripcion,
+                        'motivo' => $adopcion->motivo ?? null,
+                        'convive_con_ninos' => (bool) ($adopcion->convive_ninos ?? false),
+                        'convive_con_mascotas' => (bool) ($adopcion->convive_mascotas ?? false),
+                        'contacto' => [
+                            'nombre' => $mascota->usuario->name ?? 'Dueño',
+                            'telefono' => $adopcion->telefono ?? 'No especificado',
+                            'email' => $mascota->usuario->email ?? 'No especificado',
+                        ],
+                        'foto' => $mascota->fotoPrincipal ?
+                            asset('storage/' . $mascota->fotoPrincipal->url_foto) : null,
+                        'fecha_publicacion' => $adopcion && $adopcion->created_at ?
+                            $adopcion->created_at->format('d/m/Y') : date('d/m/Y'),
+                    ];
                 });
+
+                return response()->json([
+                    'success' => true,
+                    'data' => $data,
+                    'meta' => [
+                        'total' => $mascotas->total(),
+                        'pagina_actual' => $mascotas->currentPage(),
+                        'total_paginas' => $mascotas->lastPage(),
+                        'por_pagina' => $mascotas->perPage()
+                    ]
+                ]);
+
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error al cargar mascotas en adopción: ' . $e->getMessage()
+                ], 500);
             }
-
-            $mascotas = $query->latest()->paginate(12);
-
-            $data = $mascotas->map(function($mascota) {
-                $adopcion = $mascota->adopcion;
-                $descripcion = $adopcion->descripcion ?? $adopcion->motivo ?? 'Sin descripción';
-
-                return [
-                    'id' => $mascota->id,
-                    'nombre' => $mascota->nombre,
-                    'especie' => $mascota->especie,
-                    'raza' => $mascota->raza,
-                    'color_primario' => $mascota->color_primario,
-                    'sexo' => $mascota->sexo,
-                    'descripcion_adopcion' => $descripcion,
-                    'motivo' => $adopcion->motivo ?? null,
-                    'convive_con_ninos' => (bool) ($adopcion->convive_ninos ?? false),
-                    'convive_con_mascotas' => (bool) ($adopcion->convive_mascotas ?? false),
-                    'contacto' => [
-                        'nombre' => $mascota->usuario->name ?? 'Dueño',
-                        'telefono' => $adopcion->telefono ?? 'No especificado',
-                        'email' => $mascota->usuario->email ?? 'No especificado',
-                    ],
-                    'foto' => $mascota->fotoPrincipal ?
-                        asset('storage/' . $mascota->fotoPrincipal->url_foto) : null,
-                    'fecha_publicacion' => $adopcion->created_at?->format('d/m/Y') ?? date('d/m/Y'),
-                ];
-            });
-
-            return response()->json([
-                'success' => true,
-                'data' => $data,
-                'meta' => [
-                    'total' => $mascotas->total(),
-                    'pagina_actual' => $mascotas->currentPage(),
-                    'total_paginas' => $mascotas->lastPage(),
-                    'por_pagina' => $mascotas->perPage()
-                ]
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error al cargar mascotas en adopción: ' . $e->getMessage()
-            ], 500);
         }
-    }
 
     /**
      * VER DETALLE DE MASCOTA EN ADOPCIÓN (Público)
@@ -774,58 +781,45 @@ class MascotaApiController extends Controller
             ], 500);
         }
     }
-
 /**
  * CANCELAR ADOPCIÓN (Requiere login)
  * POST /api/v1/mascotas/{id}/cancelar-adopcion
  */
-public function cancelarAdopcion($id): JsonResponse
+public function cancelarAdopcion($id)
 {
-    try {
-        $mascota = Mascota::find($id);
+    $mascota = Mascota::findOrFail($id);
 
-        if (!$mascota) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Mascota no encontrada'
-            ], 404);
-        }
-
-        if ($mascota->usuario_id !== auth()->id()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No autorizado'
-            ], 403);
-        }
-
-        if ($mascota->estado_actual !== 'en_adopcion') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Esta mascota no está en adopción'
-            ], 400);
-        }
-
-        // Buscar y ELIMINAR el registro de adopción
-        $adopcion = Adopcion::where('mascota_id', $mascota->id)->first();
-
-        if ($adopcion) {
-            $adopcion->delete();  // ← Eliminar físicamente
-        }
-
-        // Cambiar estado de la mascota a registrada
-        $mascota->update(['estado_actual' => 'registrada']);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Adopción cancelada exitosamente'
-        ]);
-
-    } catch (\Exception $e) {
+    // Verificar que la mascota pertenezca al usuario
+    if ($mascota->usuario_id !== auth()->id()) {
         return response()->json([
             'success' => false,
-            'message' => 'Error al cancelar: ' . $e->getMessage()
-        ], 500);
+            'message' => 'No tienes permiso para modificar esta mascota'
+        ], 403);
     }
+
+    // VERIFICAR QUE ESTÉ EN ADOPCIÓN
+    if (!$mascota->estaEnAdopcion()) {  // Usando el método del modelo
+        return response()->json([
+            'success' => false,
+            'message' => 'Esta mascota no está en adopción'
+        ], 400);
+    }
+
+    // Buscar y eliminar el registro de adopción
+    Adopcion::where('mascota_id', $mascota->id)->delete();
+
+    // Marcar la mascota como registrada (usando el método del modelo)
+    $mascota->marcarComoRegistrada();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Adopción eliminada correctamente. La mascota vuelve a estado En Casa.',
+        'data' => [
+            'id' => $mascota->id,
+            'nombre' => $mascota->nombre,
+            'estado_actual' => $mascota->estado_actual
+        ]
+    ]);
 }
 
     /**

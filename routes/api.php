@@ -61,21 +61,26 @@ Route::prefix('v1')->group(function () {
 // ==================== RUTAS PROTEGIDAS ====================
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // === RUTAS DE COMENTARIOS (PROTEGIDAS) ===
-    Route::get('/comentarios', [ComentarioApiController::class, 'index']);
-    Route::post('/comentarios', [ComentarioApiController::class, 'store']);
-    Route::put('/comentarios/{id}', [ComentarioApiController::class, 'update']);
-    Route::patch('/comentarios/{id}', [ComentarioApiController::class, 'update']);
-    Route::delete('/comentarios/{id}', [ComentarioApiController::class, 'destroy']);
-    Route::post('/mascotas/{id}/recuperada', [MascotaApiController::class, 'marcarRecuperada']);
+    Route::apiResource('comentarios', ComentarioApiController::class)->only(['index', 'store', 'update', 'destroy']);
 
-        // Dar en adopción
-    Route::post('/mascotas/{id}/dar-adopcion', [MascotaApiController::class, 'darAdopcion']);
+    // === RUTAS DE MASCOTAS (PROTEGIDAS) ===
+    Route::prefix('mascotas')->group(function () {
+        // CRUD básico
+        Route::post('/', [MascotaApiController::class, 'store']);
+        Route::get('/', [MascotaApiController::class, 'index']);
+        Route::get('/{id}', [MascotaApiController::class, 'show']);
+        Route::put('/{id}', [MascotaApiController::class, 'update']);
+        Route::delete('/{id}', [MascotaApiController::class, 'destroy']);
 
-    // Cancelar adopción
-    Route::post('/mascotas/{id}/cancelar-adopcion', [MascotaApiController::class, 'cancelarAdopcion']);
+        // Acciones específicas de mascotas
+        Route::post('/{id}/reportar-perdida', [MascotaApiController::class, 'reportarPerdida']);
+        Route::post('/{id}/marcar-recuperada', [MascotaApiController::class, 'marcarRecuperada']);
 
-    // Marcar como adoptada
-    Route::post('/mascotas/{id}/marcar-adoptada', [MascotaApiController::class, 'marcarAdoptada']);
+        // Acciones de adopción
+        Route::post('/{id}/dar-adopcion', [MascotaApiController::class, 'darAdopcion']);
+        Route::post('/{id}/cancelar-adopcion', [MascotaApiController::class, 'cancelarAdopcion']);
+        Route::post('/{id}/marcar-adoptada', [MascotaApiController::class, 'marcarAdoptada']);
+    });
 
     // === RUTAS DE AUTENTICACIÓN (PROTEGIDAS) ===
     Route::prefix('auth')->group(function () {
@@ -85,24 +90,6 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('/cambiar-password', [AuthApiController::class, 'cambiarPassword']);
         Route::post('/foto-perfil', [AuthApiController::class, 'actualizarFotoPerfil']);
         Route::delete('/cuenta', [AuthApiController::class, 'eliminarCuenta']);
-    });
-
-    // === RUTAS DE MASCOTAS (PROTEGIDAS) ===
-    Route::prefix('mascotas')->group(function () {
-        Route::post('/', [MascotaApiController::class, 'store']);
-        Route::get('/', [MascotaApiController::class, 'index']);
-        Route::get('/{id}', [MascotaApiController::class, 'show']);
-        Route::put('/{id}', [MascotaApiController::class, 'update']);
-        Route::delete('/{id}', [MascotaApiController::class, 'destroy']);
-
-        // Reportar mascota perdida
-        Route::post('/{id}/reportar-perdida', [MascotaApiController::class, 'reportarPerdida']);
-        Route::post('/{id}/recuperada', [MascotaApiController::class, 'marcarRecuperada']);
-
-        // Adopción de mascotas
-        Route::post('/{id}/dar-adopcion', [MascotaApiController::class, 'darAdopcion']);
-        Route::post('/{id}/cancelar-adopcion', [MascotaApiController::class, 'cancelarAdopcion']);
-        Route::post('/{id}/marcar-adoptada', [MascotaApiController::class, 'marcarAdoptada']);
     });
 
     // === RUTAS DE ADOPCIÓN (PROTEGIDAS) ===
