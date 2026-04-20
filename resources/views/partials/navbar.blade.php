@@ -1,6 +1,6 @@
 {{--
 =================================================================
-NAVBAR REUTILIZABLE
+NAVBAR REUTILIZABLE - CORREGIDO
 =================================================================
 Este componente se utiliza en todas las vistas de la aplicación
 Implementa navegación responsive con Bootstrap y estados activos
@@ -12,8 +12,8 @@ Implementa navegación responsive con Bootstrap y estados activos
     $navItems = [
         [
             'label' => 'Mascotas',
-            'url' => '#', // Ruta principal del menú
-            'routes' => ['mascotas', 'mascotas/*'], // Rutas para detectar estado activo
+            'url' => '#',
+            'routes' => ['mascotas', 'mascotas/*', 'mascotas/mapa-reportes'],
             'items' => [
                 ['label' => 'Tus Mascotas', 'url' => route('mascotas.index')],
                 ['label' => 'Mis avistamientos', 'url' => '#'],
@@ -26,8 +26,9 @@ Implementa navegación responsive con Bootstrap y estados activos
             'routes' => ['comunidad', 'comunidad/*', 'comentarios', 'comentarios/*'],
             'items' => [
                 ['label' => 'Foro', 'url' => route('comentarios.index'), 'icon' => 'bi-chat-dots'],
-                ['label' => 'Voluntarios', 'url' => '#'],
-                ['label' => 'Historias felices', 'url' => '#'],
+                ['label' => 'Mapa perdidas', 'url' => route('mascotas.mapa-reportes'), 'icon' => 'bi-map-marker-alt'],
+                ['label' => 'Voluntarios', 'url' => '#', 'icon' => 'bi-people'],
+                ['label' => 'Historias felices', 'url' => '#', 'icon' => 'bi-emoji-smile'],
             ],
         ],
         [
@@ -48,9 +49,9 @@ Implementa navegación responsive con Bootstrap y estados activos
             'url' => '#',
             'routes' => ['contacto', 'soporte', 'ayuda'],
             'items' => [
-                ['label' => 'Soporte', 'url' => '#'],
-                ['label' => 'Prensa', 'url' => '#'],
-                ['label' => 'Preguntas frecuentes', 'url' => '#'],
+                ['label' => 'Soporte', 'url' => '#', 'icon' => 'bi-headset'],
+                ['label' => 'Prensa', 'url' => '#', 'icon' => 'bi-megaphone'],
+                ['label' => 'Preguntas frecuentes', 'url' => '#', 'icon' => 'bi-question-circle'],
             ],
         ],
     ];
@@ -59,8 +60,25 @@ Implementa navegación responsive con Bootstrap y estados activos
     $isActive = function($routes) {
         if (!$routes) return false;
         $routes = is_array($routes) ? $routes : [$routes];
+
+        // Obtener la ruta actual (sin parámetros)
+        $currentRoute = request()->route()->getName();
+
+        // Verificar si la ruta actual coincide con alguna de las rutas del patrón
         foreach ($routes as $route) {
-            if (request()->is($route)) {
+            // Si es un patrón con wildcard (ej: mascotas/*)
+            if (str_ends_with($route, '/*')) {
+                $baseRoute = substr($route, 0, -2);
+                if (str_starts_with($currentRoute, $baseRoute)) {
+                    return true;
+                }
+            }
+            // Si es una ruta exacta
+            elseif ($currentRoute === $route) {
+                return true;
+            }
+            // Verificar por URL (para rutas sin nombre)
+            elseif (request()->is($route)) {
                 return true;
             }
         }
@@ -112,6 +130,7 @@ Implementa navegación responsive con Bootstrap y estados activos
                             href="{{ $navItem['url'] }}"
                             id="dropdown{{ $loop->index }}"
                             role="button"
+                            data-bs-toggle="dropdown"
                             aria-expanded="false"
                             aria-haspopup="true"
                         >
@@ -123,7 +142,7 @@ Implementa navegación responsive con Bootstrap y estados activos
                             @foreach ($navItem['items'] as $subItem)
                                 <li>
                                     <a
-                                        class="dropdown-item site-navbar__dropdown-item {{ $isActive($subItem['url']) ? 'active' : '' }} {{ ($subItem['highlight'] ?? false) ? 'fw-semibold text-primary' : '' }}"
+                                        class="dropdown-item site-navbar__dropdown-item {{ request()->routeIs($subItem['url']) ? 'active' : '' }} {{ ($subItem['highlight'] ?? false) ? 'fw-semibold text-danger' : '' }}"
                                         href="{{ $subItem['url'] }}"
                                     >
                                         <span class="d-inline-flex align-items-center gap-2">
@@ -131,6 +150,9 @@ Implementa navegación responsive con Bootstrap y estados activos
                                                 <i class="bi {{ $subItem['icon'] }}" aria-hidden="true"></i>
                                             @endif
                                             <span>{{ $subItem['label'] }}</span>
+                                            @if($subItem['highlight'] ?? false)
+                                                <span class="badge bg-danger rounded-pill ms-2">Nuevo</span>
+                                            @endif
                                         </span>
                                     </a>
                                 </li>
@@ -146,7 +168,7 @@ Implementa navegación responsive con Bootstrap y estados activos
                     {{-- Botones para usuarios no autenticados --}}
                     <li class="nav-item">
                         <a
-                            class="btn site-navbar__btn {{ request()->is('login') || request()->is('iniciar-sesion') ? 'active' : '' }}"
+                            class="btn site-navbar__btn {{ request()->routeIs('login') ? 'active' : '' }}"
                             href="{{ route('login') }}"
                             role="button"
                         >
@@ -155,7 +177,7 @@ Implementa navegación responsive con Bootstrap y estados activos
                     </li>
                     <li class="nav-item">
                         <a
-                            class="btn site-navbar__btn {{ request()->is('register') || request()->is('crear-cuenta') || request()->is('registro') ? 'active' : '' }}"
+                            class="btn site-navbar__btn {{ request()->routeIs('register') ? 'active' : '' }}"
                             href="{{ route('register') }}"
                             role="button"
                         >
@@ -170,6 +192,7 @@ Implementa navegación responsive con Bootstrap y estados activos
                             href="#"
                             id="navbarProfileDropdown"
                             role="button"
+                            data-bs-toggle="dropdown"
                             aria-expanded="false"
                             aria-label="Menú de perfil"
                         >
@@ -202,11 +225,7 @@ Implementa navegación responsive con Bootstrap y estados activos
                             {{-- Ver perfil --}}
                             <li>
                                 <a class="dropdown-item site-navbar__profile-item" href="{{ route('perfil.ver') }}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-                                        <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
-                                        <path d="M8.256 14a4.474 4.474 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10c.26 0 .507.009.74.025.226-.341.496-.65.804-.918C9.077 9.038 8.564 9 8 9c-5 0-6 3-6 4s1 1 1 1h5.256z"/>
-                                        <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm.5-5v1h1a.5.5 0 0 1 0 1h-1v1a.5.5 0 0 1-1 0v-1h-1a.5.5 0 0 1 0-1h1v-1a.5.5 0 0 1 1 0z"/>
-                                    </svg>
+                                    <i class="bi bi-person-circle me-2"></i>
                                     Ver mi perfil
                                 </a>
                             </li>
@@ -214,18 +233,34 @@ Implementa navegación responsive con Bootstrap y estados activos
                             {{-- Editar perfil --}}
                             <li>
                                 <a class="dropdown-item site-navbar__profile-item" href="{{ route('perfil.editar') }}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-                                        <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z"/>
-                                    </svg>
+                                    <i class="bi bi-pencil-square me-2"></i>
                                     Editar perfil
                                 </a>
                             </li>
 
+                            {{-- Mis mascotas --}}
+                            <li>
+                                <a class="dropdown-item site-navbar__profile-item" href="{{ route('mascotas.index') }}">
+                                    <i class="bi bi-paw me-2"></i>
+                                    Mis mascotas
+                                </a>
+                            </li>
 
+                            <li><hr class="dropdown-divider"></li>
+
+                            {{-- Reportar mascota perdida (si tiene mascotas) --}}
+                            @if(Auth::user()->mascotas->count() > 0)
+                                <li>
+                                    <a class="dropdown-item site-navbar__profile-item text-danger" href="{{ route('mascotas.mapa-reportes') }}">
+                                        <i class="bi bi-map-marker-alt me-2"></i>
+                                        Ver mapa de perdidas
+                                    </a>
+                                </li>
+                            @endif
                         </ul>
                     </li>
 
-                    {{-- Botón de Cerrar Sesión FUERA del dropdown --}}
+                    {{-- Botón de Cerrar Sesión --}}
                     <li class="nav-item">
                         <button
                             type="button"
@@ -233,7 +268,8 @@ Implementa navegación responsive con Bootstrap y estados activos
                             data-bs-toggle="modal"
                             data-bs-target="#logoutModal"
                         >
-                            Cerrar Sesión
+                            <i class="bi bi-box-arrow-right"></i>
+                            Salir
                         </button>
                     </li>
                 @endguest
@@ -277,20 +313,17 @@ Implementa navegación responsive con Bootstrap y estados activos
     </div>
 </div>
 
-{{-- Script para limpiar estado del botón de cerrar sesión al cerrar el modal --}}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const logoutModal = document.getElementById('logoutModal');
         const logoutButton = document.querySelector('[data-bs-target="#logoutModal"]');
 
         if (logoutModal && logoutButton) {
-            // Cuando se cierra el modal, remover cualquier clase activa/focus del botón
             logoutModal.addEventListener('hidden.bs.modal', function () {
-                logoutButton.blur(); // Quitar el focus
-                logoutButton.classList.remove('active', 'show', 'focus'); // Remover clases de Bootstrap
+                logoutButton.blur();
+                logoutButton.classList.remove('active', 'show', 'focus');
             });
         }
     });
 </script>
 @endauth
-

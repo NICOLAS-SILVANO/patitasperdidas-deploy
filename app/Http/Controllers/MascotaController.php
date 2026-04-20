@@ -121,6 +121,144 @@ class MascotaController extends Controller
     }
 
     /**
+     * Mostrar mapa con todas las mascotas reportadas como perdidas - PÚBLICO
+     */
+    public function mapaReportes()
+    {
+        // Obtener todas las mascotas que están perdidas
+        $mascotasReportadas = Mascota::where('estado_actual', EstadoMascota::Perdida)
+            ->with(['fotoPrincipal', 'reportesPerdidas' => function($query) {
+                $query->where('estado', 'activo')->latest();
+            }])
+            ->get()
+            ->filter(function($mascota) {
+                // Filtrar las que tienen reporte activo usando el método existente
+                return $mascota->reporteActivo() !== null;
+            });
+
+        // Preparar los datos para el mapa
+        $marcadores = $mascotasReportadas->map(function ($mascota) {
+            $reporte = $mascota->reporteActivo(); // Usar el método existente
+
+            if (!$reporte) {
+                return null;
+            }
+
+            return [
+                'id' => $mascota->id,
+                'nombre' => $mascota->nombre,
+                'especie' => $mascota->especie instanceof \UnitEnum ? $mascota->especie->value : $mascota->especie,
+                'raza' => $mascota->raza,
+                'color' => $mascota->color_primario,
+                'color_secundario' => $mascota->color_secundario,
+                'sexo' => $mascota->sexo instanceof \UnitEnum ? $mascota->sexo->value : $mascota->sexo,
+                'latitud' => $reporte->latitud,
+                'longitud' => $reporte->longitud,
+                'fecha_extravio' => $reporte->fecha_extravio ? $reporte->fecha_extravio->format('d/m/Y') : 'No especificada',
+                'hora_aproximada' => $reporte->hora_aproximada,
+                'descripcion' => $reporte->descripcion,
+                'recompensa' => $reporte->recompensa,
+                'monto_recompensa' => $reporte->monto_recompensa,
+                'lleva_collar' => $reporte->lleva_collar,
+                'descripcion_collar' => $reporte->descripcion_collar,
+                'foto_url' => $mascota->foto_url, // Usa el accessor que ya tienes
+                'contacto_nombre' => $reporte->contacto_nombre,
+                'contacto_correo' => $reporte->contacto_correo,
+            ];
+        })->filter(); // Eliminar valores null
+
+        return view('mascotas.mapa-reportes', [
+            'marcadores' => $marcadores->values(),
+            'totalMascotas' => $marcadores->count(),
+        ]);
+    }
+
+    // /**
+    //  * Vista rápida (AJAX) - Devuelve JSON para el modal de vista rápida
+    //  */
+    // public function vistaRapida($id)
+    // {
+    //     try {
+    //         $mascota = Mascota::with(['especie', 'reportesPerdidas' => function($q) {
+    //             $q->where('estado', 'activo')->latest();
+    //         }])->findOrFail($id);
+
+    //         // Verificar que la mascota tenga un reporte activo
+    //         $reporte = $mascota->reportesPerdidas->first();
+
+    //         if (!$reporte) {
+    //             return response()->json([
+    //                 'success' => false,
+    //                 'message' => 'Esta mascota no tiene un reporte activo de pérdida.'
+    //             ], 404);
+    //         }
+
+    //         // Formatear la fecha
+    //         $fechaPerdido = $reporte->fecha_extravio
+    //             ? $reporte->fecha_extravio->format('Y-m-d')
+    //             : null;
+
+    //         return response()->json([
+    //             'success' => true,
+    //             'id' => $mascota->id,
+    //             'nombre' => $mascota->nombre,
+    //             'especie' => $mascota->especie instanceof \UnitEnum
+    //                 ? $mascota->especie->value
+    //                 : ($mascota->especie ?? 'No especificada'),
+    //             'raza' => $mascota->raza ?? 'No especificada',
+    //             'color_primario' => $mascota->color_primario ?? 'No especificado',
+    //             'sexo' => $mascota->sexo instanceof \UnitEnum
+    //                 ? $mascota->sexo->value
+    //                 : ($mascota->sexo ?? 'No especificado'),
+    //             'fecha_perdido' => $fechaPerdido,
+    //             'descripcion' => $reporte->descripcion,
+    //             'calle' => $reporte->calle,
+    //             'colonia' => $reporte->colonia,
+    //             'estado_rep' => $reporte->estado_rep,
+    //             'latitud' => $reporte->latitud,
+    //             'longitud' => $reporte->longitud,
+    //             'direccion_formateada' => $reporte->direccion_formateada,
+    //             'foto_url' => $mascota->foto_url,
+    //             'recompensa' => (bool) $reporte->recompensa,
+    //             'monto_recompensa' => $reporte->monto_recompensa ?? 0,
+    //             'lleva_collar' => (bool) $reporte->lleva_collar,
+    //             'descripcion_collar' => $reporte->descripcion_collar,
+    //             'contacto_nombre' => $reporte->contacto_nombre,
+    //             'contacto_correo' => $reporte->contacto_correo,
+    //             'hora_aproximada' => $reporte->hora_aproximada,
+    //         ]);
+
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => 'Error al cargar los detalles: ' . $e->getMessage()
+    //         ], 500);
+    //     }
+    // }
+
+    /**
+     * Ver detalles públicos de una mascota perdida - PÚBLICO
+     */
+    public function detallesPublicos(Mascota $mascota)
+    {
+        // Verificar que la mascota esté perdida usando el método existente
+        if (!$mascota->estaPerdida()) {
+            abort(404, 'Mascota no encontrada o ya fue recuperada');
+        }
+
+        $reporte = $mascota->reporteActivo(); // Usar el método existente
+
+        if (!$reporte) {
+            abort(404, 'No hay un reporte activo para esta mascota');
+        }
+
+        return view('mascotas.detalles-publicos', [
+            'mascota' => $mascota,
+            'reporte' => $reporte,
+        ]);
+    }
+
+    /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, Mascota $mascota)

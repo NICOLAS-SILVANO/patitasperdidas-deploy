@@ -1,9 +1,11 @@
 <?php
 
-use App\Http\Controllers\Api\MascotaApiController;
 use App\Http\Controllers\Api\AuthApiController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ComentarioApiController;
+use App\Http\Controllers\Api\MapaMascotasController;
+use App\Http\Controllers\Api\MascotaApiController;
+use Illuminate\Support\Facades\Route;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -15,10 +17,8 @@ use App\Http\Controllers\Api\ComentarioApiController;
 
 // ==================== RUTAS PÚBLICAS ====================
 Route::prefix('v1')->group(function () {
-     //comentarios
+    // Comentarios públicos (solo lectura)
     Route::get('/comentarios', [ComentarioApiController::class, 'index']);
-    Route::post('/comentarios', [ComentarioApiController::class, 'store'])->middleware('auth:sanctum');
-
 
     // === RUTAS DE AUTENTICACIÓN (PÚBLICAS) ===
     Route::prefix('auth')->group(function () {
@@ -28,9 +28,20 @@ Route::prefix('v1')->group(function () {
         Route::post('/reset-password', [AuthApiController::class, 'resetPassword']);
     });
 
+    // === RUTAS DEL MAPA (PÚBLICAS) ===
+    Route::prefix('mapa')->group(function () {
+        Route::get('/mascotas', [MapaMascotasController::class, 'getMascotasMapa']);
+        Route::get('/mascotas/{id}', [MapaMascotasController::class, 'getMascotaDetalle']);
+        Route::get('/mascotas/filtros/buscar', [MapaMascotasController::class, 'getMascotasFiltradas']);
+    });
+
     // === RUTAS PÚBLICAS DE MASCOTAS PERDIDAS ===
     Route::get('/mascotas-perdidas', [MascotaApiController::class, 'indexPublico']);
     Route::get('/mascotas-perdidas/{id}', [MascotaApiController::class, 'showPublico']);
+
+    // === RUTAS PÚBLICAS DE MASCOTAS EN ADOPCIÓN ===
+    Route::get('/mascotas-en-adopcion', [MascotaApiController::class, 'mascotasEnAdopcionPublico']);
+    Route::get('/mascotas-en-adopcion/{id}', [MascotaApiController::class, 'detalleAdopcionPublico']);
 
     // === RUTAS DE REPORTES (PÚBLICAS) ===
     Route::prefix('reportes')->group(function () {
@@ -50,12 +61,21 @@ Route::prefix('v1')->group(function () {
 // ==================== RUTAS PROTEGIDAS ====================
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // === RUTAS DE COMENTARIOS (PROTEGIDAS) ===
-    // Solo usuarios autenticados pueden crear, editar y eliminar
-     Route::get('/comentarios', [ComentarioApiController::class, 'index']);
+    Route::get('/comentarios', [ComentarioApiController::class, 'index']);
     Route::post('/comentarios', [ComentarioApiController::class, 'store']);
     Route::put('/comentarios/{id}', [ComentarioApiController::class, 'update']);
     Route::patch('/comentarios/{id}', [ComentarioApiController::class, 'update']);
     Route::delete('/comentarios/{id}', [ComentarioApiController::class, 'destroy']);
+    Route::post('/mascotas/{id}/recuperada', [MascotaApiController::class, 'marcarRecuperada']);
+
+        // Dar en adopción
+    Route::post('/mascotas/{id}/dar-adopcion', [MascotaApiController::class, 'darAdopcion']);
+
+    // Cancelar adopción
+    Route::post('/mascotas/{id}/cancelar-adopcion', [MascotaApiController::class, 'cancelarAdopcion']);
+
+    // Marcar como adoptada
+    Route::post('/mascotas/{id}/marcar-adoptada', [MascotaApiController::class, 'marcarAdoptada']);
 
     // === RUTAS DE AUTENTICACIÓN (PROTEGIDAS) ===
     Route::prefix('auth')->group(function () {
@@ -65,12 +85,6 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('/cambiar-password', [AuthApiController::class, 'cambiarPassword']);
         Route::post('/foto-perfil', [AuthApiController::class, 'actualizarFotoPerfil']);
         Route::delete('/cuenta', [AuthApiController::class, 'eliminarCuenta']);
-        //Route::get('/perfil', [AuthApiController::class, 'me']);
-
-        Route::post('/comentarios', [ComentarioApiController::class, 'store']);
-        Route::put('/comentarios/{id}', [ComentarioApiController::class, 'update']);
-        Route::patch('/comentarios/{id}', [ComentarioApiController::class, 'update']);
-        Route::delete('/comentarios/{id}', [ComentarioApiController::class, 'destroy']);
     });
 
     // === RUTAS DE MASCOTAS (PROTEGIDAS) ===
@@ -80,11 +94,23 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [MascotaApiController::class, 'show']);
         Route::put('/{id}', [MascotaApiController::class, 'update']);
         Route::delete('/{id}', [MascotaApiController::class, 'destroy']);
+
+        // Reportar mascota perdida
         Route::post('/{id}/reportar-perdida', [MascotaApiController::class, 'reportarPerdida']);
         Route::post('/{id}/recuperada', [MascotaApiController::class, 'marcarRecuperada']);
+
+        // Adopción de mascotas
+        Route::post('/{id}/dar-adopcion', [MascotaApiController::class, 'darAdopcion']);
+        Route::post('/{id}/cancelar-adopcion', [MascotaApiController::class, 'cancelarAdopcion']);
+        Route::post('/{id}/marcar-adoptada', [MascotaApiController::class, 'marcarAdoptada']);
     });
 
-    // MIS REPORTES (del usuario)
+    // === RUTAS DE ADOPCIÓN (PROTEGIDAS) ===
+    Route::prefix('adopcion')->group(function () {
+        Route::get('/mis-mascotas', [MascotaApiController::class, 'misMascotasEnAdopcion']);
+    });
+
+    // MIS REPORTES
     Route::get('/mis-reportes', [MascotaApiController::class, 'index']);
 });
 

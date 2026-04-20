@@ -37,6 +37,15 @@ Route::middleware(['auth', 'prevent.back'])->group(function () {
 
 });
 
+// 🆕 RUTAS PÚBLICAS DEL MAPA DE MASCOTAS PERDIDAS
+// =============================================
+// Mapa de mascotas perdidas (PÚBLICO - sin autenticación)
+Route::get('/mascotas/mapa-reportes', [MascotaController::class, 'mapaReportes'])
+    ->name('mascotas.mapa-reportes');
+Route::get('/mascotas/{id}/vista-rapida', [MascotaController::class, 'vistaRapida'])->name('mascotas.vista-rapida');
+// Detalles públicos de una mascota perdida (PÚBLICO - sin autenticación)
+Route::get('/mascotas/{mascota}/detalles-publicos', [MascotaController::class, 'detallesPublicos'])
+    ->name('mascotas.detalles-publicos');
 // Rutas Públicas de Reportes (visible para todos)
 Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
 Route::get('/reportes/{reporte}', [ReporteController::class, 'show'])->name('reportes.show');

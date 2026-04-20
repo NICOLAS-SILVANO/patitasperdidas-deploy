@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Mascota;
+use App\Models\Adopcion;
 use App\Models\FotoMascota;
 use App\Models\ReportePerdida;
 use Illuminate\Http\Request;
@@ -19,15 +20,11 @@ class MascotaApiController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('auth:sanctum')->except(['indexPublico', 'showPublico']);
+        $this->middleware('auth:sanctum')->except(['indexPublico', 'showPublico', 'mascotasEnAdopcionPublico', 'detalleAdopcionPublico']);
     }
 
     /**
-
-     */
-
-    /**
-     * mostrar las rutas de las mascotas  (Público)
+     * mostrar las rutas de las mascotas (Público)
      * GET /api/mascotas-perdidas
      */
     public function indexPublico(Request $request): JsonResponse
@@ -36,12 +33,10 @@ class MascotaApiController extends Controller
             ->where('estado', 'activo')
             ->latest();
 
-        // Filtro por ubicación , falta implementar tanto en la web y en la movil
         if ($request->has('estado')) {
             $query->where('estado_rep', 'LIKE', '%' . $request->estado . '%');
         }
 
-        // Filtro por especie, tambien falta en la movil y en la web
         if ($request->has('especie')) {
             $query->whereHas('mascota', function($q) use ($request) {
                 $q->where('especie', $request->especie);
@@ -86,7 +81,6 @@ class MascotaApiController extends Controller
 
     /**
      * VER DETALLE DE MASCOTA PERDIDA (Público)
-     * GET /api/mascotas-perdidas/{id}
      */
     public function showPublico($id): JsonResponse
     {
@@ -145,12 +139,7 @@ class MascotaApiController extends Controller
     }
 
     /**
-     * esta es la parte privada
-     */
-
-    /**
      * REGISTRAR MASCOTA (Requiere login)
-     * POST /api/mascotas
      */
     public function store(Request $request): JsonResponse
     {
@@ -172,12 +161,10 @@ class MascotaApiController extends Controller
         }
 
         try {
-            // Guardar foto
             $foto = $request->file('foto');
             $nombreFoto = 'mascota_' . time() . '_' . uniqid() . '.' . $foto->getClientOriginalExtension();
             $rutaFoto = $foto->storeAs('mascotas', $nombreFoto, 'public');
 
-            // Crear mascota
             $mascota = Mascota::create([
                 'usuario_id' => auth()->id(),
                 'nombre' => $request->nombre,
@@ -189,7 +176,6 @@ class MascotaApiController extends Controller
                 'estado_actual' => 'registrada',
             ]);
 
-            // Guardar foto en la tabla de fotos
             FotoMascota::create([
                 'mascota_id' => $mascota->id,
                 'url_foto' => $rutaFoto,
@@ -217,7 +203,6 @@ class MascotaApiController extends Controller
 
     /**
      * VER MIS MASCOTAS (Requiere login)
-     * GET /api/mascotas
      */
     public function index(): JsonResponse
     {
@@ -237,6 +222,7 @@ class MascotaApiController extends Controller
                     'foto' => $mascota->fotos->first() ?
                         asset('storage/' . $mascota->fotos->first()->url_foto) : null,
                     'perdida' => $mascota->estado_actual === 'perdida',
+                    'en_adopcion' => $mascota->estado_actual === 'en_adopcion',
                 ];
             });
 
@@ -248,11 +234,10 @@ class MascotaApiController extends Controller
 
     /**
      * VER DETALLE DE MI MASCOTA (Requiere login)
-     * GET /api/mascotas/{id}
      */
     public function show($id): JsonResponse
     {
-        $mascota = Mascota::with(['fotos', 'reportes' => function($q) {
+        $mascota = Mascota::with(['fotos', 'adopcion', 'reportes' => function($q) {
             $q->latest()->limit(1);
         }])->find($id);
 
@@ -286,6 +271,14 @@ class MascotaApiController extends Controller
                 'fotos' => $mascota->fotos->map(function($foto) {
                     return asset('storage/' . $foto->url_foto);
                 }),
+                'adopcion' => $mascota->adopcion ? [
+                    'id' => $mascota->adopcion->id,
+                    'descripcion' => $mascota->adopcion->descripcion ?? null,
+                    'motivo' => $mascota->adopcion->motivo ?? null,
+                    'convive_ninos' => (bool) ($mascota->adopcion->convive_ninos ?? false),
+                    'convive_mascotas' => (bool) ($mascota->adopcion->convive_mascotas ?? false),
+                    'telefono' => $mascota->adopcion->telefono ?? null,
+                ] : null,
                 'reporte_activo' => $reporteActivo ? [
                     'id' => $reporteActivo->id,
                     'fecha' => $reporteActivo->fecha_extravio->format('d/m/Y'),
@@ -296,8 +289,7 @@ class MascotaApiController extends Controller
     }
 
     /**
-     * EDITAR MIS  MASCOTA (Requiere login)
-     * PUT /api/mascotas/{id}
+     * EDITAR MASCOTA (Requiere login)
      */
     public function update(Request $request, $id): JsonResponse
     {
@@ -332,16 +324,13 @@ class MascotaApiController extends Controller
             ], 422);
         }
 
-        // Actualizar foto si se envió una nueva
         if ($request->hasFile('foto')) {
-            // Eliminar foto anterior
             $fotoAnterior = $mascota->fotos()->where('es_principal', true)->first();
             if ($fotoAnterior) {
                 Storage::disk('public')->delete($fotoAnterior->url_foto);
                 $fotoAnterior->delete();
             }
 
-            // Guardar nueva foto
             $foto = $request->file('foto');
             $nombreFoto = 'mascota_' . time() . '_' . uniqid() . '.' . $foto->getClientOriginalExtension();
             $rutaFoto = $foto->storeAs('mascotas', $nombreFoto, 'public');
@@ -353,7 +342,6 @@ class MascotaApiController extends Controller
             ]);
         }
 
-        // Actualizar datos
         $mascota->update($request->only([
             'nombre', 'raza', 'color_primario', 'color_secundario'
         ]));
@@ -372,7 +360,6 @@ class MascotaApiController extends Controller
 
     /**
      * REPORTAR MASCOTA COMO PERDIDA (Requiere login)
-     * POST /api/mascotas/{id}/reportar-perdida
      */
     public function reportarPerdida(Request $request, $id): JsonResponse
     {
@@ -423,7 +410,6 @@ class MascotaApiController extends Controller
         }
 
         try {
-            // Crear reporte
             $reporte = ReportePerdida::create([
                 'mascota_id' => $mascota->id,
                 'reportado_por' => auth()->id(),
@@ -445,10 +431,8 @@ class MascotaApiController extends Controller
                 'estado' => 'activo',
             ]);
 
-            // Marcar mascota como perdida
             $mascota->update(['estado_actual' => 'perdida']);
 
-            // Guardar fotos del lugar
             if ($request->hasFile('fotos')) {
                 foreach ($request->file('fotos') as $index => $foto) {
                     $nombreFoto = 'reporte_' . $reporte->id . '_' . ($index + 1) . '_' . time() . '.' . $foto->getClientOriginalExtension();
@@ -463,7 +447,7 @@ class MascotaApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Mascota reportada como perdida. Ahora es visible públicamente.',
+                'message' => 'Mascota reportada como perdida',
                 'data' => [
                     'reporte_id' => $reporte->id,
                     'mascota' => $mascota->nombre,
@@ -481,7 +465,6 @@ class MascotaApiController extends Controller
 
     /**
      * MARCAR MASCOTA COMO RECUPERADA (Requiere login)
-     * POST /api/mascotas/{id}/recuperada
      */
     public function marcarRecuperada($id): JsonResponse
     {
@@ -508,10 +491,8 @@ class MascotaApiController extends Controller
             ], 400);
         }
 
-        // Marcar como encontrada
         $mascota->update(['estado_actual' => 'encontrada']);
 
-        // Cerrar reporte activo
         $reporteActivo = ReportePerdida::where('mascota_id', $mascota->id)
             ->where('estado', 'activo')
             ->first();
@@ -525,13 +506,12 @@ class MascotaApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Mascota marcada como recuperada. El reporte ya no es visible públicamente.'
+            'message' => 'Mascota marcada como recuperada'
         ]);
     }
 
     /**
      * ELIMINAR MASCOTA (Requiere login)
-     * DELETE /api/mascotas/{id}
      */
     public function destroy($id): JsonResponse
     {
@@ -558,7 +538,6 @@ class MascotaApiController extends Controller
             ], 400);
         }
 
-        // Eliminar fotos
         foreach ($mascota->fotos as $foto) {
             Storage::disk('public')->delete($foto->url_foto);
         }
@@ -568,6 +547,374 @@ class MascotaApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Mascota eliminada'
+        ]);
+    }
+
+    // ==================== MÉTODOS DE ADOPCIÓN ====================
+
+    /**
+     * LISTAR MASCOTAS EN ADOPCIÓN (Público)
+     * GET /api/v1/mascotas-en-adopcion
+     */
+    public function mascotasEnAdopcionPublico(Request $request): JsonResponse
+    {
+        try {
+            $query = Mascota::with(['fotoPrincipal', 'adopcion', 'usuario'])
+                ->where('estado_actual', 'en_adopcion')
+                ->whereHas('adopcion');
+
+            if ($request->has('especie') && $request->especie) {
+                $query->where('especie', $request->especie);
+            }
+
+            if ($request->has('sexo') && $request->sexo) {
+                $query->where('sexo', $request->sexo);
+            }
+
+            if ($request->has('search') && $request->search) {
+                $query->where(function($q) use ($request) {
+                    $q->where('nombre', 'LIKE', '%' . $request->search . '%')
+                      ->orWhere('raza', 'LIKE', '%' . $request->search . '%');
+                });
+            }
+
+            $mascotas = $query->latest()->paginate(12);
+
+            $data = $mascotas->map(function($mascota) {
+                $adopcion = $mascota->adopcion;
+                $descripcion = $adopcion->descripcion ?? $adopcion->motivo ?? 'Sin descripción';
+
+                return [
+                    'id' => $mascota->id,
+                    'nombre' => $mascota->nombre,
+                    'especie' => $mascota->especie,
+                    'raza' => $mascota->raza,
+                    'color_primario' => $mascota->color_primario,
+                    'sexo' => $mascota->sexo,
+                    'descripcion_adopcion' => $descripcion,
+                    'motivo' => $adopcion->motivo ?? null,
+                    'convive_con_ninos' => (bool) ($adopcion->convive_ninos ?? false),
+                    'convive_con_mascotas' => (bool) ($adopcion->convive_mascotas ?? false),
+                    'contacto' => [
+                        'nombre' => $mascota->usuario->name ?? 'Dueño',
+                        'telefono' => $adopcion->telefono ?? 'No especificado',
+                        'email' => $mascota->usuario->email ?? 'No especificado',
+                    ],
+                    'foto' => $mascota->fotoPrincipal ?
+                        asset('storage/' . $mascota->fotoPrincipal->url_foto) : null,
+                    'fecha_publicacion' => $adopcion->created_at?->format('d/m/Y') ?? date('d/m/Y'),
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'data' => $data,
+                'meta' => [
+                    'total' => $mascotas->total(),
+                    'pagina_actual' => $mascotas->currentPage(),
+                    'total_paginas' => $mascotas->lastPage(),
+                    'por_pagina' => $mascotas->perPage()
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al cargar mascotas en adopción: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * VER DETALLE DE MASCOTA EN ADOPCIÓN (Público)
+     * GET /api/v1/mascotas-en-adopcion/{id}
+     */
+    public function detalleAdopcionPublico($id): JsonResponse
+    {
+        try {
+            $mascota = Mascota::with(['fotoPrincipal', 'adopcion', 'fotos', 'usuario'])
+                ->where('estado_actual', 'en_adopcion')
+                ->find($id);
+
+            if (!$mascota) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Mascota no encontrada'
+                ], 404);
+            }
+
+            $adopcion = $mascota->adopcion;
+
+            if (!$adopcion) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Esta mascota no está en adopción'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'id' => $mascota->id,
+                    'nombre' => $mascota->nombre,
+                    'especie' => $mascota->especie,
+                    'raza' => $mascota->raza,
+                    'color_primario' => $mascota->color_primario,
+                    'color_secundario' => $mascota->color_secundario,
+                    'sexo' => $mascota->sexo,
+                    'fotos' => $mascota->fotos->map(function($foto) {
+                        return asset('storage/' . $foto->url_foto);
+                    }),
+                    'informacion_adopcion' => [
+                        'descripcion' => $adopcion->descripcion ?? 'Sin descripción',
+                        'motivo' => $adopcion->motivo ?? null,
+                        'convive_con_ninos' => (bool) ($adopcion->convive_ninos ?? false),
+                        'convive_con_mascotas' => (bool) ($adopcion->convive_mascotas ?? false),
+                    ],
+                    'contacto_directo' => [
+                        'nombre' => $mascota->usuario->name ?? 'Dueño',
+                        'telefono' => $adopcion->telefono ?? 'No especificado',
+                        'email' => $mascota->usuario->email ?? 'No especificado',
+                    ],
+                    'fecha_publicacion' => $adopcion->created_at?->format('d/m/Y H:i') ?? date('d/m/Y H:i'),
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al cargar detalle: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * DAR EN ADOPCIÓN UNA MASCOTA (Requiere login)
+     * POST /api/v1/mascotas/{id}/dar-adopcion
+     */
+    public function darAdopcion(Request $request, $id): JsonResponse
+    {
+        $mascota = Mascota::find($id);
+
+        if (!$mascota) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Mascota no encontrada'
+            ], 404);
+        }
+
+        if ($mascota->usuario_id !== auth()->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Solo puedes dar en adopción tus propias mascotas'
+            ], 403);
+        }
+
+        if ($mascota->estado_actual === 'perdida') {
+            return response()->json([
+                'success' => false,
+                'message' => 'No puedes dar en adopción una mascota que está perdida'
+            ], 400);
+        }
+
+        if ($mascota->estado_actual === 'en_adopcion') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Esta mascota ya está en adopción'
+            ], 400);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'descripcion' => 'required|string|min:20|max:2000',
+            'motivo' => 'nullable|string|max:500',
+            'telefono' => 'required|string|max:20',
+            'convive_ninos' => 'nullable|boolean',
+            'convive_mascotas' => 'nullable|boolean',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try {
+            $adopcion = Adopcion::create([
+                'mascota_id' => $mascota->id,
+                'usuario_id' => auth()->id(),
+                'ofrecida_por' => auth()->id(),
+                'descripcion' => $request->descripcion,
+                'motivo' => $request->motivo,
+                'telefono' => $request->telefono,
+                'convive_ninos' => $request->boolean('convive_ninos'),
+                'convive_mascotas' => $request->boolean('convive_mascotas'),
+                'estado' => 'disponible',
+            ]);
+
+            $mascota->update(['estado_actual' => 'en_adopcion']);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Mascota publicada en adopción exitosamente',
+                'data' => [
+                    'adopcion_id' => $adopcion->id,
+                    'mascota' => [
+                        'id' => $mascota->id,
+                        'nombre' => $mascota->nombre,
+                        'estado' => $mascota->estado_actual,
+                    ]
+                ]
+            ], 201);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al publicar en adopción: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+/**
+ * CANCELAR ADOPCIÓN (Requiere login)
+ * POST /api/v1/mascotas/{id}/cancelar-adopcion
+ */
+public function cancelarAdopcion($id): JsonResponse
+{
+    try {
+        $mascota = Mascota::find($id);
+
+        if (!$mascota) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Mascota no encontrada'
+            ], 404);
+        }
+
+        if ($mascota->usuario_id !== auth()->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No autorizado'
+            ], 403);
+        }
+
+        if ($mascota->estado_actual !== 'en_adopcion') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Esta mascota no está en adopción'
+            ], 400);
+        }
+
+        // Buscar y ELIMINAR el registro de adopción
+        $adopcion = Adopcion::where('mascota_id', $mascota->id)->first();
+
+        if ($adopcion) {
+            $adopcion->delete();  // ← Eliminar físicamente
+        }
+
+        // Cambiar estado de la mascota a registrada
+        $mascota->update(['estado_actual' => 'registrada']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Adopción cancelada exitosamente'
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error al cancelar: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+    /**
+     * MARCAR MASCOTA COMO ADOPTADA (Requiere login)
+     * POST /api/v1/mascotas/{id}/marcar-adoptada
+     */
+    public function marcarAdoptada($id): JsonResponse
+    {
+        $mascota = Mascota::find($id);
+
+        if (!$mascota) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Mascota no encontrada'
+            ], 404);
+        }
+
+        if ($mascota->usuario_id !== auth()->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No autorizado'
+            ], 403);
+        }
+
+        if ($mascota->estado_actual !== 'en_adopcion') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Esta mascota no está en adopción'
+            ], 400);
+        }
+
+        try {
+            $mascota->update(['estado_actual' => 'adoptada']);
+
+            if ($mascota->adopcion) {
+                $mascota->adopcion->delete();
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Mascota marcada como adoptada'
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al marcar como adoptada: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * LISTAR MIS MASCOTAS EN ADOPCIÓN (Requiere login)
+     * GET /api/v1/adopcion/mis-mascotas
+     */
+    public function misMascotasEnAdopcion(): JsonResponse
+    {
+        $mascotas = Mascota::with(['fotoPrincipal', 'adopcion', 'usuario'])
+            ->where('usuario_id', auth()->id())
+            ->where('estado_actual', 'en_adopcion')
+            ->whereHas('adopcion')
+            ->latest()
+            ->get()
+            ->map(function($mascota) {
+                $adopcion = $mascota->adopcion;
+
+                return [
+                    'id' => $mascota->id,
+                    'nombre' => $mascota->nombre,
+                    'especie' => $mascota->especie,
+                    'raza' => $mascota->raza,
+                    'color_primario' => $mascota->color_primario,
+                    'sexo' => $mascota->sexo,
+                    'foto' => $mascota->fotoPrincipal ?
+                        asset('storage/' . $mascota->fotoPrincipal->url_foto) : null,
+                    'adopcion' => [
+                        'descripcion' => $adopcion->descripcion ?? null,
+                        'motivo' => $adopcion->motivo ?? null,
+                        'telefono' => $adopcion->telefono ?? null,
+                        'convive_ninos' => (bool) ($adopcion->convive_ninos ?? false),
+                        'convive_mascotas' => (bool) ($adopcion->convive_mascotas ?? false),
+                        'fecha_publicacion' => $adopcion->created_at?->format('d/m/Y') ?? date('d/m/Y'),
+                    ],
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $mascotas
         ]);
     }
 }
